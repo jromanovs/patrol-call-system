@@ -78,6 +78,29 @@ RSpec.describe "Sessions" do
     expect(response).to redirect_to(new_session_path)
   end
 
+  context "with the limit of attempts from one address (AUTH-03, BR-16)" do
+    def attempt(with: "wrong-password")
+      post session_path, params: { email_address: user.email_address, password: with, altcha: altcha_payload }
+    end
+
+    it "checks the 10th attempt within 3 minutes as usual and refuses the 11th", :aggregate_failures do
+      10.times { attempt }
+      expect(flash[:alert]).to eq("Try another email address or password.")
+
+      attempt(with: password)
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to eq("Try again later.")
+    end
+
+    it "checks an attempt again once the 3 minutes have passed" do
+      11.times { attempt }
+      travel 3.minutes + 1.second
+
+      attempt(with: password)
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
   it "signs the user out", :aggregate_failures do
     sign_in_as(user)
     delete session_path
