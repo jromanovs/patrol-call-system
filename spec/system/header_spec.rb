@@ -10,13 +10,15 @@ RSpec.describe "The header" do
 
   def user(role, **facts) = create(:user, *(role unless role == :dispatcher), name: "Demo Dispatcher", **facts)
 
+  # The scroll bar takes 15 px of the window, as on Linux and Windows.
   def open_page(path, font: nil)
     visit path
-    return unless font
-
     page.execute_script("document.head.append(Object.assign(document.createElement('style'), { textContent: arguments[0] }))",
-                        "* { font-family: #{font} !important }")
+                        "html { overflow-y: scroll } ::-webkit-scrollbar { width: 15px } #{"* { font-family: #{font} !important }" if font}")
   end
+
+  # What the page is wider than the window without its scroll bar by.
+  def past_the_window = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
 
   # What is measured at a width: the page, what goes past the edge of the
   # window, the buttons smaller than 44 px, and whether the name stands whole
@@ -31,8 +33,7 @@ RSpec.describe "The header" do
         const box = (part) => part.getBoundingClientRect()
         const after = buttons.map(box).find((button) => button.left > box(brand).left)
         return {
-          page: document.documentElement.scrollWidth,
-          past: [ ...bar.children ].filter((part) => part.offsetWidth && (box(part).left < 0 || box(part).right > innerWidth)).map((part) => part.className),
+          past: [ ...bar.children ].filter((part) => part.offsetWidth && (box(part).left < 0 || box(part).right > document.documentElement.clientWidth)).map((part) => part.className),
           small: buttons.filter((button) => box(button).width < 44 || box(button).height < 44).map((button) => button.className),
           name: brand.scrollWidth <= brand.clientWidth && (!after || box(brand).right <= after.left),
           lines: new Set([ ...document.querySelectorAll(".main-menu li") ].filter((item) => item.offsetWidth).map((item) => box(item).top)).size,
@@ -40,9 +41,10 @@ RSpec.describe "The header" do
         }
       })()
     JS
+        .merge("width" => width, "page" => past_the_window)
   end
 
-  def whole(width, lines: 0) = { "page" => width, "past" => [], "small" => [], "name" => true, "lines" => lines, "height" => 56 }
+  def whole(width, lines: 0) = { "width" => width, "page" => 0, "past" => [], "small" => [], "name" => true, "lines" => lines, "height" => 56 }
 
   %w[ en lv ru ].each do |locale|
     { "the font of the system" => nil, "a wide font" => wide_font }.each do |font_name, font|
@@ -51,7 +53,8 @@ RSpec.describe "The header" do
         open_page(calls_path, font:)
 
         [ 320, 360, 393, 767, 768, 1023 ].each { |width| expect(measured(width)).to eq(whole(width)) }
-        [ 1024, 1280, 1440 ].each { |width| expect(measured(width)).to eq(whole(width, lines: 1)) }
+        # Letters so wide need 1024 px beside the scroll bar.
+        [ font ? 1039 : 1024, 1280, 1440 ].each { |width| expect(measured(width)).to eq(whole(width, lines: 1)) }
       end
 
       it "stands whole for a crew and for a visitor in #{locale} with #{font_name}", :aggregate_failures do
@@ -92,7 +95,7 @@ RSpec.describe "The header" do
         expect(page).to have_css(".main-menu a", count: 4).and have_css(".main-menu a[aria-current=page]", text: "Izsaukumi")
         expect([ card.x, card.width ]).to eq([ page.find(".menu-button").rect.x, 240 ])
         expect(card.y).to be_between(56, 64)
-        expect(page.evaluate_script("document.documentElement.scrollWidth")).to eq(width)
+        expect(past_the_window).to eq(0)
         expect(page).to be_axe_clean.according_to(*%i[ wcag2a wcag2aa wcag21a wcag21aa ])
 
         page.send_keys(:escape)
@@ -162,7 +165,7 @@ RSpec.describe "The header" do
 
           paths.each do |path|
             open_page(path, font:)
-            expect([ path, page.evaluate_script("document.documentElement.scrollWidth") ]).to eq([ path, 320 ])
+            expect([ path, past_the_window ]).to eq([ path, 0 ])
           end
         end
       end
