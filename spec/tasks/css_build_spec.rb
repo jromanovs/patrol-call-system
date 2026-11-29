@@ -116,7 +116,7 @@ RSpec.describe "css:build", type: :task do
     expect(Rails.root.join("app/assets/builds/application.css").read).to include("html:not([data-legend=open]) #legend-panel{display:none}")
   end
 
-  it "opens the account menu and, in a narrow window, the sections as a card under the header (4.3)" do
+  it "opens the account menu and, in a window narrower than 64 rem, the sections as a card under the header (4.3)" do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
     Rake::Task["css:build"].invoke
@@ -127,21 +127,21 @@ RSpec.describe "css:build", type: :task do
                            ".main-menu[popover]:popover-open{position:absolute;display:flex;",
                            "max-height:calc(100dvh - 4.5rem);overflow-y:auto;",
                            "inset:3.875rem max(1.5rem,(100% - 87.5rem)/2) auto auto;", ".account-menu:popover-open{right:.375rem}",
-                           "inset:3.875rem auto auto .375rem;")
-    # Closed: the sections hidden in a narrow window; nothing shows the account menu.
-    expect(css).to include("@media (max-width:47.99rem){.main-menu[popover]{display:none}")
+                           "inset:3.875rem auto auto 1.5rem;", ".main-menu[popover]:popover-open{left:.375rem}")
+    # Closed: the sections hidden in a window narrower than 64 rem; nothing shows the account menu.
+    expect(css).to include("@media (max-width:63.99rem){.main-menu[popover]{display:none}}")
     expect(css).not_to include(".account-menu{")
     expect(css).to include(".menu-button+.brand .icon{display:none}", ".brand:first-child{margin-left:.625rem}")
     expect(css).to match(/\.avatar\{[^}]*border-radius:50%;background-color:var\(--accent\);color:var\(--on-accent\)/)
   end
 
-  it "shows the Menu button only in a narrow window and keeps the theme and the account buttons last (4.3)", :aggregate_failures do
+  it "shows the Menu button only in a window narrower than 64 rem and keeps the theme and the account buttons last (4.3)", :aggregate_failures do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
     Rake::Task["css:build"].invoke
 
     css = Rails.root.join("app/assets/builds/application.css").read
-    expect(css).to include("@media (max-width:47.99rem){.menu-button{display:flex}}")
+    expect(css).to include("@media (max-width:63.99rem){.menu-button{display:flex}}")
     # USR-09: the theme button stands before the account button and takes the free width before the two.
     expect(declared(css, ".theme-button")).to eq([ "margin-left:auto", "anchor-name:--theme-button" ])
     expect(declared(css, ".account-button")).to eq([ "anchor-name:--account-button" ])
@@ -160,7 +160,7 @@ RSpec.describe "css:build", type: :task do
     expect(css).to include(".brand:focus-visible,.header-button:focus-visible{outline-color:var(--header-text)}",
                            ".main-menu a:focus-visible{outline-color:var(--header-text)}")
     [ ".account-menu a:focus-visible", ".account-menu button:focus-visible", ".theme-menu button:focus-visible",
-      ".main-menu a:focus-visible" ].each do |item|
+      ".main-menu[popover]:popover-open a:focus-visible" ].each do |item|
       expect(declared(css, item)).to include("outline-color:var(--accent)", "outline-offset:-3px"), item
     end
     [ ".account-button:has(+.account-menu:popover-open)", ".menu-button:has(~.main-menu:popover-open)",
@@ -245,8 +245,8 @@ RSpec.describe "css:build", type: :task do
 
     css = Rails.root.join("app/assets/builds/application.css").read
     expect(css).to include(".main-menu ul{display:flex;flex-wrap:wrap;")
-    # Four sections need no closer header; the rule made for seven is gone.
-    expect(css).not_to include("63.99rem")
+    # Four sections need no closer header: below 64 rem they stand in the Menu button.
+    expect(css).not_to match(/@media \(max-width:63\.99rem\)\{[^@]*(header-bar|main-menu ul)/)
   end
 
   it "sets the groups of the account menu apart and names the administrator's one (4.3)", :aggregate_failures do
