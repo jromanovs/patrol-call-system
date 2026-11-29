@@ -50,11 +50,16 @@
     font-size: 0.8125rem;
   }
 
+  // Three columns stand in a window of 320 px with the longest names in them.
   &.compact {
-    th,
-    td {
-      @media (max-width: 24rem) {
+    @media (max-width: 24rem) {
+      th,
+      td {
         padding-inline: 0.375rem;
+      }
+
+      th {
+        font-size: 0.75rem;
       }
     }
   }
