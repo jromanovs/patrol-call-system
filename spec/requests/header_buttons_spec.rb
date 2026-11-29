@@ -95,7 +95,7 @@ RSpec.describe "The buttons of the theme, the language and the account in the he
   # The icons are no drawing of the application's own.
   it "keeps the icons beside the name of their set and of its licence" do
     expect(Rails.root.join("app/helpers/icons_helper.rb").read).to include("Heroicons", "MIT licence", "Copyright (c) Tailwind Labs, Inc.")
-    expect(Rails.root.join("SPECIFICATION.md").read).to match(/\*\*Heroicons\*\*.*MIT.*Twelve of its outline icons/)
-    expect(IconsHelper::OUTLINES.size).to eq(12)
+    expect(Rails.root.join("SPECIFICATION.md").read).to match(/\*\*Heroicons\*\*.*MIT.*Sixteen of its outline icons/)
+    expect(IconsHelper::OUTLINES.size).to eq(16)
   end
 end
