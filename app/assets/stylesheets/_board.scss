@@ -351,6 +351,11 @@ html:not([data-legend="open"]) #legend-panel {
   .call-place {
     overflow-wrap: anywhere;
   }
+
+  // A number of minutes keeps its unit on its line.
+  [data-waiting-target="minutes"] {
+    white-space: nowrap;
+  }
 }
 
 .call-lead {
@@ -365,6 +370,10 @@ html:not([data-legend="open"]) #legend-panel {
     font-size: 1.5rem;
     font-weight: 500;
     line-height: 1.25;
+
+    @container (max-width: 24rem) {
+      font-size: 1.25rem;
+    }
   }
 
   .sos-label {
