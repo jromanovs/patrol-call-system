@@ -1,9 +1,8 @@
 module BoardHelper
-  # DSP-03: the panels as the user left them. The browser keeps each choice
-  # in a cookie, so the page is drawn that way from the start; only these
-  # values are taken.
-  CHOICES = { "callsPanel" => "minimized", "carsPanel" => "minimized", "legendPanel" => "minimized",
-              "legendPhone" => "open", "sheet" => "lowered", "sheetTab" => "cars" }.freeze
+  # DSP-05: the legend as the user left it, closed unless they opened it. The
+  # browser keeps the choice in a cookie, so the page is drawn that way from
+  # the start; only this value is taken.
+  CHOICES = { "legend" => "open" }.freeze
 
   # The choices as data attributes of the html element, which a refresh of
   # the page leaves alone.
@@ -11,11 +10,26 @@ module BoardHelper
     CHOICES.filter_map { |choice, value| [ choice.underscore, value ] if cookies["board_#{choice}"] == value }.to_h
   end
 
-  def panel_open?(panel) = !board_choices.key?("#{panel}_panel")
-
   # DYN-03: minutes inside a sentence, which the waiting controller counts on
   # from the time given.
   def counted_minutes(count, since)
     tag.span(t("common.minutes", count:), data: { waiting_target: "minutes", received_at: since.iso8601 })
+  end
+
+  # The id of the mark a call has on the map: its site's, or a crew's SOS its own.
+  def call_mark(call) = dom_id(call.guarded_site || call, :map)
+
+  # DYN-10, BR-21: what the look of a call follows.
+  def call_classes(call)
+    { critical: call.critical?, fresh: call.critical? && call.fresh?, sos: call.is_a?(SosCall) }.select { |_, held| held }.keys
+  end
+
+  # The priority as the first words of a line.
+  def priority_words(call) = t("board.priority", priority: enum_name(Call, :priority, call.priority))
+
+  # What identifies the place of a call beside its name.
+  def call_place_detail(call)
+    site = call.guarded_site
+    site ? "#{site.contract_number} · #{site.address.full_address}" : call.place_detail
   end
 end

@@ -1,37 +1,37 @@
-# The main screen: the board of active calls, the panel of cars, the map with
-# its marks and its legend, and the strips of a crew's SOS shown on every
-# page of the staff.
+# The main screen: the column of active calls, the map with its marks and its
+# legend, and the strips of a crew's SOS shown on every page of the staff.
 ru:
   board:
     index:
       map_preparing: >-
         Карта готовится. Она строится по данным OpenStreetMap для Латвии и будет готова через несколько
         минут; главный экран тем временем работает.
-      sheet: Панель вызовов и машин
-      panels: Панели главного экрана
-      calls: Вызовы
-      critical: "критических: %{count}"
-      cars: Машины
-      free: "свободно: %{count}"
       active_calls: Активные вызовы
+      waiting: "Ожидают машину: %{count}"
+      in_progress: "В работе: %{count}"
       register: Зарегистрировать вызов
-      calls_panel: Панель активных вызовов
       no_calls: Активных вызовов нет.
       legend: Условные обозначения
-      legend_panel: Панель условных обозначений
       sites:
         one: "%{count} объект"
         few: "%{count} объекта"
         many: "%{count} объектов"
         other: "%{count} объекта"
       with_call: "%{count} с активным вызовом"
-      patrol_cars: Патрульные машины
-      available_of: "свободно %{count} из %{total}"
-      cars_panel: Панель патрульных машин
-      no_cars: Машин пока нет.
-    call:
+    priority: "%{priority}."
+    row:
+      reminders_stopped: Напоминания прекращены
+    # Where the car of a call is, in the few words of a row of the column.
+    state:
+      waiting_html: "%{summary}. Ожидает %{minutes}"
+      sent_html: "%{car} отправлена, вызов ещё не принят, %{minutes}"
+      unanswered_html: "%{car} отправлена, вызов не принят, %{minutes}"
+      on_the_way_html: "%{car} в пути, %{minutes}"
+      no_position_html: "%{car} на месте, %{place}, %{minutes}"
+      on_site_html: "%{car} на месте, %{minutes}"
+    # What an open row tells of its call.
+    facts:
       priority: Приоритет
-      status: Статус
       waiting: Ожидание
       crew: Экипаж
       site: Объект
@@ -41,6 +41,8 @@ ru:
       signal: Сигнал
       acknowledged: Получение подтверждено в %{time} · %{name}
       not_acknowledged: Получение не подтверждено
+      received_html: Получен %{time} · %{minutes}
+      show_on_map: Показать на карте
     # Where the car of a call is. On the board and the crew screen the
     # minutes are counted on; elsewhere the time of the step stays true.
     arrival:
@@ -57,10 +59,6 @@ ru:
       on_the_way: "%{car} приняла вызов в %{time} · в пути"
       on_site: "%{car} на месте с %{time} · %{place}"
       further_car: дополнительная машина
-    car:
-      position_html: Местоположение %{minutes} назад
-      signal_acknowledged: Сигнал в %{time} · получение подтверждено
-      signal_waits: Сигнал в %{time} · получение не подтверждено
     legend:
       priorities:
         critical: Критический вызов

@@ -1,0 +1,18 @@
+-#
+  DSP-03, CRW-06: where the car of a call is, in the few words of a row, and
+  the minutes of that state, recounted every minute (DYN-03).
+- car = call.patrol_car&.call_sign
+- minutes = counted_minutes([ minutes_between(Time.current, call.arrival_since), 0 ].max, call.arrival_since)
+- case call.arrival
+- when "waiting"
+  = t(".waiting_html", summary: call.summary, minutes:)
+- when "sent"
+  = t(".sent_html", car:, minutes:)
+- when "unanswered"
+  = t(".unanswered_html", car:, minutes:)
+- when "on-the-way"
+  = t(".on_the_way_html", car:, minutes:)
+- when "no-position"
+  = t(".no_position_html", car:, place: arrival_place(call.arrival_position), minutes:)
+- else
+  = t(".on_site_html", car:, minutes:)

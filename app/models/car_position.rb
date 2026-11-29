@@ -28,6 +28,12 @@ class CarPosition < ApplicationRecord
     where("car_positions.id IN (#{newest})")
   end
 
+  # TRK-03, BR-20: the newest position of each tracked car.
+  def self.of_tracked
+    latest.includes(:patrol_car).merge(PatrolCar.where.not(position_source: :not_tracked)).references(:patrol_cars)
+          .order("patrol_cars.call_sign")
+  end
+
   # TRK-05: run once a night by CarPositionPruneJob. The period counts from
   # the day a position came: a phone's clock set to the past ends no record
   # early.

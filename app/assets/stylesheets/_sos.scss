@@ -106,7 +106,7 @@ body.main-screen #sos-strips {
   }
 }
 
-// BR-21: the word SOS on the card of the call and on the row of the car.
+// BR-21: the word SOS on the call.
 .sos-label {
   padding: 0.125rem 0.5rem;
   border-radius: 0.25rem;
@@ -122,24 +122,8 @@ body.main-screen #sos-strips {
   font-weight: 600;
 }
 
-.call-card.sos,
-.board-cars .cars li.sos {
+.call-card.sos {
   box-shadow: inset 4px 0 0 $sos-fill;
-}
-
-.board-cars .cars li.sos {
-  background-color: $critical-row;
-
-  .car {
-    flex: 1;
-  }
-}
-
-.car-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
 }
 
 // DSP-05: the place of a crew's SOS — the word and the car, not a letter,

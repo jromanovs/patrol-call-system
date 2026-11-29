@@ -1,0 +1,38 @@
+-#
+  DSP-03: a call of the column as a row of two lines: its place; then its
+  priority, its car, the state in words and the minutes of that state. A
+  press opens the row to the facts and the actions of the call.
+- sos = call.is_a?(SosCall)
+%article.call-card.call-row{ id: dom_id(call), class: call_classes(call),
+  data: { site: call_mark(call), board_target: "card" } }
+  .call-row-head
+    %h3
+      %button.call-row-button{ type: "button",
+        aria: { controls: dom_id(call, :details), expanded: "false" }, data: { action: "board#fold" } }
+        %span.call-row-title
+          - if sos
+            %span.sos-label= t("common.sos")
+          %span.call-place= call.place
+        %span.call-row-state
+          - if call.critical?
+            %strong= priority_words(call)
+          - else
+            = priority_words(call)
+          = render "board/state", call: call
+        - if call.arrival == "far"
+          %span.call-row-warning
+            = outline_icon("exclamation-triangle", 18)
+            = far_arrival_text(call.patrol_car.call_sign, call.arrival_position)
+        - elsif call.arrival == "unanswered"
+          %span.call-row-alarm
+            = outline_icon("exclamation-triangle", 18)
+            = t(".reminders_stopped")
+        - if sos && call.acknowledged_at.nil?
+          %span.sos-waits= t("board.facts.not_acknowledged")
+        = outline_icon("chevron-down", 20, class: "chevron")
+    - if call.pending?
+      = link_to new_call_dispatch_path(call), class: "button button-secondary button-small",
+        data: { turbo_frame: "modal" } do
+        = outline_icon("paper-airplane", 18)
+        = t("calls.steps.dispatch")
+  = render "board/facts", call: call, map: map

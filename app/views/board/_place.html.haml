@@ -1,0 +1,7 @@
+-#
+  The name of a call's place: a button that shows it on the map, or plain
+  words while there is no map, and for a crew's SOS without a place (BR-21).
+- if map && call.destination
+  %button.call-place{ type: "button", data: { action: "board#show", board_site_param: call_mark(call) } }= call.place
+- else
+  %span.call-place= call.place

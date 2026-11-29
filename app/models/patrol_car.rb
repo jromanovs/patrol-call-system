@@ -56,9 +56,6 @@ class PatrolCar < ApplicationRecord
     in_order_of(column.to_sym, direction == :desc ? names.reverse : names)
   end
 
-  # DSP-03: free cars first, then by call sign.
-  def self.on_panel = in_order_of(:status, statuses.keys).order(:call_sign)
-
   # The call it serves now, as the call's own car or as a further car.
   def active_call = calls.where(status: Call::ACTIVE).order(:received_at).first || backups.active.first&.call
 
