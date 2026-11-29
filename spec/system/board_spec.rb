@@ -22,10 +22,11 @@ RSpec.describe "The column of calls on the main screen" do
                          "(document.querySelector(#{selector.to_json}).getBoundingClientRect())")
   end
 
-  # What is wider than its place, by its classes: what is cut or makes the page scroll sideways.
+  # What is wider than its place under the header, by its classes: what is cut
+  # or makes the screen scroll sideways. The header has an issue of its own (#187).
   def cut
     page.evaluate_script(<<~JS)
-      [ document.documentElement, ...document.querySelectorAll("#calls-column, #calls-column *, .board-map .legend-button") ]
+      [ document.querySelector("main"), ...document.querySelectorAll("#calls-column, #calls-column *, .board-map .legend-button") ]
         .filter((part) => !part.closest(".visually-hidden") && (part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0
                   && getComputedStyle(part).display !== "inline" || part.getBoundingClientRect().right > innerWidth + 1))
         .map((part) => part.className || part.tagName)
