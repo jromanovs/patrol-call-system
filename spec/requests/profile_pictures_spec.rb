@@ -127,8 +127,6 @@ RSpec.describe "The user's picture (USR-07)" do
     end
 
     describe "from Gravatar" do
-      before { ApplicationController::ATTEMPTS.clear }
-
       let(:http) { instance_double(Net::HTTP) }
       let(:found) do
         Net::HTTPOK.new("1.1", "200", "OK").tap do |answer|
