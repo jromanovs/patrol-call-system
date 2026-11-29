@@ -149,8 +149,9 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  max-width: 100%;
   min-height: 2.75rem;
-  padding: 0 1.25rem;
+  padding: 0.25rem 1.25rem;
   border: 1px solid $accent;
   border-radius: 0.375rem;
   background-color: $accent;
@@ -159,6 +160,10 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+
+  // The words of a button wider than its form go on to a second line; a field
+  // of the type submit would keep them on one.
+  white-space: normal;
 
   &:hover {
     border-color: $accent-dark;
