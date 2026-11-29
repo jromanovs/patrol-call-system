@@ -238,15 +238,15 @@ RSpec.describe "css:build", type: :task do
     expect(css.index(".icon-outline{")).to be > css.index("stroke-width:2")
   end
 
-  it "lets sections that do not fit go on to a second line, and draws no window closer together (4.3)", :aggregate_failures do
+  it "lets sections that do not fit go on to a second line, and draws only a window of 64 to 70 rem closer together (4.3)", :aggregate_failures do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
     Rake::Task["css:build"].invoke
 
     css = Rails.root.join("app/assets/builds/application.css").read
     expect(css).to include(".main-menu ul{display:flex;flex-wrap:wrap;")
-    # Four sections need no closer header: below 64 rem they stand in the Menu button.
-    expect(css).not_to match(/@media \(max-width:63\.99rem\)\{[^@]*(header-bar|main-menu ul)/)
+    expect(css.scan(/@media ([^{]+)\{\.header-bar\{gap:([^;}]+)/))
+      .to contain_exactly([ "(min-width:64rem) and (max-width:69.99rem)", "1.5rem" ], [ "(max-width:47.99rem)", ".25rem" ])
   end
 
   it "sets the groups of the account menu apart and names the administrator's one (4.3)", :aggregate_failures do
