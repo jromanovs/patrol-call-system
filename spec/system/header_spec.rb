@@ -53,8 +53,7 @@ RSpec.describe "The header" do
         open_page(calls_path, font:)
 
         [ 320, 360, 393, 767, 768, 1023 ].each { |width| expect(measured(width)).to eq(whole(width)) }
-        # Letters so wide need 1024 px beside the scroll bar.
-        [ font ? 1039 : 1024, 1280, 1440 ].each { |width| expect(measured(width)).to eq(whole(width, lines: 1)) }
+        [ 1024, 1119, 1120, 1280, 1440 ].each { |width| expect(measured(width)).to eq(whole(width, lines: 1)) }
       end
 
       it "stands whole for a crew and for a visitor in #{locale} with #{font_name}", :aggregate_failures do
