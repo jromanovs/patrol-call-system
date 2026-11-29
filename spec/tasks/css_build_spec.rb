@@ -358,7 +358,7 @@ RSpec.describe "css:build", type: :task do
     rules = Rails.root.join("app/assets/builds/application.css").read.gsub(/:root(:has\(body\[data-theme=[a-z]+\]\))?\{[^}]*\}/, "")
     # Shadows and the backdrop of a dialog: black or near black, mostly clear, the same in both sets.
     written = rules.scan(/#\h{3,8}\b|(?:rgb|hsl)a?\([^)]*\)/).uniq
-    expect(written).to contain_exactly("rgba(31,35,40,.18)", "rgba(31,35,40,.2)", "rgba(0,0,0,.35)", "rgba(0,0,0,.4)")
+    expect(written).to contain_exactly("rgba(31,35,40,.18)", "rgba(0,0,0,.35)", "rgba(0,0,0,.4)")
     expect(rules.scan(/[:, ](?:white|black|red|green|blue|gr[ae]y|yellow|orange|purple)(?=[;}, !])/)).to be_empty
     # A name that stands for no listed colour would leave its rule without one, and no error.
     expect(rules.scan(/var\(--([a-z-]+)\)/).flatten.uniq - sets[:light].keys).to be_empty

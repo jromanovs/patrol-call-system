@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "The column of calls on the main screen" do
   include_context "without the seeded records"
 
-  let(:dispatcher) { create(:user) }
+  let(:dispatcher) { create(:user, locale: "en") }
 
   def site(name)
     create(:guarded_site, name:, address: create(:address, full_address: "Jaņa Rozentāla laukums 1, Rīga, LV-1010"))
@@ -158,6 +158,29 @@ RSpec.describe "The column of calls on the main screen" do
         expect(page).to be_axe_clean.according_to(*%i[ wcag2a wcag2aa wcag21a wcag21aa ])
       end
     end
+  end
+
+  it "reaches every row on a phone under the strip of a crew's SOS", :aggregate_failures do
+    3.times { |number| sent("Demo Office #{number + 10}", priority: :normal) }
+    create(:sos_call, raised_by: create(:patrol_car, call_sign: "P-12"))
+    emulate_screen(393, 852)
+    visit root_path
+    page.execute_script("document.querySelector('#calls-column').scrollTop = 100000")
+    last = page.all(".call-row-button").last
+
+    expect(last.rect.y).to be_between(box("#calls-column")["top"], 852 - last.rect.height)
+    last.click
+    expect(page).to have_button("Arrived")
+    expect(cut).to be_empty
+  end
+
+  it "keeps the name of the legend's button for a screen reader where only its sign is shown", :aggregate_failures do
+    emulate_screen(393, 852)
+    visit root_path
+
+    expect(page.find_button("Legend").rect.width).to eq(44)
+    click_button "Legend"
+    expect(page).to have_css("#legend-panel", text: "Critical call")
   end
 
   # BR-21: the strip stands over the screen, and the SOS is the first call.
