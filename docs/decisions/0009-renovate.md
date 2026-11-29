@@ -20,4 +20,4 @@ Renovate with `config:recommended`, `group:allNonMajor` and `schedule:weekly` in
 
 ## Consequences
 
-Every update comes as a pull request that `bin/ci` checks before it is merged. Renovate does not read `config/importmap.rb`; `bin/importmap audit` in `bin/ci` covers its pins. An update of Ruby changes `.ruby-version` and the Dockerfile together, or `spec/kamal/image_sources_spec.rb` stops it.
+Every update comes as a pull request that `bin/ci` checks before it is merged. Renovate does not read `config/importmap.rb`; `bin/importmap audit` in `bin/ci` covers its pins. Nor does it update an npm package that is only in `package-lock.json`; `npm audit` in `bin/ci` covers those (#186). An update of Ruby changes `.ruby-version` and the Dockerfile together, or `spec/kamal/image_sources_spec.rb` stops it.
