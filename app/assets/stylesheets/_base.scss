@@ -85,6 +85,11 @@ main {
   margin: 0 auto;
   padding: 0 1.5rem;
 
+  // The sections of every language stand on one line beside a scroll bar too.
+  @media (min-width: 64rem) and (max-width: 69.99rem) {
+    gap: 1.5rem;
+  }
+
   @media (max-width: $narrow) {
     gap: 0.25rem;
     padding: 0 0.375rem;
