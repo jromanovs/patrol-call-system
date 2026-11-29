@@ -52,10 +52,7 @@ RSpec.describe "The user's own profile (USR-05, USR-06)" do
   end
 
   describe "the change of the password (USR-06)" do
-    before do
-      ApplicationController::ATTEMPTS.clear
-      sign_in_as(user)
-    end
+    before { sign_in_as(user) }
 
     it "asks for the current password and for the new one twice, each field with a label and a hint", :aggregate_failures do
       get edit_password_path
