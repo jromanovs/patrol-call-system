@@ -1,0 +1,174 @@
+require "rails_helper"
+
+# The column of calls beside the map, as a dispatcher sees and uses it
+# (DSP-03): at the size of their screen, on a tablet and on a phone.
+RSpec.describe "The column of calls on the main screen" do
+  include_context "without the seeded records"
+
+  let(:dispatcher) { create(:user) }
+
+  def site(name)
+    create(:guarded_site, name:, address: create(:address, full_address: "Jaņa Rozentāla laukums 1, Rīga, LV-1010"))
+  end
+
+  def waiting(name, **facts) = create(:alarm_call, guarded_site: site(name), **facts)
+
+  def sent(name, **facts)
+    waiting(name, **facts).tap { |call| CallStep.new(call, dispatcher).dispatch(create(:patrol_car)) }
+  end
+
+  def box(selector)
+    page.evaluate_script("(({ top, bottom, left, right }) => ({ top, bottom, left, right }))" \
+                         "(document.querySelector(#{selector.to_json}).getBoundingClientRect())")
+  end
+
+  # What is wider than its place, by its classes: what is cut or makes the page scroll sideways.
+  def cut
+    page.evaluate_script(<<~JS)
+      [ document.documentElement, ...document.querySelectorAll("#calls-column, #calls-column *, .board-map .legend-button") ]
+        .filter((part) => !part.closest(".visually-hidden") && (part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0
+                  && getComputedStyle(part).display !== "inline" || part.getBoundingClientRect().right > innerWidth + 1))
+        .map((part) => part.className || part.tagName)
+    JS
+  end
+
+  # A refresh of the page as a change of a call makes it (DYN-01).
+  def refresh_page
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:morph", () => { document.documentElement.dataset.refreshed = "yes" }, { once: true })
+      Turbo.session.refresh(location.href)
+    JS
+    expect(page).to have_css("html[data-refreshed]")
+  end
+
+  before do
+    allow(MapBuild).to receive(:new)
+      .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
+    sign_in_as(dispatcher)
+  end
+
+  context "with one call that waits and three that have their car" do
+    before do
+      sent("Demo Warehouse 9", priority: :critical)
+      sent("Demo Office 11", priority: :high)
+      sent("Demo Shop 6", priority: :normal)
+      waiting("Demo Office 5", priority: :low)
+      visit root_path
+    end
+
+    it "shows all four without scrolling, the one that waits first, and the map beside them", :aggregate_failures do
+      expect(page).to have_css(".call-card", count: 4)
+      expect(page.all(".call-card .call-place").map(&:text)).to eq([ "Demo Office 5", "Demo Warehouse 9", "Demo Office 11", "Demo Shop 6" ])
+      page.all(".call-card").each { |card| expect(card.rect.y + card.rect.height).to be <= page.evaluate_script("innerHeight") }
+      expect(box("#calls-column")).to include("left" => 0, "right" => 480)
+      expect(box(".board-map")["left"]).to eq(480)
+      expect(cut).to be_empty
+    end
+
+    it "opens a row to its facts and actions, and closes it by a second press", :aggregate_failures do
+      row = page.find(".call-row", text: "Demo Shop 6")
+      expect(row).to have_no_button("Arrived")
+
+      row.find(".call-row-button").click
+      expect(row).to have_button("Arrived").and have_link("Edit").and have_css("[aria-expanded=true]")
+      expect(page.find(".call-row", text: "Demo Office 11")).to have_no_button("Arrived")
+
+      row.find(".call-row-button").click
+      expect(row).to have_no_button("Arrived").and have_css("[aria-expanded=false]")
+    end
+
+    it "keeps an open row open, and the focus in it, over a refresh of the page (DYN-01)", :aggregate_failures do
+      row = page.find(".call-row", text: "Demo Shop 6")
+      row.find(".call-row-button").send_keys(:enter)
+      page.execute_script("arguments[0].focus()", row.find_link("Edit"))
+      refresh_page
+
+      expect(page.find(".call-row", text: "Demo Shop 6")).to have_button("Arrived").and have_css("[aria-expanded=true]")
+      expect(page.evaluate_script("document.activeElement.textContent.trim()")).to eq("Edit")
+    end
+
+    it "moves the call to those in progress once its car is sent, and says it has not accepted yet", :aggregate_failures do
+      create(:patrol_car, call_sign: "P-03")
+      page.find(".call-lead").click_link("Dispatch")
+      page.find(".car-choice", text: "P-03").click
+
+      expect(page).to have_css("h2", text: "Waiting for a car: 0").and have_css("h2", text: "In progress: 4").and have_no_css(".call-lead")
+      expect(page.find(".call-row", text: "Demo Office 5")).to have_text("Low. P-03 sent, not accepted yet, 0 min")
+    end
+
+    it "opens the legend by its button on the map, closes it by the same, and remembers it", :aggregate_failures do
+      expect(page).to have_no_css("#legend-panel")
+
+      click_button "Legend"
+      expect(page).to have_css("#legend-panel", text: "Critical call").and have_css(".legend-button[aria-expanded=true]")
+      visit root_path
+      expect(page).to have_css("#legend-panel", text: "Critical call")
+
+      click_button "Legend"
+      expect(page).to have_no_css("#legend-panel").and have_css(".legend-button[aria-expanded=false]")
+      visit root_path
+      expect(page).to have_css(".legend-button").and have_no_css("#legend-panel")
+    end
+  end
+
+  context "with a call that waits and fifteen in progress" do
+    before do
+      15.times { |number| sent("Demo Office #{number + 10}", priority: :normal) }
+      waiting("Demo Office 5", priority: :low)
+      visit root_path
+    end
+
+    it "scrolls the rows and leaves the call that waits in view", :aggregate_failures do
+      expect(page).to have_css(".call-row", count: 15)
+      lead = box(".call-lead")
+      page.execute_script("document.querySelector('.column-rows').scrollTop = 100000")
+
+      expect(box(".call-lead")).to eq(lead)
+      expect(box(".call-row:last-child")["bottom"]).to be <= page.evaluate_script("innerHeight")
+      expect(page.evaluate_script("document.querySelector('.column-rows').scrollTop")).to be > 0
+      expect(cut).to be_empty
+    end
+
+    it "lets the whole column scroll in a low window, so that every row is reached", :aggregate_failures do
+      emulate_screen(1024, 420)
+      visit root_path
+      page.execute_script("document.querySelector('#calls-column').scrollTop = 100000")
+
+      expect(page.evaluate_script("document.querySelector('#calls-column').scrollTop")).to be > 0
+      expect(box(".call-row:last-child")["bottom"]).to be <= 421
+    end
+  end
+
+  # Widths of a phone and of a tablet, in both themes (USR-09).
+  [ [ 360, 740 ], [ 768, 1024 ] ].each do |width, height|
+    %w[ light dark ].each do |theme|
+      it "stands under the map, with nothing cut, at #{width} px in the #{theme} theme", :aggregate_failures do
+        dispatcher.update!(theme:)
+        sent("Demo Warehouse of the Northern District 9", priority: :critical)
+        waiting("Demo Office 5", priority: :high)
+        waiting("Demo Shop with a Very Long Name in Purvciems 12", priority: :normal)
+        emulate_screen(width, height)
+        visit root_path
+
+        expect(page).to have_css("body[data-theme='#{theme}'] .call-card", count: 3)
+        expect(box(".board-map")["bottom"]).to be <= box("#calls-column")["top"]
+        expect(box("#calls-column")).to include("left" => 0, "right" => width)
+        page.all(".call-row-button").each(&:click)
+        expect(cut).to be_empty
+        expect(page).to be_axe_clean.according_to(*%i[ wcag2a wcag2aa wcag21a wcag21aa ])
+      end
+    end
+  end
+
+  # BR-21: the strip stands over the screen, and the SOS is the first call.
+  it "puts a crew's SOS first under its strip", :aggregate_failures do
+    waiting("Demo Warehouse 9", priority: :critical)
+    create(:sos_call, raised_by: create(:patrol_car, call_sign: "P-12"))
+    visit root_path
+
+    expect(page).to have_css("#sos-strips .sos-strip", text: "SOS from P-12")
+    expect(page.find(".call-lead")).to have_text("Crew of P-12")
+    expect(box("#sos-strips")["bottom"]).to be <= box("#calls-column")["top"]
+    expect(cut).to be_empty
+  end
+end

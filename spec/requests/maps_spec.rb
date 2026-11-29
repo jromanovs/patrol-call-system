@@ -91,15 +91,10 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
       create(:patrol_car, call_sign: "P-21")
     end
 
-    it "marks each tracked car with a position at its newest one, named with its status and age",
-       :aggregate_failures do
+    it "marks each tracked car with a position at its newest one, named with its status and age" do
       get root_path
 
       expect(cars).to eq([ [ "P-12", "available", "56.96", "24.13", "P-12, available, position 1 min ago" ] ])
-      line = page.at_css("#cars-panel li", text: "P-12")
-      expect(line.text.squish).to include("Position 1 min ago")
-      expect(line.at_css("[data-waiting-target=minutes]")["data-received-at"]).to eq(car.car_positions.maximum(:recorded_at).iso8601)
-      expect(page.at_css("#cars-body")["data-controller"]).to eq("waiting")
     end
 
     it "listens for the cars on the main screen only, apart from the calls" do
@@ -109,11 +104,11 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
         .to contain_exactly("board", "cars", "sos:en")
     end
 
-    it "counts a position from a phone whose clock runs a little ahead as 0 min old" do
+    it "names a position from a phone whose clock runs a little ahead as taken just now" do
       create(:car_position, patrol_car: car, recorded_at: 3.minutes.from_now)
       get root_path
 
-      expect(page.at_css("#cars-panel li", text: "P-12").text.squish).to include("Position 0 min ago")
+      expect(cars.map(&:last)).to eq([ "P-12, available, position just now" ])
     end
 
     it "marks a car tracked by its crew's phone the same way" do
@@ -123,12 +118,11 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
       expect(cars.map(&:first)).to eq([ "P-12" ])
     end
 
-    it "marks no car that is not tracked, and says nothing of its position", :aggregate_failures do
+    it "marks no car that is not tracked" do
       car.update!(position_source: :not_tracked)
       get root_path
 
       expect(cars).to be_empty
-      expect(page.at_css("#cars-panel li", text: "P-12").text).not_to include("Position")
     end
   end
 

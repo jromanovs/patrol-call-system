@@ -25,8 +25,10 @@ RSpec.describe "css:build", type: :task do
     %w[arrival-sent-text arrival-sent-fill 4.5], %w[marker-text arrival-sent 4.5],
     %w[sos-text sos-fill 4.5],
     %w[header-text header-active 4.5], %w[text divider-light 4.5], %w[accent divider-light 4.5],
-    # A link in a critical row; the crew's Accept button; the count of free cars.
-    %w[accent critical-row 4.5], %w[on-accent notice 4.5], %w[notice surface 4.5]
+    # A link in a critical row; the crew's Accept button.
+    %w[accent critical-row 4.5], %w[on-accent notice 4.5], %w[notice surface 4.5],
+    # The rows of the main screen: one with a warning, an open one, one that is not answered.
+    %w[text arrival-sent-fill 4.5], %w[text-muted arrival-sent-fill 4.5], %w[text critical-row 4.5], %w[field-border divider-light 3.0]
   ]
 
   # _colors.scss lists every colour once: its name, the light value, the dark value.
@@ -84,7 +86,7 @@ RSpec.describe "css:build", type: :task do
     expect(css.lines.count).to be <= 2
   end
 
-  it "marks a call sent and not accepted, red after 5 minutes, and frames its card (CRW-06)" do
+  it "marks a call sent and not accepted, red after 5 minutes, and its row with it (CRW-06)" do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
     Rake::Task["css:build"].invoke
@@ -92,10 +94,10 @@ RSpec.describe "css:build", type: :task do
     expect(Rails.root.join("app/assets/builds/application.css").read)
       .to include('.map-marker[data-arrival=sent]:after{content:"?"', '.map-marker[data-arrival=unanswered]:after{content:"?"',
                   '.arrival[data-arrival=sent]:before{content:"?"', '.arrival[data-arrival=unanswered]:before{content:"?"',
-                  ".call-card:has(.arrival[data-arrival=unanswered])")
+                  ".call-row:has(.call-row-alarm){background-color:var(--critical-row)}")
   end
 
-  it "warns of an arrival far from the site, frames its card and marks one without a position (CRW-09)" do
+  it "warns of an arrival far from the site, its row with it, and marks one without a position (CRW-09)" do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
     Rake::Task["css:build"].invoke
@@ -103,7 +105,15 @@ RSpec.describe "css:build", type: :task do
     expect(Rails.root.join("app/assets/builds/application.css").read)
       .to include('.map-marker[data-arrival=far]:after{content:"!"', '.map-marker[data-arrival=no-position]:after{content:"✓"',
                   '.arrival[data-arrival=far]:before{content:"!"', '.arrival[data-arrival=no-position]:before{content:"✓"',
-                  ".call-card:has(.arrival[data-arrival=far])")
+                  ".call-row:has(.call-row-warning){background-color:var(--arrival-sent-fill)}")
+  end
+
+  it "shows the legend only to a user who opened it (DSP-05)" do
+    Rails.application.load_tasks if Rake::Task.tasks.empty?
+    Rake::Task["css:build"].reenable
+    Rake::Task["css:build"].invoke
+
+    expect(Rails.root.join("app/assets/builds/application.css").read).to include("html:not([data-legend=open]) #legend-panel{display:none}")
   end
 
   it "opens the account menu and, in a narrow window, the sections as a card under the header (4.3)" do

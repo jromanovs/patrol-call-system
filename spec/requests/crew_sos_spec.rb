@@ -252,7 +252,7 @@ RSpec.describe "The crew's SOS from its screen (CRW-11, ADD-12, BR-21)" do
       expect(strip.text.squish).to include("SOS from P-07", "Place unknown")
       expect(strip.css("a").map { |link| link.text.squish }).to eq([ "Dispatch a car" ])
       expect(page.at_css(".call-card.sos").text.squish).to include("Crew of P-07", "Place unknown")
-      expect(page.at_css(".call-card.sos .call-card-site")).to be_nil
+      expect(page.at_css(".call-card.sos button.call-place")).to be_nil
       expect(page.at_css("li#map_sos_call_#{call.id}")).to be_nil
     end
 
