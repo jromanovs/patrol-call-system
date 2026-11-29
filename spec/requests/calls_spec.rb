@@ -130,25 +130,25 @@ RSpec.describe "Calls" do
   end
 
   describe "the board" do
-    it "shows a call with priority, site, alarm, status, waiting time and time received (DSP-03)", :aggregate_failures do
+    it "shows a call with its priority, site, alarm, waiting time and time received (DSP-03)", :aggregate_failures do
       travel_to Time.zone.local(2026, 10, 1, 15, 45) do
         create(:alarm_call, guarded_site: site, alarm_type: :fire, sensor_zone: 7, received_at: 13.minutes.ago)
         get root_path
       end
 
-      card = response.parsed_body.at_css(".calls-panel article.call-card")
+      card = response.parsed_body.at_css("#calls-column article.call-card")
       cells = card.css("[data-label]").to_h { |part| [ part["data-label"], part.text.squish ] }
       expect(card["class"]).to include("critical")
-      expect(cells).to include("Priority" => "Critical", "Call" => "Alarm: fire Zone 7", "Status" => "Pending",
-                               "Arrival" => "Waiting for a car", "Waiting" => "13 min 01.10.2026 15:32")
-      expect(cells["Site"]).to eq("Warehouse No. 3 C-00042 · Jēkaba iela 11, Rīga, LV-1050")
+      expect(cells).to include("Priority" => "Critical.", "Call" => "Alarm: fire Zone 7", "Waiting" => "13 min 01.10.2026 15:32",
+                               "Site" => "C-00042 · Jēkaba iela 11, Rīga, LV-1050")
+      expect(card.at_css("h3").text.squish).to eq("Warehouse No. 3")
     end
 
     it "offers Register call and Edit for every call (UPD-05)", :aggregate_failures do
       call = create(:alarm_call, guarded_site: site)
       get root_path
 
-      expect(response.parsed_body.at_css("a[href='#{new_call_path}']")&.text).to eq("Register call")
+      expect(response.parsed_body.at_css("a[href='#{new_call_path}']")&.text&.squish).to eq("Register call")
       expect(response.parsed_body.at_css("a[href='#{edit_call_path(call)}']")&.text).to eq("Edit")
     end
 

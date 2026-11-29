@@ -2,7 +2,8 @@ require "rails_helper"
 
 # DYN-10: what the script of the board does with the cards marked fresh, run
 # by Node with a page made up for the example: it opens on the given cards,
-# is refreshed once, and is then kept by Turbo for the way back and left.
+# is refreshed once, and is then kept by Turbo for the way back and left. What
+# it does with the rows and the legend is seen in spec/system/board_spec.rb.
 RSpec.describe "BoardController" do
   include NodeScript
 
@@ -11,7 +12,6 @@ RSpec.describe "BoardController" do
       const heard = {}
       const waits = []
       globalThis.setTimeout = (work, delay) => waits.push({ work, delay })
-      const window = { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) }
       const document = { documentElement: { dataset: {} }, addEventListener: (name, work) => { heard[name] = work },
                          removeEventListener: (name) => { delete heard[name] } }
     JS

@@ -20,6 +20,12 @@ module SystemHelpers
     page.driver.browser.manage.add_cookie(name: "session_id", value: jar[:session_id])
   end
 
+  # The window of a phone or of a tablet: a window of Chrome itself is never
+  # so narrow. The size goes back with the example.
+  def emulate_screen(width, height)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: false)
+  end
+
   # USR-09: a visitor's page follows the colour scheme of the browser.
   def prefer_colour_scheme(scheme)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia",
@@ -29,6 +35,7 @@ end
 
 RSpec.configure do |config|
   config.include SystemHelpers, type: :system
+  config.after(:each, type: :system) { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
 end
 
 # Capybara 3.40.0 ends every example by clearing the cookies of all origins

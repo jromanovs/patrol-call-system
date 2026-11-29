@@ -22,13 +22,13 @@ RSpec.describe "Call steps" do
   describe "the board" do
     it "offers the next steps of each status (2.10)", :aggregate_failures do
       call
-      expect(actions).to eq(%w[Dispatch Cancel Edit])
+      expect(actions).to eq(%w[Dispatch Edit Cancel])
 
       CallStep.new(call, call.registered_by).dispatch(north_car)
-      expect(actions).to eq([ "Accepted", "Arrived", "Send another car", "Cancel", "Edit" ])
+      expect(actions).to eq([ "Accepted", "Arrived", "Send another car", "Edit", "Cancel" ])
 
       CallStep.new(call.reload, call.registered_by).accept
-      expect(actions).to eq([ "Arrived", "Send another car", "Cancel", "Edit" ])
+      expect(actions).to eq([ "Arrived", "Send another car", "Edit", "Cancel" ])
 
       CallStep.new(call.reload, call.registered_by).arrive
       expect(actions).to eq([ "Close", "Send another car", "Edit" ])

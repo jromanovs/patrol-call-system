@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
+RSpec.describe "The main screen: the calls beside the map (DSP-03, DYN-01)" do
   include_context "without the seeded records"
 
   before do
@@ -9,47 +9,263 @@ RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
       .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: false))
   end
 
-  it "lists every car with its status, free cars first, and counts the free ones", :aggregate_failures do
-    create(:patrol_car, call_sign: "P-21", status: :out_of_service)
-    create(:patrol_car, call_sign: "P-15")
-    create(:patrol_car, call_sign: "P-12")
-    get root_path
+  def page = response.parsed_body
 
-    panel = response.parsed_body.at_css("aside.board-cars")
-    expect(panel.css("li .call-sign").map(&:text)).to eq([ "P-12", "P-15", "P-21" ])
-    expect(panel.css("li .status-label").map { |label| label.text.strip }).to eq([ "Available", "Available", "Out of service" ])
-    expect(panel.at_css(".count").text).to eq("2 available of 3")
+  def row(call) = page.at_css("##{ActionView::RecordIdentifier.dom_id(call)}.call-row")
+
+  def names(selector) = page.css("#{selector} .call-place").map { |place| place.text.squish }
+
+  def site(name) = create(:guarded_site, name:)
+
+  describe "the column of calls" do
+    let(:dispatcher) { create(:user) }
+
+    def sent(name, **facts)
+      create(:alarm_call, guarded_site: site(name), **facts).tap { |call| CallStep.new(call, dispatcher).dispatch(create(:patrol_car)) }
+    end
+
+    it "starts with the call that waits for a car, before calls of a higher priority that have theirs", :aggregate_failures do
+      sent("Demo Warehouse 9", priority: :critical)
+      sent("Demo Office 11", priority: :high)
+      sent("Demo Shop 6", priority: :normal)
+      create(:alarm_call, guarded_site: site("Demo Office 5"), priority: :low)
+      get root_path
+
+      expect(page.css("#calls-column h2").map { |heading| heading.text.squish }).to eq([ "Waiting for a car: 1", "In progress: 3" ])
+      expect(page.css("#calls-column .call-place").map { |place| place.text.squish })
+        .to eq([ "Demo Office 5", "Demo Warehouse 9", "Demo Office 11", "Demo Shop 6" ])
+      expect(names(".call-lead")).to eq([ "Demo Office 5" ])
+      expect(names(".calls-in-progress")).to eq([ "Demo Warehouse 9", "Demo Office 11", "Demo Shop 6" ])
+    end
+
+    it "says in full what the first call that waits is, and offers to dispatch a car", :aggregate_failures do
+      call = travel_to(2.minutes.ago) do
+        create(:alarm_call, guarded_site: site("Demo Office 5"), alarm_type: :intrusion, sensor_zone: 3)
+      end
+      get root_path
+
+      lead = page.at_css(".call-lead")
+      expect(lead.text.squish).to include("Demo Office 5", "2 min", call.guarded_site.contract_number,
+                                          call.guarded_site.address.full_address, "High. Alarm: intrusion Zone 3")
+      button = lead.at_css("a[href='#{new_call_dispatch_path(call)}']")
+      expect([ button.text.squish, button["data-turbo-frame"] ]).to eq(%w[ Dispatch modal ])
+    end
+
+    it "keeps every call that waits in the first block, critical before high, each with its Dispatch", :aggregate_failures do
+      later = create(:alarm_call, guarded_site: site("Demo Office 5"), priority: :high)
+      create(:alarm_call, guarded_site: site("Demo Warehouse 9"), priority: :critical)
+      get root_path
+
+      expect(page.css("#calls-column h2").map { |heading| heading.text.squish }).to eq([ "Waiting for a car: 2" ])
+      expect([ names(".call-lead"), names(".calls-waiting") ]).to eq([ [ "Demo Warehouse 9" ], [ "Demo Office 5" ] ])
+      expect(row(later).at_css(".call-row-state").text.squish).to eq("High. Alarm: intrusion. Waits 0 min")
+      expect(row(later).at_css(".call-row-head a[href='#{new_call_dispatch_path(later)}']")["data-turbo-frame"]).to eq("modal")
+      expect(row(later).css("a[href='#{new_call_dispatch_path(later)}']").size).to eq(1)
+    end
+
+    it "offers Register call once, whatever the calls are", :aggregate_failures do
+      registers = -> { get(root_path) && page.css("a[href='#{new_call_path}']").map { |link| link.text.squish } }
+
+      expect(registers.call).to eq([ "Register call" ])
+      create(:alarm_call, guarded_site: site("Demo Office 5"))
+      expect(registers.call).to eq([ "Register call" ])
+      sent("Demo Shop 6")
+      expect(registers.call).to eq([ "Register call" ])
+      expect(page.css(".column-head a[href='#{new_call_path}']").size).to eq(1)
+    end
+
+    it "starts with no call waiting when every call has its car", :aggregate_failures do
+      sent("Demo Shop 6")
+      get root_path
+
+      expect(page.css("#calls-column h2").map { |heading| heading.text.squish }).to eq([ "Waiting for a car: 0", "In progress: 1" ])
+      expect([ page.css(".call-lead").size, page.at_css(".panel-empty") ]).to eq([ 0, nil ])
+    end
+
+    it "says when there are no active calls", :aggregate_failures do
+      get root_path
+
+      expect(page.css("#calls-column h2").map { |heading| heading.text.squish }).to eq([ "Waiting for a car: 0" ])
+      expect(page.at_css("#calls-column .panel-empty").text).to eq("No active calls.")
+    end
+
+    it "is named for a screen reader by the one heading of the page", :aggregate_failures do
+      get root_path
+
+      expect(page.css("h1").map { |heading| heading.text.squish }).to eq([ "Active calls" ])
+      expect(page.at_css("#calls-column")["aria-labelledby"]).to eq(page.at_css("h1")["id"])
+    end
+
+    it "keeps the facts and the actions of a row closed behind a button that names them", :aggregate_failures do
+      call = sent("Demo Shop 6", alarm_type: :intrusion, sensor_zone: 3)
+      get root_path
+
+      button = row(call).at_css("h3 button.call-row-button")
+      details = row(call).at_css("##{button['aria-controls']}")
+      expect(button.to_h.values_at("type", "aria-expanded", "data-action")).to eq(%w[ button false board#fold ])
+      expect(details.key?("hidden")).to be(true)
+      expect(details.text.squish).to include("Alarm: intrusion Zone 3", call.guarded_site.contract_number,
+                                             call.guarded_site.address.full_address, "Received #{I18n.l(call.received_at)} · 0 min")
+      expect(details.css("a, button").map { |action| action.text.squish })
+        .to eq([ "Show on map", "Accepted", "Arrived", "Send another car", "Edit", "Cancel" ])
+    end
+
+    it "opens a row that waits to its facts, without a second Dispatch", :aggregate_failures do
+      create(:alarm_call, guarded_site: site("Demo Warehouse 9"), priority: :critical)
+      call = create(:alarm_call, guarded_site: site("Demo Office 5"), priority: :high)
+      get root_path
+
+      expect(row(call).css(".call-row-details a, .call-row-details button").map { |action| action.text.squish })
+        .to eq([ "Show on map", "Edit", "Cancel" ])
+    end
+
+    it "offers a call without its car Edit and Cancel beside Dispatch" do
+      create(:alarm_call, guarded_site: site("Demo Office 5"))
+      get root_path
+
+      expect(page.css(".call-lead .row-actions a").map { |action| action.text.squish }).to eq(%w[ Dispatch Edit Cancel ])
+    end
+
+    it "writes what a user named as text, never as markup" do
+      create(:alarm_call, guarded_site: site("<b>Demo</b> & Co"))
+      sent("<i>Demo</i> Shop")
+      get root_path
+
+      expect(page.css("#calls-column .call-place").map { |place| place.text.squish }).to eq([ "<b>Demo</b> & Co", "<i>Demo</i> Shop" ])
+    end
   end
 
-  it "says when there are no cars" do
-    get root_path
+  describe "the rows of the calls in progress" do
+    let(:call) { create(:alarm_call, guarded_site: site("Demo Shop 6"), priority: :high) }
+    let(:car) { create(:patrol_car, call_sign: "P-12") }
+    let(:start) { Time.zone.local(2026, 10, 2, 19, 30) }
 
-    expect(response.parsed_body.at_css("aside.board-cars").text).to include("No cars yet.")
+    def state
+      get root_path
+      [ row(call).at_css(".call-row-state").text.squish, row(call).at_css(".call-row-warning, .call-row-alarm")&.text&.squish ]
+    end
+
+    def minutes_from = row(call).at_css(".call-row-state [data-waiting-target=minutes]")["data-received-at"]
+
+    before do
+      travel_to(start - 5.minutes) { call }
+      travel_to(start) { CallStep.new(call, create(:user)).dispatch(car) }
+    end
+
+    it "say that the car was sent and has not accepted yet, with the minutes since, recounted in the browser (CRW-06)",
+       :aggregate_failures do
+      travel_to(start + 3.minutes) { expect(state).to eq([ "High. P-12 sent, not accepted yet, 3 min", nil ]) }
+      expect(minutes_from).to eq(call.reload.dispatched_at.iso8601)
+      expect(page.at_css("#calls-column")["data-controller"]).to eq("waiting")
+    end
+
+    it "warn when the crew has not accepted for 5 minutes (CRW-06)" do
+      travel_to(start + 6.minutes) { expect(state).to eq([ "High. P-12 sent, not accepted, 6 min", "Reminders stopped" ]) }
+    end
+
+    it "say that the car is on the way, with the minutes since the acceptance (UPD-12)", :aggregate_failures do
+      travel_to(start + 2.minutes) { CallStep.new(call.reload, create(:user)).accept }
+
+      travel_to(start + 6.minutes) { expect(state).to eq([ "High. P-12 on the way, 4 min", nil ]) }
+      expect(minutes_from).to eq(call.reload.accepted_at.iso8601)
+    end
+
+    context "with the car on site" do
+      before { travel_to(start + 12.minutes) { CallStep.new(call.reload, create(:user)).arrive } }
+
+      def later(&) = travel_to(start + 16.minutes, &)
+
+      it "say so, with the minutes since the arrival", :aggregate_failures do
+        later { expect(state).to eq([ "High. P-12 on site, 4 min", nil ]) }
+        expect(minutes_from).to eq(call.reload.arrived_at.iso8601)
+      end
+
+      it "say that the phone gave no position (CRW-09)" do
+        create(:step_position, call:, latitude: nil, longitude: nil, distance: nil)
+        later { expect(state).to eq([ "High. P-12 on site, the phone gave no position, 4 min", nil ]) }
+      end
+
+      it "warn of an arrival far from the site (CRW-09)" do
+        create(:step_position, call:, distance: 240)
+        later do
+          expect(state).to eq([ "High. P-12 on site, 4 min", "P-12 marked Arrived 240 m from the site · accuracy 12 m" ])
+        end
+      end
+    end
+
+    it "make the priority bold when it is critical, and name it in any case", :aggregate_failures do
+      travel_to(start + 1.minute) { state }
+      expect(row(call).at_css(".call-row-state strong")).to be_nil
+
+      call.reload.update!(priority: :critical)
+      travel_to(start + 1.minute) { state }
+      expect(row(call).at_css(".call-row-state strong").text).to eq("Critical.")
+    end
   end
 
-  it "names each panel's minimize button and the part it hides", :aggregate_failures do
-    get root_path
+  describe "a crew's SOS (BR-21)" do
+    let(:car) { create(:patrol_car, call_sign: "P-12") }
 
-    buttons = response.parsed_body.css("button.panel-toggle")
-    expect(buttons.map do |button|
-      button.to_h.values_at("aria-label", "aria-controls", "aria-expanded", "data-action", "data-board-panel-param")
-    end).to eq([
-      [ "Active calls panel", "calls-body", "true", "board#toggle", "calls" ],
-      [ "Legend panel", "legend-body", "true", "board#toggle", "legend" ],
-      [ "Patrol cars panel", "cars-body", "true", "board#toggle", "cars" ]
-    ])
-    expect(buttons.map { |button| response.parsed_body.at_css("##{button['aria-controls']}") }).to all(be_present)
+    it "is the first of the calls that wait, with the crew, its place and whether it is acknowledged", :aggregate_failures do
+      create(:alarm_call, guarded_site: site("Demo Warehouse 9"), priority: :critical, received_at: 10.minutes.ago)
+      sos = create(:sos_call, raised_by: car)
+      get root_path
+
+      lead = page.at_css(".call-lead")
+      expect(lead["id"]).to eq(ActionView::RecordIdentifier.dom_id(sos))
+      expect(lead.text.squish).to include("SOS", "Crew of P-12", "Position accuracy 12 m", "Crew's SOS", "From P-12", "Not acknowledged")
+    end
+
+    it "says in its row that a further signal waits to be acknowledged, once its car is sent", :aggregate_failures do
+      sos = create(:sos_call, raised_by: car)
+      CallStep.new(sos, create(:user)).dispatch(create(:patrol_car, call_sign: "P-03"))
+      get root_path
+      expect(row(sos).at_css("h3").text.squish).to start_with("SOS Crew of P-12")
+      expect(row(sos).at_css("h3 .sos-waits")).to be_nil
+
+      SosCall.signal(car, {})
+      get root_path
+      expect(row(sos).at_css("h3 .sos-waits").text.squish).to eq("Not acknowledged")
+    end
   end
 
-  it "keeps the number of calls and of critical ones in the label of the minimized panel", :aggregate_failures do
-    site = create(:guarded_site)
-    create(:alarm_call, guarded_site: site, priority: :critical)
-    create(:alarm_call, guarded_site: site, priority: :low)
+  describe "the legend (DSP-05)" do
+    it "opens by a button on the map and is closed by default", :aggregate_failures do
+      get root_path
+
+      button = page.at_css("button.legend-button")
+      expect(button.to_h.values_at("type", "aria-expanded", "aria-controls", "data-action"))
+        .to eq(%w[ button false legend-panel board#toggleLegend ])
+      expect(button.text.squish).to eq("Legend")
+      expect(page.at_css("#legend-panel .map-legend")).to be_present
+      expect(page.at_css("html").key?("data-legend")).to be(false)
+    end
+
+    it "is drawn open for a user who left it open, by that choice alone", :aggregate_failures do
+      cookies["board_legend"] = "open"
+      cookies["board_callsPanel"] = "minimized"
+      get root_path
+      expect(page.at_css("html").to_h.slice("data-legend", "data-calls-panel")).to eq("data-legend" => "open")
+      expect(page.at_css("button.legend-button")["aria-expanded"]).to eq("true")
+
+      cookies["board_legend"] = "anything"
+      get root_path
+      expect(page.at_css("html").key?("data-legend")).to be(false)
+    end
+
+    it "is left out while there is no map to explain" do
+      allow(MapBuild).to receive(:new).and_return(instance_double(MapBuild, current: nil, attempted_since?: true))
+      get root_path
+
+      expect(page.css(".legend-button, #legend-panel")).to be_empty
+    end
+  end
+
+  it "has no panel of cars, no sheet and nothing to minimize", :aggregate_failures do
+    create(:patrol_car)
     get root_path
 
-    heading = response.parsed_body.at_css(".calls-panel .panel-heading")
-    expect(heading.at_css(".panel-count").text.squish).to eq("2")
-    expect(heading.at_css(".panel-critical").text.squish).to eq("1 critical")
+    expect(page.css(".board-cars, #cars-panel, .sheet-bar, .panel-toggle")).to be_empty
   end
 
   # DYN-10: the card is marked by the server; the stylesheet moves it.
@@ -75,28 +291,6 @@ RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
       .to include("critical", "fresh", "sos")
   end
 
-  it "names no critical calls when there are none" do
-    create(:alarm_call, guarded_site: create(:guarded_site), priority: :low)
-    get root_path
-
-    expect(response.parsed_body.at_css(".calls-panel .panel-critical")).to be_nil
-  end
-
-  it "joins both panels in one sheet with the tabs Calls and Cars for a narrow window", :aggregate_failures do
-    create(:patrol_car)
-
-    create(:alarm_call, guarded_site: create(:guarded_site), priority: :critical)
-    get root_path
-
-    sheet = response.parsed_body.at_css("#board-panels")
-    expect(sheet.css(".sheet-tabs button").map { |tab| tab.to_h.values_at("aria-controls", "data-action", "data-board-tab-param") })
-      .to eq([ %w[ calls-panel board#showTab calls ], %w[ cars-panel board#showTab cars ] ])
-    expect(sheet.css(".sheet-tabs button").map { |tab| tab.text.squish }).to eq([ "Calls 1 1 critical", "Cars 1 free" ])
-    expect(sheet.at_css("button.sheet-handle").to_h.values_at("aria-controls", "data-action"))
-      .to eq(%w[ board-panels board#toggleSheet ])
-    expect(sheet.css("#calls-panel, #cars-panel").size).to eq(2)
-  end
-
   it "fills the window only on the main screen", :aggregate_failures do
     get root_path
     expect(response.parsed_body.at_css("body")["class"]).to eq("main-screen")
@@ -111,32 +305,21 @@ RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
     get root_path
 
     page = response.parsed_body
-    card = page.at_css(".call-card")
+    card = page.at_css(".call-lead")
     expect(page.at_css(".board")["data-controller"]).to eq("board")
     expect(page.at_css(".board")["data-action"]).to eq("map:picked@window->board#mark")
-    expect(card.at_css(".call-card-site").to_h.values_at("data-action", "data-board-site-param"))
+    expect(card.at_css("button.call-place").to_h.values_at("data-action", "data-board-site-param"))
       .to eq([ "board#show", card["data-site"] ])
     expect(page.at_css("[data-map-target=site]##{card['data-site']}")).to be_present
   end
 
-  it "draws the panels as the user left them, from the choices kept in cookies", :aggregate_failures do
-    cookies["board_callsPanel"] = "minimized"
-    cookies["board_sheet"] = "lowered"
-    cookies["board_sheetTab"] = "cars"
-    cookies["board_carsPanel"] = "anything"
-    get root_path
-
-    expect(response.parsed_body.at_css("html").to_h.slice("data-calls-panel", "data-sheet", "data-sheet-tab", "data-cars-panel"))
-      .to eq("data-calls-panel" => "minimized", "data-sheet" => "lowered", "data-sheet-tab" => "cars")
-    expect(response.parsed_body.at_css('button.panel-toggle[aria-controls="calls-body"]')["aria-expanded"]).to eq("false")
-  end
-
-  it "names the site in a card as plain text while there is no map to show it on" do
+  it "names the site as plain text while there is no map to show it on", :aggregate_failures do
     allow(MapBuild).to receive(:new).and_return(instance_double(MapBuild, current: nil, attempted_since?: true))
     create(:alarm_call, guarded_site: create(:guarded_site, name: "Office North"))
     get root_path
 
-    expect(response.parsed_body.at_css(".call-card [data-label=Site] .primary").text).to eq("Office North")
+    expect(page.at_css(".call-lead span.call-place").text).to eq("Office North")
+    expect(page.at_css("[data-action='board#show']")).to be_nil
   end
 
   it "puts each message in an element of its own, so a fresh message shows after a faded one (DSP-04)",
@@ -154,19 +337,14 @@ RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
     expect(messages.map { |message| message["id"] }.uniq.size).to eq(2)
   end
 
-  describe "the state of arrival on a card (DSP-03)" do
+  describe "the state of arrival in an open row (DSP-03)" do
     let(:call) { create(:alarm_call, guarded_site: create(:guarded_site)) }
     let(:car) { create(:patrol_car, call_sign: "P-12") }
 
     def arrival
       get root_path
-      line = response.parsed_body.at_css(".call-card [data-label=Arrival] .arrival")
+      line = response.parsed_body.at_css(".call-row-details .car-state .arrival")
       [ line["data-arrival"], line.text.squish ]
-    end
-
-    it "says the call waits for a car" do
-      call
-      expect(arrival).to eq([ "waiting", "Waiting for a car" ])
     end
 
     it "names the car sent and not accepted, with the minutes since, recounted in the browser (CRW-06)",
@@ -177,7 +355,7 @@ RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
       travel_to(Time.zone.local(2026, 10, 2, 19, 33)) do
         expect(arrival).to eq([ "sent", "P-12 sent 19:30 · not accepted · 3 min" ])
       end
-      expect(response.parsed_body.at_css(".call-card .arrival [data-waiting-target=minutes]")["data-received-at"])
+      expect(response.parsed_body.at_css(".call-row-details .arrival [data-waiting-target=minutes]")["data-received-at"])
         .to eq(call.reload.dispatched_at.iso8601)
     end
 
@@ -196,7 +374,7 @@ RSpec.describe "Board panels over the map (DSP-03, DYN-02)" do
       travel_to(Time.zone.local(2026, 10, 2, 19, 36)) do
         expect(arrival).to eq([ "on-the-way", "P-12 accepted 19:32 · on the way 4 min" ])
       end
-      expect(response.parsed_body.at_css(".call-card .arrival [data-waiting-target=minutes]")["data-received-at"])
+      expect(response.parsed_body.at_css(".call-row-details .arrival [data-waiting-target=minutes]")["data-received-at"])
         .to eq(call.reload.accepted_at.iso8601)
     end
 

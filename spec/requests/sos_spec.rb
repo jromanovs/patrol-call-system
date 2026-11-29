@@ -167,11 +167,9 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
 
       card = page.css(".call-card").first
       expect(card["class"].split).to include("sos", "critical")
-      expect(card.text.squish).to include("SOS", "Crew of P-12", "Position accuracy 12 m", "Crew's SOS", "From P-12",
-                                          "Waiting for a car", "Not acknowledged")
-      expect(card.at_css("a[href='#{new_call_dispatch_path(call)}']").text).to eq("Dispatch")
-      expect(card.at_css(".call-card-site")["data-board-site-param"]).to eq("map_sos_call_#{call.id}")
-      expect(page.at_css(".calls-panel .panel-critical").text.squish).to eq("2 critical")
+      expect(card.text.squish).to include("SOS", "Crew of P-12", "Position accuracy 12 m", "Crew's SOS", "From P-12", "Not acknowledged")
+      expect(card.at_css("a[href='#{new_call_dispatch_path(call)}']").text.squish).to eq("Dispatch")
+      expect(card.at_css("button.call-place")["data-board-site-param"]).to eq("map_sos_call_#{call.id}")
     end
 
     it "says on the card who acknowledged the signal" do
@@ -198,17 +196,6 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
 
       expect(page.at_css(".map-view").to_h).to include("data-map-center-value" => "[24.1,56.95]", "data-map-zoom-value" => "15",
                                                        "data-map-open-value" => "map_sos_call_#{call.id}")
-    end
-
-    it "marks the car that asks in the cars panel, first of all", :aggregate_failures do
-      create(:patrol_car, call_sign: "P-01")
-      get root_path
-      row = page.css("aside.board-cars li").first
-      expect([ row["class"], row.text.squish ]).to match([ "sos", a_string_including("P-12", "SOS", "Signal at 19:47 · not acknowledged") ])
-
-      call.acknowledge(dispatcher)
-      get root_path
-      expect(page.css("aside.board-cars li").first.text.squish).to include("Signal at 19:47 · acknowledged")
     end
 
     it "keeps the mark red and named by the place of the signal, whatever the priority and the arrival",

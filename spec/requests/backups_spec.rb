@@ -129,8 +129,8 @@ RSpec.describe "Further cars of a call (BR-22, UPD-14 … UPD-16, CRW-12)" do
                  [ accept_call_backup_path(call, backup), arrive_call_backup_path(call, backup),
                    release_call_backup_path(call, backup) ] ])
       expect(blocks.last.text.squish).to include("further car")
-      expect(page.css(".call-card > .row-actions a, .call-card > .row-actions button").map { |one| one.text.squish })
-        .to eq([ "Send another car", "Cancel", "Edit" ])
+      expect(page.css(".call-row-details > .row-actions a, .call-row-details > .row-actions button").map { |one| one.text.squish })
+        .to eq([ "Send another car", "Edit", "Cancel" ])
     end
 
     it "offers each car only the steps it has left" do
