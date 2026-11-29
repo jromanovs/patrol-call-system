@@ -36,7 +36,7 @@
   textarea {
     box-sizing: border-box;
     width: 100%;
-    max-width: 40ch;
+    max-width: min(40ch, 100%);
     min-height: 2.75rem;
     padding: 0 0.75rem;
     border: 1px solid $field-border;
@@ -349,6 +349,8 @@
 // DYN-04: the call type switch and the fields of each type.
 fieldset.field,
 .type-fields {
+  // A set of fields is else no narrower than the longest choice in it.
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
