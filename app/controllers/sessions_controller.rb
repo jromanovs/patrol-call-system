@@ -3,7 +3,9 @@ class SessionsController < ApplicationController
 
   allow_unauthenticated_access only: %i[ new create ]
   skip_before_action :keep_crew_on_its_screen
-  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: t("common.try_later") }
+  # BR-16: counted per address in ATTEMPTS, the cache all server processes share.
+  rate_limit to: 10, within: 3.minutes, store: ATTEMPTS, only: :create,
+             with: -> { redirect_to new_session_path, alert: t("common.try_later") }
 
   def new
   end
