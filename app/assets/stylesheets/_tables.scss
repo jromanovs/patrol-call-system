@@ -50,6 +50,15 @@
     font-size: 0.8125rem;
   }
 
+  &.compact {
+    th,
+    td {
+      @media (max-width: 24rem) {
+        padding-inline: 0.375rem;
+      }
+    }
+  }
+
   // A compact table of two or three columns fits a phone as it is. :where
   // adds no weight, so a row's own colour, such as a critical active call in
   // the call list, still wins over the card.

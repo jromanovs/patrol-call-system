@@ -66,6 +66,7 @@ main {
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
   }
 }
@@ -104,6 +105,17 @@ main {
     color: $header-text;
   }
 
+  // Beside the buttons of a phone the name goes on to a second line.
+  @media (max-width: $narrow) {
+    min-width: 0;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  @media (max-width: 24rem) {
+    font-size: 1rem;
+  }
+
   // A visitor and a crew have no Menu button: the name keeps its distance
   // from the edge.
   &:first-child {
@@ -115,7 +127,7 @@ main {
 
 // The Menu button stands in the icon's place.
 .menu-button + .brand .icon {
-  @media (max-width: $narrow) {
+  @media (max-width: $folded) {
     display: none;
   }
 }
@@ -175,7 +187,7 @@ main {
 .menu-button {
   display: none;
 
-  @media (max-width: $narrow) {
+  @media (max-width: $folded) {
     display: flex;
   }
 }
@@ -289,8 +301,9 @@ main {
   }
 }
 
-// One menu for every width: in a wide window it stands in the header, in a
-// narrow one it is a popover opened by the Menu button (no script needed).
+// One menu for every width: in a wide window it stands in the header, in one
+// narrower than 64 rem it is a popover opened by the Menu button (no script
+// needed). A card open while the window grows stays a card until it is closed.
 .main-menu {
   flex-grow: 1;
   display: flex;
@@ -341,17 +354,22 @@ main {
     color: inherit;
   }
 
-  @media (max-width: $narrow) {
+  @media (max-width: $folded) {
     &[popover] {
       display: none;
     }
+  }
 
-    &[popover]:popover-open {
-      @include menu-card;
+  // The left edge of the card is the left edge of the Menu button.
+  &[popover]:popover-open {
+    @include menu-card;
 
-      inset: 3.875rem auto auto 0.375rem;
-      align-items: stretch;
-      width: 15rem;
+    inset: 3.875rem auto auto 1.5rem;
+    align-items: stretch;
+    width: 15rem;
+
+    @media (max-width: $narrow) {
+      left: 0.375rem;
     }
 
     ul {
@@ -361,6 +379,8 @@ main {
 
     a {
       @include menu-item;
+
+      min-height: 3rem;
 
       &[aria-current="page"] {
         color: $text;

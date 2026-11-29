@@ -65,8 +65,12 @@ $colours: (
   "arrival-sent-border": (#d4a72c, #9e6a03)
 );
 
-// Below this width the menu opens from a button and tables become cards.
+// Below this width tables become cards and the header its icons alone.
 $narrow: 47.99rem;
+
+// Below this width the sections of the header open from a button: in a window
+// of 64 rem they stand on one line in every language.
+$folded: 63.99rem;
 
 // One set of the colours as custom properties, and the browser's own parts
 // of a page (fields, lists, scroll bars) drawn to match.
