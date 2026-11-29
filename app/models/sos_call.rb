@@ -86,8 +86,10 @@ class SosCall < Call
   def newer(place) = placed_at && place[:placed_at] && place[:placed_at] < placed_at ? {} : place
 
   # UPD-13: who saw the signal first stays; a second Acknowledge changes nothing.
+  # It waits for another Acknowledge, signal or step of the call to end, and
+  # then sees the call as that left it (STO-03).
   def acknowledge(user)
-    acknowledged_at ? true : update(acknowledged_at: Time.current, acknowledged_by: user)
+    with_lock { acknowledged_at ? true : update(acknowledged_at: Time.current, acknowledged_by: user) }
   end
 
   def summary = I18n.t("models.sos_call.summary")
