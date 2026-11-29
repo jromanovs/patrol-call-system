@@ -16,7 +16,7 @@ Each line gives a number, where it comes from, and the check that holds it. A nu
 ## Security
 
 - The 11th sign-in attempt from one address within 3 minutes is refused (AUTH-03, BR-16). Check: `rate_limit` in `SessionsController`.
-- No dependency with a published advisory and no Brakeman warning: `bin/ci` stops at the first (bundler-audit, importmap audit, npm audit, Brakeman) and runs on every pull request.
+- No dependency with a published advisory and no Brakeman warning: `bin/ci` fails on either (bundler-audit, importmap audit, npm audit, Brakeman) and runs on every pull request.
 
 ## Functional suitability
 
