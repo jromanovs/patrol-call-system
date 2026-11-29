@@ -1,0 +1,32 @@
+-#
+  DSP-03: what an open row tells of a call and offers to do with it. Each car
+  has its line of state and, beside it, the steps it has left (UPD-08,
+  UPD-12); the steps of the call itself come after them.
+- sos = call.is_a?(SosCall)
+.call-row-details{ id: dom_id(call, :details), hidden: true }
+  %p{ data: { label: t(".call") } } #{call.summary} #{call.detail}
+  %p{ data: { label: sos ? t(".crew") : t(".site") } }= call_place_detail(call)
+  %p{ data: { label: t(".waiting") } }
+    = t(".received_html", time: l(call.received_at), minutes: counted_minutes(call.waiting_minutes, call.received_at))
+  -# A crew's SOS without a place has no mark to show.
+  - if map && call.destination
+    %button.button.button-secondary.button-small{ type: "button",
+      data: { action: "board#show", board_site_param: call_mark(call) } }= t(".show_on_map")
+  - unless call.pending?
+    .car-state{ data: { label: t(".arrival") } }
+      = render "board/arrival", call:, live: true
+      - if call.dispatched? || call.accepted?
+        .row-actions{ data: { label: t("common.actions") } }
+          - if call.dispatched?
+            = button_to t("calls.steps.accepted"), call_acceptance_path(call),
+              class: "button button-secondary button-small", form: { data: { turbo_frame: "_top" } }
+          = button_to t("calls.steps.arrived"), call_arrival_path(call), class: "button button-small",
+            form: { data: { turbo_frame: "_top" } }
+  -# BR-22: every further car has its own line and its own steps.
+  - call.backups.reject(&:released_at).each do |backup|
+    .car-state{ data: { label: t(".further_car") } }= render "board/backup", call:, backup:
+  - if sos
+    = render "board/signal", call: call
+  .row-actions{ data: { label: t("common.actions") } }
+    = render "board/steps", call: call
+    = render "board/changes", call: call

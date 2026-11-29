@@ -41,12 +41,6 @@
     border: 0;
     border-radius: 0;
   }
-
-  @media (max-width: $narrow), (max-height: 32rem) {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-  }
 }
 
 .map-small .map-canvas {

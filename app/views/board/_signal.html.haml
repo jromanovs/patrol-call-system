@@ -1,0 +1,6 @@
+-# BR-21, UPD-13: whether a crew's SOS is acknowledged, and by whom.
+%p{ data: { label: t("board.facts.signal") } }
+  - if call.acknowledged_at
+    = t("board.facts.acknowledged", time: l(call.acknowledged_at, format: "%H:%M"), name: call.acknowledged_by.name)
+  - else
+    %span.sos-waits= t("board.facts.not_acknowledged")

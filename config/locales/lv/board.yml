@@ -1,36 +1,36 @@
-# The main screen: the board of active calls, the panel of cars, the map with
-# its marks and its legend, and the strips of a crew's SOS shown on every
-# page of the staff.
+# The main screen: the column of active calls, the map with its marks and its
+# legend, and the strips of a crew's SOS shown on every page of the staff.
 lv:
   board:
     index:
       map_preparing: >-
         Karte tiek sagatavota. Tā tiek veidota no OpenStreetMap Latvijas datiem un būs gatava pēc dažām
         minūtēm; galvenais ekrāns tikmēr darbojas.
-      sheet: Izsaukumu un automašīnu apakšējais panelis
-      panels: Galvenā ekrāna paneļi
-      calls: Izsaukumi
-      critical: "kritiski: %{count}"
-      cars: Automašīnas
-      free: "brīvas: %{count}"
       active_calls: Aktīvie izsaukumi
+      waiting: "Gaida grupu: %{count}"
+      in_progress: "Izpildē: %{count}"
       register: Reģistrēt izsaukumu
-      calls_panel: Aktīvo izsaukumu panelis
       no_calls: Aktīvu izsaukumu nav.
       legend: Apzīmējumi
-      legend_panel: Apzīmējumu panelis
       sites:
         zero: "%{count} objektu"
         one: "%{count} objekts"
         other: "%{count} objekti"
       with_call: "%{count} ar aktīvu izsaukumu"
-      patrol_cars: Patruļas automašīnas
-      available_of: "brīvas %{count} no %{total}"
-      cars_panel: Patruļas automašīnu panelis
-      no_cars: Automašīnu vēl nav.
-    call:
+    priority: "%{priority}."
+    row:
+      reminders_stopped: Atgādinājumi beigušies
+    # Where the car of a call is, in the few words of a row of the column.
+    state:
+      waiting_html: "%{summary}. Gaida %{minutes}"
+      sent_html: "%{car} nosūtīta, vēl nav pieņemts, %{minutes}"
+      unanswered_html: "%{car} nosūtīta, nav pieņemts, %{minutes}"
+      on_the_way_html: "%{car} ceļā, %{minutes}"
+      no_position_html: "%{car} uz vietas, %{place}, %{minutes}"
+      on_site_html: "%{car} uz vietas, %{minutes}"
+    # What an open row tells of its call.
+    facts:
       priority: Prioritāte
-      status: Statuss
       waiting: Gaidīšana
       crew: Mobilā grupa
       site: Objekts
@@ -40,6 +40,8 @@ lv:
       signal: Signāls
       acknowledged: Apstiprināja %{name} %{time}
       not_acknowledged: Nav apstiprināts
+      received_html: Saņemts %{time} · %{minutes}
+      show_on_map: Rādīt kartē
     # Where the car of a call is. On the board and the crew screen the
     # minutes are counted on; elsewhere the time of the step stays true.
     arrival:
@@ -56,10 +58,6 @@ lv:
       on_the_way: "%{car} pieņēma %{time} · ceļā"
       on_site: "%{car} uz vietas kopš %{time} · %{place}"
       further_car: papildu grupa
-    car:
-      position_html: Atrašanās vieta pirms %{minutes}
-      signal_acknowledged: Signāls %{time} · apstiprināts
-      signal_waits: Signāls %{time} · nav apstiprināts
     legend:
       priorities:
         critical: Kritiska prioritāte

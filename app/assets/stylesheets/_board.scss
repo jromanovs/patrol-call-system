@@ -1,9 +1,9 @@
 @use "colors" as *;
 
-// DSP-03: the main screen fills the window under the menu; the map lies under
-// the panels. In a narrow or low window the map takes what the sheet leaves.
-$sheet: "(max-width: #{$narrow}), (max-height: 32rem)";
-$wide: "(min-width: 48rem) and (min-height: 32.01rem)";
+// DSP-03: the main screen fills the window under the menu: the column of calls
+// at the left edge, the map beside it. In a narrow window the map is above and
+// the column under it.
+$stacked: "(max-width: 48rem)";
 
 body.main-screen {
   display: flex;
@@ -57,12 +57,43 @@ body.main-screen {
 }
 
 .board {
-  position: relative;
+  display: flex;
   height: 100%;
 
-  @media #{$sheet} {
-    display: flex;
-    flex-direction: column;
+  @media #{$stacked} {
+    flex-direction: column-reverse;
+  }
+}
+
+.board-column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 30rem;
+  max-width: 50%;
+  min-height: 0;
+  border-right: 2px solid $field-border;
+  background-color: $surface;
+  overflow-y: auto;
+  container-type: size;
+
+  @media #{$stacked} {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    border-right: 0;
+  }
+}
+
+.board-map {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  @media #{$stacked} {
+    flex: none;
+    height: clamp(8rem, 32dvh, 26rem);
   }
 }
 
@@ -72,112 +103,56 @@ body.main-screen {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 5rem;
+  padding: 1rem;
   background-color: $divider-light;
+}
 
-  @media #{$sheet} {
-    position: relative;
-    flex: 1;
-    padding-top: 1rem;
+// The first block stays in view while the rows under it scroll. A column too
+// low for that (a low window, a phone under the strip of an SOS) scrolls as a
+// whole, so that every row is reached.
+.column-lead {
+  flex: none;
+  border-left: 4px solid transparent;
+  background-color: $surface;
+
+  &.waits {
+    border-left-color: $accent;
   }
 }
 
-// The panels over the map; the containers let the map take every click
-// outside them. The calls and, under them, the legend share the left
-// column; the cars stop short of the zoom buttons at the bottom right.
-.board-panels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.board-left {
-  position: absolute;
-  top: 1rem;
-  bottom: 1rem;
-  left: 1rem;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  width: 25rem;
-  pointer-events: none;
-}
-
-.board-panel {
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  max-width: 100%;
-  border: 1px solid $divider;
-  border-radius: 0.5rem;
-  background-color: $surface;
-  box-shadow: 0 6px 20px rgb(31 35 40 / 18%);
-  overflow: hidden;
-  pointer-events: auto;
-}
-
-.calls-panel {
-  flex: 0 1 auto;
-  width: 100%;
-  min-height: 0;
-}
-
-.legend-panel {
+.column-rows {
   flex: none;
-  margin-top: auto;
+
+  @container (min-height: 32rem) {
+    flex: 1;
+    min-height: 8rem;
+    overflow-y: auto;
+  }
 }
 
-.board-cars {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 18rem;
-  max-height: calc(100% - 8.5rem);
-}
-
-.panel-heading {
+.column-head {
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.25rem 0.25rem 0.25rem 1rem;
-  border-bottom: 1px solid $divider;
+  padding: 0.5rem 1rem 0.5rem 0.75rem;
 
-  h1,
   h2 {
     margin: 0;
-    font-size: 1.0625rem;
   }
 
-  .count {
-    color: $text-muted;
-    font-size: 0.8125rem;
+  .button {
+    gap: 0.5rem;
   }
 }
 
-// The heading of the calls has a button too: with the longer words of a
-// language than the panel is wide, the button goes on to a second line.
-.calls-panel .panel-heading {
-  flex-wrap: wrap;
-}
-
-.panel-body {
-  overflow-y: auto;
-}
-
-.legend-panel .panel-body {
+.column-part {
+  margin: 0;
   padding: 0.5rem 1rem;
-
-  .map-legend {
-    margin-bottom: 0.25rem;
-  }
-}
-
-.board-cars .cars li {
-  padding: 0.5rem 1rem;
+  border-top: 1px solid $divider;
+  border-bottom: 1px solid $divider;
+  background-color: $divider-light;
 }
 
 .panel-empty {
@@ -186,66 +161,61 @@ body.main-screen {
   color: $text-muted;
 }
 
-.panel-count {
-  min-width: 1.5rem;
-  padding: 0 0.4rem;
-  box-sizing: border-box;
-  border-radius: 0.75rem;
-  background-color: $header;
-  color: $header-text;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1.5rem;
-  text-align: center;
-}
+// DSP-05: what the marks of the map mean, opened by a button on the map.
+.board-legend {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
 
-.panel-critical {
-  color: $error;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-// Minimize (−) and open again (+); the label of a minimized panel stays.
-.panel-toggle {
-  flex-shrink: 0;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-left: auto;
-  border: 0;
-  border-radius: 0.375rem;
-  background: none;
-  color: $text;
-  font-size: 1.375rem;
-  cursor: pointer;
-
-  &::before {
-    content: "−";
+  @media #{$stacked} {
+    inset: 0.5rem;
   }
 }
 
-@media #{$wide} {
-  @each $panel in calls, cars, legend {
-    html[data-#{$panel}-panel="minimized"] ##{$panel}-panel {
-      width: auto;
-      border-radius: 1.5rem;
+.legend-button {
+  flex: none;
+  gap: 0.5rem;
+  pointer-events: auto;
 
-      .panel-heading {
-        border-bottom: 0;
+  // Over a small map the sign alone; the word is left to a screen reader.
+  @media #{$stacked} {
+    width: 2.75rem;
+    padding: 0;
 
-        .button {
-          display: none;
-        }
-      }
-
-      .panel-body {
-        display: none;
-      }
-
-      .panel-toggle::before {
-        content: "+";
-      }
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
+}
+
+.legend-panel {
+  box-sizing: border-box;
+  width: 25rem;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+  background-color: $surface;
+  box-shadow: 0 6px 20px rgb(31 35 40 / 18%);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+html:not([data-legend="open"]) #legend-panel {
+  display: none;
 }
 
 // DSP-03: whether a car has reached the site, in words with the sign of the
@@ -355,18 +325,9 @@ body.main-screen {
   }
 }
 
-// A call of the board, as a card.
+// A call of the column: the first that waits for a car in full, the others as
+// rows. A crew's SOS has its bar in _sos.scss.
 .call-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid $divider-light;
-
-  &.critical {
-    background-color: $critical-row;
-  }
-
   // DYN-10: a critical call that has just come in pulses three times; a
   // reader who asks for less motion sees it as it rests.
   &.critical.fresh {
@@ -377,201 +338,219 @@ body.main-screen {
     }
   }
 
-  // CRW-06: the crew has not answered the reminders; CRW-09: it marked
-  // Arrived far from the site.
-  &:has(.arrival[data-arrival="unanswered"]),
-  &:has(.arrival[data-arrival="far"]) {
-    outline: 2px solid $error;
-    outline-offset: -2px;
-  }
-
   &.marked {
     box-shadow: inset 4px 0 0 $accent;
   }
 
-  [data-label="Site"],
-  [data-label="Call"] {
-    display: flex;
-    flex-direction: column;
+  h3,
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
-  [data-label="Site"] .primary {
+  .call-place {
+    overflow-wrap: anywhere;
+  }
+}
+
+.call-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.25rem 1rem 1rem 0.75rem;
+
+  h3 {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .sos-label {
+    vertical-align: middle;
+  }
+
+  .row-actions {
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+
+  button.call-place {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $text;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.call-lead-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  .waiting {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .primary {
+    font-size: 1.5rem;
     font-weight: 700;
+    line-height: 1.25;
   }
 
   .secondary {
     color: $text-muted;
-    font-size: 0.875rem;
+    font-size: 0.75rem;
   }
 }
 
-.call-card-head {
+// The step the first call waits for.
+.button-dispatch {
+  flex: 1 0 100%;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  font-size: 1.5rem;
+}
+
+// Cancel stands apart from the steps and the changes.
+.button-apart {
+  margin-left: auto;
+}
+
+.call-row {
+  border-bottom: 1px solid $divider;
+
+  // CRW-09: the crew marked Arrived far from the site.
+  &:has(.call-row-warning) {
+    background-color: $arrival-sent-fill;
+  }
+
+  // CRW-06: the crew has not answered the reminders.
+  &:has(.call-row-alarm) {
+    background-color: $critical-row;
+  }
+
+  &:has([aria-expanded="true"]) {
+    box-shadow: inset 4px 0 0 $text;
+  }
+}
+
+.call-row-head {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 
-  .waiting {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    margin-left: auto;
+  h3 {
+    flex: 1;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 400;
+  }
 
-    .primary {
-      font-size: 1.125rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .secondary {
-      font-size: 0.75rem;
-    }
+  > .button {
+    flex: none;
+    gap: 0.375rem;
+    margin-right: 1rem;
   }
 }
 
-.call-card-site {
-  padding: 0;
+.call-row-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 2.75rem 0.5rem 1rem;
   border: 0;
   background: none;
   color: $text;
   font: inherit;
-  font-weight: 700;
   text-align: left;
   cursor: pointer;
 
-  &:hover {
+  &:hover .call-place {
     text-decoration: underline;
   }
+
+  // The outline of the focus would be cut by the edge of the column.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .chevron {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+  }
+
+  &[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
 }
 
-// A narrow or low window: one sheet under the map, with the tabs Calls and
-// Cars; the handle lowers it to its tabs and raises it again. The legend
-// sits over the map just above the sheet.
-.sheet-bar {
-  display: none;
+.call-row-title {
+  font-weight: 600;
 }
 
-@media #{$sheet} {
-  .board-panels {
-    position: relative;
-    inset: auto;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    max-height: 55%;
-    border-top: 1px solid $divider;
-    border-radius: 1rem 1rem 0 0;
-    background-color: $surface;
-    box-shadow: 0 -6px 20px rgb(31 35 40 / 18%);
-    pointer-events: auto;
+.call-row-state {
+  font-size: 0.875rem;
+}
+
+.call-row-warning,
+.call-row-alarm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+
+  .icon {
+    flex: none;
+    margin-top: 0.125rem;
   }
+}
 
-  .board-left {
-    display: contents;
-  }
+.call-row-alarm {
+  color: $error;
+}
 
-  .sheet-bar {
-    display: block;
-    flex-shrink: 0;
-  }
+.call-row-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1rem 0.75rem;
+  font-size: 0.875rem;
 
-  .sheet-handle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 1.75rem;
-    border: 0;
-    background: none;
-    cursor: pointer;
-
-    &::before {
-      content: "";
-      width: 2.5rem;
-      height: 0.3rem;
-      border-radius: 0.15rem;
-      background-color: $field-border;
-    }
-  }
-
-  .sheet-tabs {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0 0.75rem 0.5rem;
-    padding: 0.2rem;
-    border-radius: 0.5rem;
-    background-color: $divider-light;
-
-    button {
-      display: flex;
-      flex: 1;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.25rem 0.5rem;
-      min-height: 2.75rem;
-      border: 0;
-      border-radius: 0.375rem;
-      background: none;
-      color: $text-muted;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-
-      &[aria-selected="true"] {
-        background-color: $surface;
-        box-shadow: 0 1px 3px rgb(31 35 40 / 20%);
-        color: $text;
-      }
-    }
-
-    .free-count {
-      color: $notice;
-      font-size: 0.875rem;
-    }
-  }
-
-  .board-panel:not(.legend-panel) {
-    position: static;
-    flex: 1;
-    width: auto;
-    min-height: 0;
-    max-height: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-
-    .panel-toggle {
-      display: none;
-    }
-  }
-
-  html:not([data-sheet-tab="cars"]) #cars-panel,
-  html[data-sheet-tab="cars"] #calls-panel,
-  html[data-sheet="lowered"] .board-panels .board-panel:not(.legend-panel) {
+  &[hidden] {
     display: none;
   }
 
-  // The legend would hide much of a small map: it opens only on request.
-  .legend-panel {
-    position: absolute;
-    bottom: calc(100% + 1.75rem);
-    left: 0.75rem;
-    max-width: calc(100% - 1.5rem);
-    margin: 0;
+  > .button {
+    align-self: flex-start;
   }
 
-  html:not([data-legend-phone="open"]) #legend-panel {
-    .panel-heading {
-      border-bottom: 0;
-    }
+  .car-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-    .panel-body {
-      display: none;
-    }
-
-    .panel-toggle::before {
-      content: "+";
-    }
+  .secondary {
+    color: $text-muted;
   }
 }
 
@@ -579,44 +558,8 @@ body.main-screen {
   background-color: $critical-row;
 }
 
-// DSP-03: every car with its status, free cars first.
-.cars {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.625rem 0;
-    border-top: 1px solid $divider-light;
-  }
-}
-
-.car {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.car-link {
-  color: $text;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .call-sign {
   font-weight: 700;
-}
-
-.cars .secondary {
-  color: $text-muted;
-  font-size: 0.8125rem;
 }
 
 // 2.10: the next steps of a call, side by side.

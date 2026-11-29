@@ -113,6 +113,11 @@ class Call < ApplicationRecord
     end
   end
 
+  # DSP-03: since when the call is where its arrival says.
+  def arrival_since
+    { "pending" => received_at, "dispatched" => dispatched_at, "accepted" => accepted_at, "on_scene" => arrived_at }[status]
+  end
+
   # CRW-07: where the phone of the crew of the call's own car was at Arrived;
   # none when the dispatcher recorded the arrival.
   def arrival_position = step_positions.find { |position| position.arrival? && position.backup_id.nil? }

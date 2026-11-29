@@ -1,0 +1,25 @@
+-#
+  DSP-03: the first call that waits for a car, in full, with the step it
+  waits for. A crew's SOS has no site: it is named by its car (BR-21).
+- sos = call.is_a?(SosCall)
+%article.call-card.call-lead{ id: dom_id(call), class: call_classes(call),
+  data: { site: call_mark(call), board_target: "card" } }
+  .call-lead-head
+    %h3
+      - if sos
+        %span.sos-label= t("common.sos")
+      = render "board/place", call: call, map: map
+    %span.waiting{ data: { label: t("board.facts.waiting") } }
+      %span.primary= counted_minutes(call.waiting_minutes, call.received_at)
+      %span.secondary= l(call.received_at)
+  %p{ data: { label: sos ? t("board.facts.crew") : t("board.facts.site") } }= call_place_detail(call)
+  %p
+    %strong{ data: { label: t("board.facts.priority") } }= priority_words(call)
+    %span{ data: { label: t("board.facts.call") } } #{call.summary} #{call.detail}
+  - if sos
+    = render "board/signal", call: call
+  .row-actions{ data: { label: t("common.actions") } }
+    = link_to new_call_dispatch_path(call), class: "button button-dispatch", data: { turbo_frame: "modal" } do
+      = outline_icon("paper-airplane", 24)
+      = t("calls.steps.dispatch")
+    = render "board/changes", call: call

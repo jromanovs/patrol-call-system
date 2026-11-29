@@ -1,0 +1,5 @@
+-# UPD-05: the changes of a call; Cancel stands apart from the rest.
+= link_to t("common.edit"), edit_call_path(call), class: "button button-secondary button-small"
+- if call.can_move_to?(:cancelled)
+  = link_to t("calls.steps.cancel"), new_call_cancellation_path(call),
+    class: "button button-secondary button-small button-apart", data: { turbo_frame: "modal" }
