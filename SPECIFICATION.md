@@ -85,7 +85,8 @@ Examples are synthetic.
 - `address` — reference → `Address`, required. Chosen from the register by search (FLT-07). Only an address with status `existing` can be chosen (BR-11).
 - `site_type` — enum `SiteType`, required. See 2.7. Example: `warehouse`.
 - `district` — enum `District`, required. See 2.7. Example: `north`.
-- `keyholder_phone` — string, required. `+` followed by 8–15 digits. Example: `+37100000001`.
+- `keyholder_phone` — string, required. `+` followed by 8–15 digits. Example: `+37100000001`. Spaces, hyphens and brackets
+  typed between the digits are left out before the phone is checked and kept: `+371 (0000) 00-01` is kept as `+37100000001`.
 - `contract_status` — enum `ContractStatus`, required. Default `active`. Example: `active`.
 - `contract_start_date` — date, required. Must be a real calendar date. Example: `01.03.2026`.
 - `access_notes` — text, optional. Up to 500 characters. Example: `Key box at the gate`.
