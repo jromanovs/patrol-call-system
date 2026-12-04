@@ -22,9 +22,17 @@ RSpec.describe GuardedSite do
 
   # #194: a refusal of the keyholder's phone names the form the field takes,
   # as its hint does, in every language of the pages.
+  # #194: a phone is written down as the client dictates it, in groups.
+  it "keeps a phone typed with spaces, hyphens and brackets as + and its digits", :aggregate_failures do
+    record = build(:guarded_site, keyholder_phone: " +371 (20) 00-00\u00A000 ")
+
+    expect(record).to be_valid
+    expect(record.keyholder_phone).to eq("+37120000000")
+  end
+
   it "names the form of the phone it refuses" do
     messages = %i[ en lv ru ].index_with do |locale|
-      I18n.with_locale(locale) { build(:guarded_site, keyholder_phone: "+371 20000000").tap(&:validate).errors.full_messages_for(:keyholder_phone) }
+      I18n.with_locale(locale) { build(:guarded_site, keyholder_phone: "+371 2000").tap(&:validate).errors.full_messages_for(:keyholder_phone) }
     end
 
     expect(messages).to eq(en: [ "Keyholder phone must be written as + and 8 to 15 digits, e.g. +37100000001" ],
