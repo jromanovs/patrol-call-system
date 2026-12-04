@@ -17,3 +17,7 @@ production:
   message_retention: 1.day
   writer_batch_size: 4
   writer_batch_delay: 0.001.seconds
+  # The thread that reads the messages waits 5 min 18 s for a database that
+  # restarts, an upgrade of PostgreSQL among them; by default it tries once at
+  # once and then ends until Puma restarts (#151, CableWatch).
+  reconnect_attempts: [0, 1, 2, 5, 10, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
