@@ -38,7 +38,7 @@
       .board-legend
         %button.button.button-secondary.legend-button{ type: "button",
           aria: { controls: "legend-panel", expanded: board_choices.key?("legend").to_s },
-          data: { action: "board#toggleLegend" } }
+          data: { action: "board#toggleLegend", map_overlay: true } }
           = outline_icon("information-circle", 20)
           %span= t(".legend")
         %section.legend-panel#legend-panel{ aria: { label: t(".legend") } }

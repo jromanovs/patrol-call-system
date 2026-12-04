@@ -1,6 +1,7 @@
 -#
-  DSP-05, DSP-02: the map, opened on the site in focus or on Riga, and the
-  markers with their details; the map controller draws them. The map itself
+  DSP-05, DSP-02: the map, opened on the site in focus, on the cars and the
+  active calls of the main screen, or on Riga, and the markers with their
+  details; the map controller draws them. The map itself
   stays when a refresh changes the markers (DYN-12); the page is never kept in
   Turbo's cache, whose copy would hold the old map.
 - small = local_assigns.fetch(:small, false)
@@ -14,6 +15,7 @@
           map_attribution_value: map_credit,
           map_center_value: (focus&.position || MapsHelper::RIGA).to_json,
           map_zoom_value: focus ? 15 : 11,
+          map_fit_value: (local_assigns[:fill] && !focus).to_s,
           map_open_value: (dom_id(focus.subject, :map) if focus && !small),
           map_interactive_value: (!small).to_s,
           map_zoom_in_text_value: t(".zoom_in"), map_zoom_out_text_value: t(".zoom_out"),
