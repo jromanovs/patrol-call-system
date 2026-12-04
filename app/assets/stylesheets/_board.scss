@@ -5,6 +5,17 @@
 // the column under it.
 $stacked: "(max-width: 48rem)";
 
+// Beside the map the text of the column starts where the name of the system
+// does, at the edge of the header's content; under the map, 1 rem from the
+// edge of the window. A property takes that edge and so much more.
+@mixin edge($property, $more: 0rem) {
+  #{$property}: 1.5rem + $more;
+
+  @media #{$stacked} {
+    #{$property}: 1rem + $more;
+  }
+}
+
 body.main-screen {
   display: flex;
   flex-direction: column;
@@ -78,13 +89,7 @@ body.main-screen {
   overflow-y: auto;
   container-type: size;
 
-  // Beside the map the text of the column starts where the name of the
-  // system does, at the edge of the header's content.
-  --edge: 1.5rem;
-
   @media #{$stacked} {
-    --edge: 1rem;
-
     flex: 1;
     width: 100%;
     max-width: none;
@@ -142,7 +147,9 @@ body.main-screen {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.5rem var(--edge) 0.5rem calc(var(--edge) - 0.25rem);
+  padding-block: 0.5rem;
+  @include edge(padding-right);
+  @include edge(padding-left, -0.25rem);
 
   h2 {
     margin: 0;
@@ -155,16 +162,18 @@ body.main-screen {
 
 .column-part {
   margin: 0;
-  padding: 0.5rem var(--edge);
+  padding-block: 0.5rem;
   border-top: 1px solid $divider;
   border-bottom: 1px solid $divider;
   background-color: $divider-light;
+  @include edge(padding-inline);
 }
 
 .panel-empty {
   margin: 0;
-  padding: 0.75rem var(--edge);
+  padding-block: 0.75rem;
   color: $text-muted;
+  @include edge(padding-inline);
 }
 
 // DSP-05: what the marks of the map mean, opened by a button on the map.
@@ -368,7 +377,9 @@ html:not([data-legend="open"]) #legend-panel {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.25rem var(--edge) 1rem calc(var(--edge) - 0.25rem);
+  padding-block: 0.25rem 1rem;
+  @include edge(padding-right);
+  @include edge(padding-left, -0.25rem);
 
   h3 {
     flex: 1;
@@ -480,7 +491,8 @@ html:not([data-legend="open"]) #legend-panel {
   > .button {
     flex: none;
     gap: 0.375rem;
-    margin: 0 var(--edge) 0.625rem auto;
+    margin: 0 0 0.625rem auto;
+    @include edge(margin-right);
   }
 }
 
@@ -492,13 +504,15 @@ html:not([data-legend="open"]) #legend-panel {
   box-sizing: border-box;
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.5rem calc(var(--edge) + 1.75rem) 0.5rem var(--edge);
+  padding-block: 0.5rem;
   border: 0;
   background: none;
   color: $text;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  @include edge(padding-right, 1.75rem);
+  @include edge(padding-left);
 
   &:hover .call-place {
     text-decoration: underline;
@@ -512,7 +526,7 @@ html:not([data-legend="open"]) #legend-panel {
   .chevron {
     position: absolute;
     top: 0.75rem;
-    right: var(--edge);
+    @include edge(right);
   }
 
   &[aria-expanded="true"] .chevron {
@@ -550,8 +564,9 @@ html:not([data-legend="open"]) #legend-panel {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0 var(--edge) 0.75rem;
+  padding-block: 0 0.75rem;
   font-size: 0.875rem;
+  @include edge(padding-inline);
 
   &[hidden] {
     display: none;
