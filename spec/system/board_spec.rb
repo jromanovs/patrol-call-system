@@ -194,6 +194,64 @@ RSpec.describe "The column of calls on the main screen" do
     end
   end
 
+  # Where the name of the system and the texts of the column start.
+  def edges
+    page.evaluate_script(<<~JS)
+      (() => {
+        const start = (part) => {
+          const text = document.createRange()
+          text.selectNodeContents(part)
+          return Math.round(text.getBoundingClientRect().left)
+        }
+        return { brand: Math.round(document.querySelector(".brand").getBoundingClientRect().left),
+                 texts: [ ...document.querySelectorAll(".column-head h2, .call-lead h3, .call-row .call-place, h2.column-part") ].map(start) }
+      })()
+    JS
+  end
+
+  # For each menu of the header: how far its right edge and that of its button
+  # stand from the right edge of the window. Without anchor positioning, as in
+  # a browser that lacks it, a menu stands at the right edge of the header's
+  # content instead.
+  def menus(anchored: true)
+    page.execute_script(<<~JS) unless anchored
+      for (const sheet of document.styleSheets) {
+        for (let index = sheet.cssRules.length - 1; index >= 0; index -= 1) {
+          if (sheet.cssRules[index].conditionText?.includes("anchor")) sheet.deleteRule(index)
+        }
+      }
+    JS
+    %w[ account theme language ].map do |menu|
+      find("button[popovertarget='#{menu}-menu']").click
+      edges = page.evaluate_script("[ '##{menu}-menu', '[popovertarget=#{menu}-menu]' ].map((part) => Math.round(innerWidth - document.querySelector(part).getBoundingClientRect().right))")
+      page.driver.browser.action.send_keys(:escape).perform
+      edges
+    end
+  end
+
+  # The header of the main screen spans the window, at the edge of the other
+  # pages; the column's text starts there too (#193).
+  [ 1280, 1512, 1920 ].each do |width|
+    it "starts the header and the column's text at one edge at #{width} px, with the menus by their buttons", :aggregate_failures do
+      waiting("Demo Logistics Centre Kekava 12", priority: :critical)
+      waiting("Demo Shop Brivibas 146", priority: :high)
+      sent("Demo Office Centre Skanste 7", priority: :normal)
+      emulate_screen(width, 900)
+      visit root_path
+
+      expect(edges).to eq("brand" => 24, "texts" => [ 24, 24, 24, 24, 24 ])
+      expect(menus).to all(satisfy { |menu, button| menu == button })
+      expect(menus(anchored: false).map(&:first)).to eq([ 24, 24, 24 ])
+    end
+  end
+
+  it "keeps the header of another page centred in a wide window" do
+    emulate_screen(1920, 900)
+    visit calls_path
+
+    expect(edges["brand"]).to eq(260)
+  end
+
   it "reaches every row on a phone under the strip of a crew's SOS", :aggregate_failures do
     3.times { |number| sent("Demo Office #{number + 10}", priority: :normal) }
     create(:sos_call, raised_by: create(:patrol_car, call_sign: "P-12"))
