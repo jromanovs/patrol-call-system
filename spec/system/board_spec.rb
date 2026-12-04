@@ -161,6 +161,39 @@ RSpec.describe "The column of calls on the main screen" do
     end
   end
 
+  # For each row that waits: the width its text has, and whether the word of
+  # its state stands on another line than the minutes after it.
+  def waiting_rows
+    page.evaluate_script(<<~JS)
+      [ ...document.querySelectorAll(".call-row") ].map((row) => {
+        const minutes = row.querySelector(".call-row-state [data-waiting-target='minutes']")
+        const word = document.createRange()
+        const text = minutes.previousSibling
+        word.setStart(text, text.textContent.trimEnd().length - 1)
+        word.setEnd(text, text.textContent.trimEnd().length)
+        return { text: Math.round(row.querySelector("h3").getBoundingClientRect().width),
+                 apart: Math.abs(word.getBoundingClientRect().top - minutes.getClientRects()[0].top) > 4 }
+      })
+    JS
+  end
+
+  # 320 and 390 px, in each language: a row's text keeps 14 rem beside its
+  # button, or the button goes under it; no word of it is cut.
+  [ 320, 390 ].product(%w[ en lv ru ]).each do |width, locale|
+    it "keeps the minutes of a waiting row by their word at #{width} px in #{locale}", :aggregate_failures do
+      dispatcher.update!(locale:)
+      waiting("Demo Logistics Centre Kekava 12", priority: :critical)
+      waiting("Demo Shop Brivibas 146", priority: :high, received_at: 2.minutes.ago)
+      waiting("Demo Office Centre Skanste 7", priority: :normal, received_at: 12.minutes.ago)
+      emulate_screen(width, 1100)
+      visit root_path
+
+      expect(page).to have_css(".call-row", count: 2)
+      expect(waiting_rows).to all(include("apart" => false, "text" => be >= 224))
+      expect(cut).to be_empty
+    end
+  end
+
   it "reaches every row on a phone under the strip of a crew's SOS", :aggregate_failures do
     3.times { |number| sent("Demo Office #{number + 10}", priority: :normal) }
     create(:sos_call, raised_by: create(:patrol_car, call_sign: "P-12"))
