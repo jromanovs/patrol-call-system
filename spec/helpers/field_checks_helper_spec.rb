@@ -6,9 +6,9 @@ RSpec.describe FieldChecksHelper do
       expect(helper.field_check(GuardedSite, :contract_number))
         .to eq(check_pattern: "^C-\\d{5}$", check_message: "Contract number is invalid")
       expect(helper.field_check(GuardedSite, :keyholder_phone))
-        .to eq(check_pattern: "^\\+\\d{8,15}$", check_message: "Keyholder phone is invalid")
+        .to eq(check_pattern: "^\\+\\d{8,15}$", check_message: "Keyholder phone must be written as + and 8 to 15 digits, e.g. +37100000001")
       expect(helper.field_check(ClientCall, :caller_phone))
-        .to eq(check_pattern: "^\\+\\d{8,15}$", check_message: "Caller phone is invalid")
+        .to eq(check_pattern: "^\\+\\d{8,15}$", check_message: "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001")
       expect(helper.field_check(PatrolCar, :call_sign))
         .to eq(check_pattern: "^[A-Z]{1,3}-\\d{1,3}$", check_message: "Call sign is invalid")
     end

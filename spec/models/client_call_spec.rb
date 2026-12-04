@@ -9,6 +9,18 @@ RSpec.describe ClientCall do
     it { is_expected.not_to allow_value("12345", "+1234567", "+1234567890123456").for(:caller_phone) }
   end
 
+  # #194: a refusal of the caller's phone names the form the field takes, as
+  # its hint does, in every language of the pages.
+  it "names the form of the phone it refuses" do
+    messages = %i[ en lv ru ].index_with do |locale|
+      I18n.with_locale(locale) { build(:client_call, caller_phone: "+371 20000000").tap(&:validate).errors.full_messages_for(:caller_phone) }
+    end
+
+    expect(messages).to eq(en: [ "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001" ],
+                           lv: [ "Zvanītāja tālrunis jāraksta kā + un 8–15 cipari, piem., +37100000001" ],
+                           ru: [ "Телефон звонившего нужно писать как + и от 8 до 15 цифр, напр., +37100000001" ])
+  end
+
   it "is a call made by the client by phone" do
     expect(described_class.superclass).to eq(Call)
   end
