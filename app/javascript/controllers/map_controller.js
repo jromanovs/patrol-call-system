@@ -3,6 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 // One pmtiles reader per page session keeps what it has read of the map file.
 let protocol
 
+// Pixels kept clear beyond a button of the map: half the width of a car's
+// mark and a little more.
+const MARK = 24
+
 // DSP-05, DSP-02, DYN-12: the map of Latvia from the system's own map file,
 // with a marker for every site listed in the page, and one for every tracked
 // car at its newest position (TRK-03). MapLibre GL and pmtiles
@@ -12,7 +16,7 @@ export default class extends Controller {
   static targets = [ "canvas", "site", "car" ]
   static values = {
     tiles: String, pmtiles: String, attribution: String, center: Array, zoom: Number, open: String,
-    interactive: { type: Boolean, default: true },
+    interactive: { type: Boolean, default: true }, fit: Boolean,
     // USR-10: the words the library shows, in the language of the page.
     zoomInText: String, zoomOutText: String, attributionText: String, titleText: String, markerText: String, closeText: String
   }
@@ -66,6 +70,7 @@ export default class extends Controller {
       this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right")
     }
     this.sync()
+    if (this.fitValue) this.fit()
     this.markers.get(this.openValue)?.togglePopup()
     document.addEventListener("turbo:morph", this.sync)
     document.addEventListener("turbo:morph", this.recolour)
@@ -152,6 +157,36 @@ export default class extends Controller {
     // DSP-03: the board marks the calls of the site picked here.
     button.addEventListener("click", () => this.dispatch("picked", { detail: { site: site.id } }))
     return marker
+  }
+
+  // DSP-05: the main screen opens on its cars and the sites of its active
+  // calls, no nearer than zoom 15, and none of them under a button; without
+  // them it stays on Riga.
+  fit() {
+    const marks = [ ...this.cars.values(), ...[ ...this.markers.values() ].filter((marker) => marker.getElement().dataset.priority !== "none") ]
+    if (marks.length === 0) return
+
+    const [ first, ...others ] = marks.map((marker) => marker.getLngLat())
+    const bounds = others.reduce((all, place) => all.extend(place), new this.maplibregl.LngLatBounds(first, first))
+    this.map.fitBounds(bounds, { maxZoom: 15, animate: false, padding: this.room() })
+  }
+
+  // The room at the edges of the map that its buttons and its credit take:
+  // each keeps clear the strip along the edge where it hides least of the map,
+  // and a mark more. A map too small for all of it keeps a mark at each edge.
+  room() {
+    const map = this.canvasTarget.getBoundingClientRect()
+    const room = { top: MARK, right: MARK, bottom: MARK, left: MARK }
+    for (const part of this.element.parentElement.querySelectorAll(".maplibregl-ctrl, [data-map-overlay]")) {
+      const box = part.getBoundingClientRect()
+      if (box.width === 0 || box.right <= map.left || box.left >= map.right || box.bottom <= map.top || box.top >= map.bottom) continue
+
+      const strips = { top: box.bottom - map.top, right: map.right - box.left, bottom: map.bottom - box.top, left: box.right - map.left }
+      const hidden = (edge) => strips[edge] * (edge === "top" || edge === "bottom" ? map.width : map.height)
+      const edge = Object.keys(strips).reduce((least, other) => (hidden(other) < hidden(least) ? other : least))
+      room[edge] = Math.max(room[edge], strips[edge] + MARK)
+    }
+    return room.top + room.bottom < map.height && room.left + room.right < map.width ? room : MARK
   }
 
   // DSP-03: a site chosen on the board, brought into view with its details.
