@@ -98,6 +98,8 @@ en:
         role: "Role"
     errors:
       messages:
+        # A phone refused by its form, in the words of the hint of its field (#194).
+        phone: "must be written as + and 8 to 15 digits, e.g. +37100000001"
         # A status that may not follow the present one, of a call or of a car.
         not_next: "cannot change from %{from} to %{to}"
       models:
