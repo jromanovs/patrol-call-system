@@ -138,11 +138,20 @@ RSpec.describe "API writing (API-03, API-04, API-05, API-08)" do
       expect(body).to include("kind" => "client", "priority" => "normal", "caller_name" => "Example Person")
     end
 
-    # #194: the API refuses a phone in the words of the form, which name the form.
-    it "refuses a caller's phone with spaces, naming the form of a phone (API-03)", :aggregate_failures do
+    # #194: the API takes a phone as the form does, written in groups.
+    it "keeps a caller's phone typed with spaces and hyphens as + and its digits (API-03)" do
       body = api_send(:post, api_v1_calls_path, user: dispatcher,
                                                 body: { kind: "client", guarded_site_id: site.id, caller_name: "Example Person",
-                                                        caller_phone: "+371 20000000" })
+                                                        caller_phone: "+371 2000-0000" })
+
+      expect(body).to include("caller_phone" => "+37120000000")
+    end
+
+    # #194: the API refuses a phone in the words of the form, which name the form.
+    it "refuses a caller's phone of too few digits, naming the form of a phone (API-03)", :aggregate_failures do
+      body = api_send(:post, api_v1_calls_path, user: dispatcher,
+                                                body: { kind: "client", guarded_site_id: site.id, caller_name: "Example Person",
+                                                        caller_phone: "+371 2000" })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(body["errors"]["caller_phone"]).to eq([ "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001" ])

@@ -27,7 +27,8 @@ RSpec.describe "Field checks before a form is sent (DYN-09)" do
     expect(carried(form, "guarded_site_contract_number"))
       .to eq("data-check-pattern" => "^C-\\d{5}$", "data-check-message" => "Contract number is invalid")
     expect(carried(form, "guarded_site_keyholder_phone"))
-      .to eq("data-check-pattern" => "^\\+\\d{8,15}$", "data-check-message" => "Keyholder phone must be written as + and 8 to 15 digits, e.g. +37100000001")
+      .to eq("data-check-pattern" => "^\\+\\d{8,15}$", "data-check-message" => "Keyholder phone must be written as + and 8 to 15 digits, e.g. +37100000001",
+                "data-check-trim" => "true", "data-check-separators" => "true")
     expect(carried(form, "guarded_site_name")).to be_empty
   end
 
@@ -56,7 +57,8 @@ RSpec.describe "Field checks before a form is sent (DYN-09)" do
     expect(carried(form, "call_sensor_zone"))
       .to eq("data-check-least" => "1", "data-check-most" => "99", "data-check-message" => "Sensor zone must be from 1 to 99")
     expect(carried(form, "call_caller_phone"))
-      .to eq("data-check-pattern" => "^\\+\\d{8,15}$", "data-check-message" => "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001")
+      .to eq("data-check-pattern" => "^\\+\\d{8,15}$", "data-check-message" => "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001",
+                "data-check-trim" => "true", "data-check-separators" => "true")
   end
 
   # A name the script has not would be an error in the browser's console alone.
