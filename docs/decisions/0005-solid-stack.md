@@ -20,3 +20,5 @@ Solid Queue, Solid Cache and Solid Cable, each with its own database on the same
 ## Consequences
 
 No service besides PostgreSQL. The recurring jobs are listed in `config/recurring.yml`.
+
+Solid Cable reads the messages for the open pages in one thread of each Puma process. When its database restarts, the thread tries again as `reconnect_attempts` in `config/cable.yml` says, for 5 min 18 s; a thread that ended all the same is found by `CableWatch` within 10 s, which writes `[CableWatch] Solid Cable stopped reading messages` to the log and restarts Puma (#151).
