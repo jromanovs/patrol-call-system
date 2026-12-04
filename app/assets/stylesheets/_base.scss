@@ -397,12 +397,25 @@ main {
 
 // The right edge of the menu is the right edge of the header's content: 1.5 rem
 // from the window's edge, or more in a window wider than the header, where
-// the content of 87.5 rem is centred.
+// the content of 87.5 rem is centred; the header of the main screen spans the
+// window. Where anchor positioning is known, a menu stands by its button.
+body {
+  --header-edge: max(1.5rem, calc((100% - 87.5rem) / 2));
+}
+
+.main-screen {
+  --header-edge: 1.5rem;
+
+  .header-bar {
+    max-width: none;
+  }
+}
+
 .account-menu {
   &:popover-open {
     @include menu-card;
 
-    inset: 3.875rem max(1.5rem, calc((100% - 87.5rem) / 2)) auto auto;
+    inset: 3.875rem var(--header-edge) auto auto;
     width: 16.5rem;
 
     @media (max-width: $narrow) {
@@ -452,7 +465,7 @@ main {
   &:popover-open {
     @include menu-card;
 
-    inset: 3.875rem max(1.5rem, calc((100% - 87.5rem) / 2)) auto auto;
+    inset: 3.875rem var(--header-edge) auto auto;
     width: 11rem;
 
     @media (max-width: $narrow) {
