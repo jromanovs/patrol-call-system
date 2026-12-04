@@ -30,7 +30,8 @@ module FieldChecksHelper
 
   def pattern_check(model, attribute, format)
     { check_pattern: browser_pattern(format), check_message: refusal(model, attribute, format, WRONG),
-      check_trim: trimmed?(model, attribute), check_upper: capitals?(model, attribute) }.compact_blank
+      check_trim: trimmed?(model, attribute), check_separators: separated?(model, attribute),
+      check_upper: capitals?(model, attribute) }.compact_blank
   end
 
   def limits_check(model, attribute, limits)
@@ -49,4 +50,7 @@ module FieldChecksHelper
   def trimmed?(model, attribute) = model.normalize_value_for(attribute, " a ") == model.normalize_value_for(attribute, "a")
 
   def capitals?(model, attribute) = model.normalize_value_for(attribute, "a") == "A"
+
+  # A phone written in groups (PhoneNumber).
+  def separated?(model, attribute) = model.normalize_value_for(attribute, "(1) 2-3") == "123"
 end

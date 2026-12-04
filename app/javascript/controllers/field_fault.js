@@ -23,10 +23,12 @@ export function verdict(field, rules) {
 }
 
 // As the server prepares a value before it judges it. It trims what Ruby
-// calls white space, which is less than a browser's trim takes.
+// calls white space, which is less than a browser's trim takes, and leaves
+// out the separators of a phone that PhoneNumber names.
 function prepared(value, rules) {
   const trimmed = rules.checkTrim ? value.replace(/^[\t\n\v\f\r \0]+|[\t\n\v\f\r \0]+$/g, "") : value
-  return rules.checkUpper ? trimmed.toUpperCase() : trimmed
+  const joined = rules.checkSeparators ? trimmed.replace(/[\t\n\v\f\r \u00A0()-]/g, "") : trimmed
+  return rules.checkUpper ? joined.toUpperCase() : joined
 }
 
 function whole(value) {
