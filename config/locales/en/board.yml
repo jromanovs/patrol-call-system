@@ -19,9 +19,10 @@ en:
     priority: "%{priority}."
     row:
       reminders_stopped: Reminders stopped
-    # Where the car of a call is, in the few words of a row of the column.
+    # Where the car of a call is, in the few words of a row of the column. The
+    # word of a waiting call stays on the line of its minutes.
     state:
-      waiting_html: "%{summary}. Waits %{minutes}"
+      waiting_html: "%{summary}. Waits&nbsp;%{minutes}"
       sent_html: "%{car} sent, not accepted yet, %{minutes}"
       unanswered_html: "%{car} sent, not accepted, %{minutes}"
       on_the_way_html: "%{car} on the way, %{minutes}"

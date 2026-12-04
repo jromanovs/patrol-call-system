@@ -23,7 +23,7 @@ ru:
       reminders_stopped: Напоминания прекращены
     # Where the car of a call is, in the few words of a row of the column.
     state:
-      waiting_html: "%{summary}. Ожидает %{minutes}"
+      waiting_html: "%{summary}. Ожидает&nbsp;%{minutes}"
       sent_html: "%{car} отправлена, вызов ещё не принят, %{minutes}"
       unanswered_html: "%{car} отправлена, вызов не принят, %{minutes}"
       on_the_way_html: "%{car} в пути, %{minutes}"
