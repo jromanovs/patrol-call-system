@@ -1,5 +1,7 @@
 # Premises guarded under a monitoring contract (2.2).
 class GuardedSite < ApplicationRecord
+  include PhoneNumber
+
   belongs_to :address
   has_many :calls, dependent: :restrict_with_error
 
@@ -9,7 +11,7 @@ class GuardedSite < ApplicationRecord
 
   validates :contract_number, presence: true, uniqueness: { case_sensitive: false }, format: { with: /\AC-\d{5}\z/ }
   validates :name, :client_name, presence: true, length: { in: 2..100 }
-  validates :keyholder_phone, format: { with: /\A\+\d{8,15}\z/, message: :phone }
+  phone_number :keyholder_phone
   validates :contract_start_date, presence: true
   validates :access_notes, length: { maximum: 500 }
   # BR-11 when the address is chosen; BR-12: a site keeps an address that the
