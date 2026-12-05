@@ -31,7 +31,7 @@ RSpec.describe "The sign of a held sound" do
 
     expect(page).to have_css(".site-header .sound-off", text: "Sound is off: press here")
     expect(page).to have_no_css(".sound-line")
-    page.send_keys(:shift)
+    page.find("body").send_keys("x")
     expect(page).to have_no_css(".sound-off").and have_css("[role=status]", text: "Sound is on", visible: :all)
 
     click_link "Sites"
