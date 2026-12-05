@@ -1076,6 +1076,13 @@ turbo-frame#register {
   display: none;
 }
 
+// Without a free car, and for a client call, Register is the main button and
+// stands first.
+.register-form[data-car="none"] .register-plain,
+.register-form[data-kind="client"] .register-plain {
+  order: -1;
+}
+
 .register-form[data-car="yes"] .register-other {
   .when-car {
     display: inline;
