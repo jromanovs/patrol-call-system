@@ -45,6 +45,19 @@ RSpec.describe "Registering a call in the column of the board" do
     expect(page.find(".call-row", text: "Kekava Logistics Centre 12")).to have_text("P-103 sent")
   end
 
+  it "tells the priority of the kind of call chosen: by the type of alarm, normal for a client call", :aggregate_failures do
+    type("C-90021")
+    expect(column).to have_css("[role=option]", text: "C-90021")
+    type(:enter)
+    column.find("label", text: "Intrusion").click
+    expect(column).to have_text("Priority: High")
+
+    column.find("label", text: "Client call").click
+    expect(column).to have_text("Priority: Normal").and have_button("Register", disabled: false)
+    column.find("label", text: "Alarm").click
+    expect(column).to have_text("Priority: High")
+  end
+
   it "keeps the form, and what was typed, over a refresh of the board" do
     type("Kek")
     expect(column).to have_css("[role=option]", text: "C-90021")
