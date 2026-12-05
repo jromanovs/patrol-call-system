@@ -9,6 +9,7 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
   let(:car) { create(:patrol_car, call_sign: "P-103") }
   let(:crew) { create(:user, :crew, patrol_car: car) }
   let(:call) { create(:alarm_call, guarded_site: create(:guarded_site, name: "Kekava Logistics Centre")) }
+  let(:at) { 1.minute.from_now.change(sec: 0) }
 
   before do
     allow(MapBuild).to receive(:new)
@@ -20,8 +21,10 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
   def page = response.parsed_body
 
   def report(outcome = "false_alarm", note = "Sensor fault in zone 7")
-    travel_to(Time.zone.local(2026, 12, 5, 17, 40)) { CallStep.new(call.reload, crew).report(outcome, note) }
+    travel_to(at) { CallStep.new(call.reload, crew).report(outcome, note) }
   end
+
+  def hour = at.strftime("%H:%M")
 
   describe "on the crew's phone" do
     before { sign_in_as(crew) }
@@ -66,7 +69,7 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
       report
       get root_path
 
-      expect(row.at_css(".call-report").text.squish).to eq("P-103 reported 17:40: False alarm. Sensor fault in zone 7")
+      expect(row.at_css(".call-report").text.squish).to eq("P-103 reported #{hour}: False alarm. Sensor fault in zone 7")
       close = row.at_css("form[action='#{call_closing_path(call)}']")
       expect([ close.at_css("button").text.squish, close.at_css("input[name=outcome]")["value"] ]).to eq([ "Close: False alarm", "false_alarm" ])
       expect(row.at_css("a[href='#{new_call_closing_path(call)}']").text.squish).to eq("Other outcome")
@@ -80,7 +83,7 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
       report("technical_fault", "Battery low")
       get root_path
 
-      expect(row.at_css(".call-report").text.squish).to eq("P-103 reported 17:40: Technical fault. Battery low")
+      expect(row.at_css(".call-report").text.squish).to eq("P-103 reported #{hour}: Technical fault. Battery low")
     end
 
     it "tells in the row of the reported call where its car is now" do
@@ -98,7 +101,7 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
     sign_in_as(dispatcher)
     get call_path(call)
 
-    expect(page.text.squish).to include("Reported by Demo Crew, 05.12.2026 17:40: False alarm. Sensor fault in zone 7",
+    expect(page.text.squish).to include("Reported by Demo Crew, #{at.strftime('%d.%m.%Y %H:%M')}: False alarm. Sensor fault in zone 7",
                                         "Closed by Demo Dispatcher")
   end
 
