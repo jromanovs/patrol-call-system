@@ -26,8 +26,8 @@ ru:
       unplaced_html: "Свободная машина: %{car}, её место неизвестно"
     # #199: a call that waits for a car longer than the administrator's minutes.
     wait:
-      warning: "Ждёт дольше %{minutes} мин"
-      overdue: "Просрочен: ждёт дольше %{minutes} мин"
+      warning_html: "Ждёт дольше %{minutes}&nbsp;мин"
+      overdue_html: "Просрочен: ждёт дольше %{minutes}&nbsp;мин"
     row:
       reminders_stopped: Напоминания прекращены
     # Where the car of a call is, in the few words of a row of the column.
