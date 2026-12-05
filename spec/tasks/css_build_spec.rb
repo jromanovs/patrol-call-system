@@ -74,14 +74,15 @@ RSpec.describe "css:build", type: :task do
     expect(css).to include(".priority-label.priority-critical{", ".status-label.status-out-of-service{",
                            ".status-label.status-closed{", ".status-label.status-cancelled{")
     expect(css).to include(".field .hint{", ".data-table:where(:not(.compact)) td:before{", ".board{", ".statistics{", ".map-canvas{")
-    expect(css).to include(".map-marker[data-arrival=waiting]:before{", '.map-marker[data-arrival=on-the-way]:after{content:"→"',
-                           '.map-marker[data-arrival=on-site]:after{content:"✓"', '.arrival[data-arrival=waiting]:before{content:"!"',
+    # #168: a site of the map is a square with the sign of the state of its call.
+    expect(css).to include(".map-marker[data-sign=waiting]{", ".map-marker[data-sign=going]:before{",
+                           ".map-marker[data-sign=there]:before{", ".map-marker[data-sign=odd]:before{",
+                           '.arrival[data-arrival=waiting]:before{content:"!"',
                            '.arrival[data-arrival=on-the-way]:before{content:"→"', '.arrival[data-arrival=on-site]:before{content:"✓"')
-    expect(css).not_to include(".map-marker[data-arrival=waiting]{outline")
     # DYN-16: a hidden state or button of the notice switch stays hidden.
     expect(css).to include(".crew-notices [hidden]{display:none}")
-    # Thirteen marks of arrival; the present theme has no tick (USR-09).
-    expect(css.scan(%r{content:"[!→✓?]"/""}).size).to eq(13)
+    # Seven marks of arrival in the rows; the map draws its signs (#168).
+    expect(css.scan(%r{content:"[!→✓?]"/""}).size).to eq(7)
     expect(css).to include("-webkit-text-size-adjust:100%")
     expect(css.lines.count).to be <= 2
   end
@@ -92,8 +93,7 @@ RSpec.describe "css:build", type: :task do
     Rake::Task["css:build"].invoke
 
     expect(Rails.root.join("app/assets/builds/application.css").read)
-      .to include('.map-marker[data-arrival=sent]:after{content:"?"', '.map-marker[data-arrival=unanswered]:after{content:"?"',
-                  '.arrival[data-arrival=sent]:before{content:"?"', '.arrival[data-arrival=unanswered]:before{content:"?"',
+      .to include('.arrival[data-arrival=sent]:before{content:"?"', '.arrival[data-arrival=unanswered]:before{content:"?"',
                   ".call-row:has(.call-row-alarm){background-color:var(--critical-row)}")
   end
 
@@ -103,8 +103,7 @@ RSpec.describe "css:build", type: :task do
     Rake::Task["css:build"].invoke
 
     expect(Rails.root.join("app/assets/builds/application.css").read)
-      .to include('.map-marker[data-arrival=far]:after{content:"!"', '.map-marker[data-arrival=no-position]:after{content:"✓"',
-                  '.arrival[data-arrival=far]:before{content:"!"', '.arrival[data-arrival=no-position]:before{content:"✓"',
+      .to include('.arrival[data-arrival=far]:before{content:"!"', '.arrival[data-arrival=no-position]:before{content:"✓"',
                   ".call-row:has(.call-row-warning){background-color:var(--arrival-sent-fill)}")
   end
 

@@ -95,4 +95,45 @@ RSpec.describe CarPosition do
     expect(car.kept_reason)
       .to eq("Car has positions kept since 03.10.2026 and cannot be deleted; put it out of service instead")
   end
+
+  # #168: a car on the map of the board points where it went between its last
+  # two positions; a car that stood points up.
+  describe ".headings" do
+    def heading(*places)
+      car = create(:patrol_car, position_source: :traccar)
+      places.each_with_index do |(latitude, longitude), index|
+        create(:car_position, patrol_car: car, latitude:, longitude:, recorded_at: (places.size - index).minutes.ago)
+      end
+      described_class.headings([ car ]).fetch(car.id)
+    end
+
+    it "turns a car along its last two positions, in whole degrees from the north", :aggregate_failures do
+      expect(heading([ 56.95, 24.1 ], [ 56.96, 24.13 ])).to eq(59)
+      expect(heading([ 56.0, 25.0 ], [ 56.95, 24.1 ], [ 56.95, 24.09 ])).to eq(270)
+    end
+
+    it "points a car up with one position, or with a move shorter than 10 m", :aggregate_failures do
+      expect(heading([ 56.95, 24.1 ])).to eq(0)
+      expect(heading([ 56.95, 24.1 ], [ 56.95, 24.09999 ])).to eq(0)
+    end
+  end
+
+  # #168: the free car nearest to a waiting call, in a straight line.
+  describe ".nearest_free" do
+    def at(call_sign, longitude, status: :available)
+      create(:car_position, patrol_car: create(:patrol_car, call_sign:, status:, position_source: :traccar),
+                            latitude: 56.9496, longitude:)
+    end
+
+    it "finds the free car nearest to a place, with its distance in metres" do
+      near = at("P-03", 24.1482)
+      positions = [ at("P-07", 24.1852), near, at("P-12", 24.1052, status: :on_scene), at("P-21", 24.1060, status: :out_of_service) ]
+
+      expect(described_class.nearest_free(positions, 56.9496, 24.1052)).to eq([ near, 2608 ])
+    end
+
+    it "finds none when no car is free" do
+      expect(described_class.nearest_free([ at("P-12", 24.1052, status: :on_scene) ], 56.9496, 24.1052)).to be_nil
+    end
+  end
 end
