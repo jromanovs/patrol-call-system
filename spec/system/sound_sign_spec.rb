@@ -1,7 +1,7 @@
 require "rails_helper"
 
 # #200: while the browser holds the sound of an SOS back, every page of the
-# staff says so, in the header or under it on a narrow window; the first
+# staff says so in a line under the header; the first
 # click, tap or key press turns the sound on and the sign goes.
 RSpec.describe "The sign of a held sound" do
   include_context "without the seeded records"
@@ -25,26 +25,25 @@ RSpec.describe "The sign of a held sound" do
     page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: held)
   end
 
-  it "stands in the header until the first key press, and stays away after a move by a link", :aggregate_failures do
+  it "stands under the header until the first key press, and stays away after a move by a link", :aggregate_failures do
     sign_in_as(create(:user, locale: "en"))
     visit calls_path
 
-    expect(page).to have_css(".site-header .sound-off", text: "Sound is off: press here")
-    expect(page).to have_no_css(".sound-line")
+    expect(page).to have_css(".site-header .sound-line", text: "Sound is off: press here or anywhere on the page")
     page.find("body").send_keys("x")
-    expect(page).to have_no_css(".sound-off").and have_css("[role=status]", text: "Sound is on", visible: :all)
+    expect(page).to have_no_css(".sound-line").and have_css("[role=status]", text: "Sound is on", visible: :all)
 
     click_link "Sites"
     expect(page).to have_current_path(guarded_sites_path)
-    expect(page).to have_no_css(".sound-off")
+    expect(page).to have_no_css(".sound-line")
   end
 
-  it "stands as a line under the header on a narrow window, until the first tap" do
+  it "stands under the header on a narrow window too, until the first tap" do
     sign_in_as(create(:user, locale: "en"))
     emulate_screen(393, 852)
     visit calls_path
 
-    expect(page).to have_css(".sound-line", text: "Sound is off: tap the page").and have_no_css(".site-header .sound-off")
+    expect(page).to have_css(".sound-line", text: "Sound is off: press here or anywhere on the page")
     page.find("h1").click
     expect(page).to have_no_css(".sound-line")
   end

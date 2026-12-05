@@ -7,15 +7,14 @@ RSpec.describe "The sign of a held sound on a page" do
 
   def page = response.parsed_body
 
-  it "waits on every page of the staff, in the header and as a line under it, and not on the crew's", :aggregate_failures do
+  it "waits on every page of the staff as a line under the header, and not on the crew's", :aggregate_failures do
     sign_in_as(create(:user))
     get calls_path
-    expect(page.at_css(".site-header button.sound-off[hidden]").text.squish).to eq("Sound is off: press here")
-    expect(page.at_css(".sound-line[hidden]").text.squish).to eq("Sound is off: tap the page")
+    expect(page.at_css(".site-header button.sound-line[hidden]").text.squish).to eq("Sound is off: press here or anywhere on the page")
     expect(page.at_css("[data-controller~=sound] [role=status]")).to be_present
 
     sign_in_as(create(:user, :crew, patrol_car: create(:patrol_car)))
     get crew_path
-    expect(page.css(".sound-off, .sound-line")).to be_empty
+    expect(page.css(".sound-line")).to be_empty
   end
 end
