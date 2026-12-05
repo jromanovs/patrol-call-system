@@ -6,7 +6,7 @@ RSpec.describe FreshBrowser do
   # The part of Capybara's Selenium driver the module stands in front of.
   let(:driver) do
     Class.new do
-      attr_reader :quits
+      attr_reader :quits, :sizes
       attr_writer :lost
 
       def reset!
@@ -16,7 +16,14 @@ RSpec.describe FreshBrowser do
       def quit
         @quits = quits.to_i + 1
         @lost = false
+        @browser = nil
       end
+
+      def browser = (@browser ||= Object.new)
+
+      def current_window_handle = browser.object_id
+
+      def resize_window_to(_handle, width, height) = (@sizes ||= []) << [ width, height ]
     end.prepend(described_class).new
   end
 
@@ -29,6 +36,17 @@ RSpec.describe FreshBrowser do
 
     described_class::EVERY.times { driver.reset! }
     expect(driver.quits).to eq(2)
+  end
+
+  # Rails sizes the window of the first browser alone, when it registers the
+  # driver: [ 1440, 900 ] of spec/support/system.rb.
+  it "gives a new browser the window of the first" do
+    driver.resize_window_to(driver.current_window_handle, 1440, 900)
+    described_class::EVERY.times { driver.reset! }
+
+    driver.browser
+
+    expect(driver.sizes).to eq([ [ 1440, 900 ], [ 1440, 900 ] ])
   end
 
   it "quits a browser that is lost, fails the example where it was lost, and counts anew", :aggregate_failures do
