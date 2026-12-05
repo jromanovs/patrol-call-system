@@ -41,8 +41,10 @@ RSpec.describe CallStep do
     expect(call.reload.values_at(:reported_outcome, :reported_note)).to eq(%w[ technical_fault Battery\ low ])
   end
 
-  it "refuses a report without an outcome, or of a call not on site", :aggregate_failures do
+  it "refuses a report without an outcome, of an outcome of another kind of call, or of a call not on site",
+     :aggregate_failures do
     expect { crew_step.report("", "") }.to raise_error(CallStep::Refused)
+    expect { crew_step.report("help_given", "") }.to raise_error(CallStep::Refused, "Reported outcome is only for a crew's SOS")
 
     other = create(:alarm_call)
     described_class.new(other, dispatcher).dispatch(create(:patrol_car))

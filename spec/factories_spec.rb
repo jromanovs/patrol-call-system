@@ -3,9 +3,11 @@ require "rails_helper"
 RSpec.describe "Factories" do
   # UPD-09: Help given is for a crew's SOS only, and an SOS has outcomes of
   # its own; the traits made from the outcomes cannot all fit every call.
+  # #178: the outcome a crew reports has the same names and the same rule, so
+  # each of those traits comes twice.
   let(:of_another_kind) do
     %w[ alarm_call+help_given client_call+help_given sos_call+intrusion_confirmed sos_call+fire_confirmed
-        sos_call+technical_fault ]
+        sos_call+technical_fault ] * 2
   end
 
   it "builds every factory and trait into a valid record, but an outcome of another kind of call" do
