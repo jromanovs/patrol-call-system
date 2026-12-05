@@ -153,6 +153,25 @@ RSpec.describe Call do
     end
   end
 
+  # #199: a call that waits for a car longer than the administrator's minutes.
+  describe "#wait_level" do
+    let(:setting) { Setting.current.tap { |one| one.update!(warn_minutes: 5, overdue_minutes: 10) } }
+
+    def waited(minutes) = travel_to(minutes.minutes.ago - 1.second) { create(:alarm_call) }
+
+    it "warns of a wait from the first value on, and calls it overdue from the second", :aggregate_failures do
+      expect([ 4, 5, 9, 10, 125 ].map { |minutes| waited(minutes).wait_level(setting) })
+        .to eq([ "none", "warning", "warning", "overdue", "overdue" ])
+    end
+
+    it "marks no call that has its car" do
+      call = waited(12)
+      CallStep.new(call, create(:user)).dispatch(create(:patrol_car))
+
+      expect(call.reload.wait_level(setting)).to be_nil
+    end
+  end
+
   describe "#handling_minutes (2.10)" do
     let(:received_at) { Time.zone.local(2026, 10, 1, 9, 0) }
 

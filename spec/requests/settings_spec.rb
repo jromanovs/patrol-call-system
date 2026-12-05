@@ -11,6 +11,8 @@ RSpec.describe "The settings page of the administrator (TRK-05, DEL-09)" do
 
   def calls = page.at_css("section[aria-labelledby=calls-kept-title]")
 
+  def waits = page.at_css("section[aria-labelledby=waits-title]")
+
   context "when signed in as the administrator" do
     before { sign_in_as(create(:user, :administrator)) }
 
@@ -28,7 +30,9 @@ RSpec.describe "The settings page of the administrator (TRK-05, DEL-09)" do
       get settings_path
 
       expect(fields_without_label_or_hint(page)).to be_empty
-      expect(page.css("main input[type=number]").map { |field| field["id"] }).to eq(%w[ position_months call_months ])
+      # #199: the two minutes of a long wait follow the two periods.
+      expect(page.css("main input[type=number]").map { |field| field["id"] })
+        .to eq(%w[ position_months call_months warn_minutes overdue_minutes ])
     end
 
     describe "how long car positions are kept (TRK-05, BR-20)" do
@@ -175,6 +179,38 @@ RSpec.describe "The settings page of the administrator (TRK-05, DEL-09)" do
         expect(Setting.current.call_months).to eq(24)
       end
     end
+
+    # #199: when the board marks a call that waits for a car.
+    describe "how long a call may wait for a car" do
+      it "shows the two minutes with their rule", :aggregate_failures do
+        get settings_path
+
+        expect(waits.at_css("h2").text).to eq("When a call waits too long")
+        expect(waits.css("label").map { |label| label.text.squish }).to eq([ "Warn after", "Call a wait overdue after" ])
+        expect(waits.css("input[type=number][min='1'][max='240']").map { |field| [ field["id"], field["value"] ] })
+          .to eq([ %w[ warn_minutes 1 ], %w[ overdue_minutes 3 ] ])
+        expect(waits.text.squish).to include("Whole minutes from 1 to 240, counted from the time the call was received.",
+                                             "Later than the warning.")
+      end
+
+      it "saves both and says so", :aggregate_failures do
+        patch settings_waits_path, params: { warn_minutes: "2", overdue_minutes: "6" }
+
+        expect(response).to have_http_status(:see_other)
+        expect([ response.location, flash[:notice] ]).to eq([ settings_url, "A call that waits is marked after 2 min and overdue after 6 min" ])
+        expect([ Setting.current.warn_minutes, Setting.current.overdue_minutes ]).to eq([ 2, 6 ])
+      end
+
+      it "refuses an overdue not later than the warning beside its own field, which keeps what was typed", :aggregate_failures do
+        patch settings_waits_path, params: { warn_minutes: "5", overdue_minutes: "5" }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(waits.at_css("#overdue-minutes-error").text).to eq("Call a wait overdue later than the warning, after more than 5 min")
+        expect(waits.css("input[aria-invalid=true]").map { |field| [ field["id"], field["value"] ] }).to eq([ %w[ overdue_minutes 5 ] ])
+        expect(waits.at_css("input#warn_minutes")["value"]).to eq("5")
+        expect([ Setting.current.warn_minutes, Setting.current.overdue_minutes ]).to eq([ 1, 3 ])
+      end
+    end
   end
 
   it "is the administrator's only: nobody else opens it or sets a period", :aggregate_failures do
@@ -185,7 +221,9 @@ RSpec.describe "The settings page of the administrator (TRK-05, DEL-09)" do
 
       patch settings_positions_path, params: { position_months: "36" }
       patch settings_calls_path, params: { call_months: "36" }
+      patch settings_waits_path, params: { warn_minutes: "2", overdue_minutes: "6" }
       expect([ Setting.current.position_months, Setting.current.call_months ]).to eq([ 24, 24 ]), (user&.role || "signed out")
+      expect([ Setting.current.warn_minutes, Setting.current.overdue_minutes ]).to eq([ 1, 3 ]), (user&.role || "signed out")
     end
     expect(response).to redirect_to(new_session_path)
   end

@@ -125,6 +125,24 @@ RSpec.describe "The column of calls on the main screen" do
     expect(page.find(".call-row", text: "Demo Office 5")).to have_text("Low. P-03 sent, not accepted yet, 0 min")
   end
 
+  # #199: the mark of a long wait moves on in the browser as the minutes pass.
+  it "marks a call that waits too long by words, and moves the mark on when the minute comes, without a reload",
+     :aggregate_failures do
+    waiting("Demo Office 5")
+    visit root_path
+    lead = page.find(".call-lead")
+    expect(lead).to have_no_text("longer than")
+
+    { 2 => "Waits longer than 1 min", 4 => "Overdue: waits longer than 3 min" }.each do |minutes, words|
+      page.execute_script(<<~JS)
+        Date.now = () => #{(minutes.minutes.from_now.to_f * 1000).to_i}
+        Stimulus.getControllerForElementAndIdentifier(document.querySelector("#calls-column"), "waiting").recount()
+      JS
+      expect(lead).to have_text(words).and have_css(".waiting", text: "#{minutes} min")
+      expect(lead.all(".wait-words > *").map(&:text)).to eq([ words ])
+    end
+  end
+
   context "with a call that waits and fifteen in progress" do
     before do
       15.times { |number| sent("Demo Office #{number + 10}", priority: :normal) }
