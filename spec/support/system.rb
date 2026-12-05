@@ -53,3 +53,30 @@ module ChromeResetOfCookies
 end
 
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetOfCookies)
+
+# #198: headless Chrome 158 on macOS ends its browser process now and then,
+# after 85 to 90 system examples of one run: the log of chromedriver says
+# "Unable to receive message from renderer" and the helpers of Chrome "No
+# rendezvous client, terminating process (parent died?)", and macOS keeps no
+# report of the end. Every later example of the run failed. The browser is
+# quit after every 40 examples, and at once when it is lost; the next example
+# starts a new one.
+module FreshBrowser
+  EVERY = 40
+
+  def reset!
+    super
+    @examples = @examples.to_i + 1
+    quit if @examples >= EVERY
+  rescue Selenium::WebDriver::Error::InvalidSessionIdError
+    quit
+    raise
+  end
+
+  def quit
+    @examples = 0
+    super
+  end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(FreshBrowser)
