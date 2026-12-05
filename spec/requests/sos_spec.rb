@@ -258,7 +258,8 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       expect(screen.text.squish).to include("Critical", "Crew of P-12", "Crew's SOS", "Signal at 19:47, the last at 19:48",
                                             "Position accuracy 12 m")
       expect(screen.text).not_to include("Keyholder")
-      expect(page.at_css(".crew-actions a.route")["href"])
+      # #177: Navigate stands on the map.
+      expect(page.at_css(".crew-map a.route")["href"])
         .to eq("https://www.google.com/maps/dir/?api=1&destination=56.95,24.1&travelmode=driving")
       expect(page.at_css("li#map_sos_call_#{call.id}")["data-kind"]).to eq("sos")
       expect(page.at_css(".map-view")["data-map-center-value"]).to eq("[24.1,56.95]")

@@ -41,7 +41,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
                                             site.contract_number, "Alarm: panic", "Zone 2", "Key at the reception",
                                             "P-12 sent")
       expect(screen.at_css("a[href='tel:+37100000011']").text).to eq("+37100000011")
-      expect(page.css(".crew-actions button").map(&:text)).to eq([ "Accept the call" ])
+      # #177: the step stands in the bar at the bottom of the phone, named short.
+      expect(page.css(".crew-bar [data-step]").map { |step| step.text.squish }).to eq([ "Accept" ])
       expect(page.at_css("form[action='#{call_acceptance_path(call)}']")).to be_present
       expect(page.at_css(".crew-actions").text)
         .to include("While notices are on, a reminder sounds every minute until you accept, up to 5 times.")
@@ -53,7 +54,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
       travel_to(6.minutes.ago) { dispatched }
       get crew_path
 
-      expect(page.css(".crew-actions button").map(&:text)).to eq([ "Accept the call" ])
+      # #177: the step stands in the bar at the bottom of the phone, named short.
+      expect(page.css(".crew-bar [data-step]").map { |step| step.text.squish }).to eq([ "Accept" ])
       expect(page.at_css(".crew-actions").text.squish)
         .to include("The reminders have stopped; the dispatcher sees the call unanswered.")
     end
@@ -62,7 +64,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
       CallStep.new(dispatched, dispatcher).accept
       get crew_path
 
-      expect(page.css(".crew-actions button").map(&:text)).to eq([ "Arrived" ])
+      # #177: the step stands in the bar at the bottom of the phone.
+      expect(page.css(".crew-bar [data-step]").map { |step| step.text.squish }).to eq([ "Arrived" ])
       expect(page.at_css(".crew-car").text.squish).to eq("P-12 Dispatched")
       expect(page.at_css(".crew-call").text.squish).to include("P-12 accepted")
     end
@@ -72,7 +75,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
       get crew_path
 
       address = site.address
-      expect(page.at_css(".crew-actions a.route")["href"])
+      # #177: Navigate stands on the map.
+      expect(page.at_css(".crew-map a.route")["href"])
         .to eq("https://www.google.com/maps/dir/?api=1&destination=#{address.latitude},#{address.longitude}&travelmode=driving")
       form = page.at_css("form[action='#{call_arrival_path(call)}']")
       expect(form["data-controller"]).to eq("position")

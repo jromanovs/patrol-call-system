@@ -222,9 +222,10 @@ RSpec.describe "Further cars of a call (BR-22, UPD-14 … UPD-16, CRW-12)" do
       expect(page.at_css(".crew-car").text.squish).to eq("P-15 Dispatched")
       expect(page.at_css(".crew [role=status]").text.squish).to eq("Call for P-15: Demo Shop 10, high, sent as a further car")
       expect(page.at_css(".crew-call").text.squish).to include("Demo Shop 10", "Jēkaba iela 11", "Sent with you: P-03")
-      expect(page.at_css(".crew-actions form[action='#{accept_call_backup_path(call, backup)}'] button").text.squish)
-        .to eq("Accept the call")
-      expect(page.at_css(".crew-actions a.route")).not_to be_nil
+      # #177: the step stands in the bar at the bottom of the phone, Navigate on the map.
+      expect(page.at_css(".crew-bar form[action='#{accept_call_backup_path(call, backup)}'] button").text.squish)
+        .to eq("Accept")
+      expect(page.at_css(".crew-map a.route")).not_to be_nil
     end
 
     it "accepts, then marks Arrived with where its phone is, and cannot close the call", :aggregate_failures do
