@@ -60,14 +60,6 @@ class CarPosition < ApplicationRecord
   end
   private_class_method :heading, :bearing
 
-  # #168: the free car nearest to a place in a straight line, with its
-  # distance in metres; none when no car is free.
-  def self.nearest_free(positions, latitude, longitude)
-    positions.select { |position| position.patrol_car.available? }
-             .map { |position| [ position, StepPosition.distance(position.latitude, position.longitude, latitude, longitude) ] }
-             .min_by(&:last)
-  end
-
   # #166: how far a place is from this position in a straight line, in metres.
   def metres_to(place) = StepPosition.distance(latitude, longitude, place.latitude, place.longitude)
 
