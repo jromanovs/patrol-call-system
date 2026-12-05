@@ -24,7 +24,10 @@ RSpec.describe "Registering a call in the column of the board" do
 
   def column = page.find("#calls-column")
 
+  def type(*keys) = column.find("[role=combobox]").send_keys(*keys)
+
   it "registers an alarm and sends the nearest free car, by the keyboard alone", :aggregate_failures do
+    expect(column).to have_css("#register-form [role=combobox]")
     expect(page).to have_css(".board-map").and have_css(".call-row", text: "Demo Shop 6")
     expect(page.evaluate_script("document.activeElement.getAttribute('role')")).to eq("combobox")
 
@@ -43,7 +46,7 @@ RSpec.describe "Registering a call in the column of the board" do
   end
 
   it "keeps the form, and what was typed, over a refresh of the board" do
-    page.send_keys("Kek")
+    type("Kek")
     expect(column).to have_css("[role=option]", text: "C-90021")
     page.execute_script("Turbo.session.refresh(location.href)")
     sleep 0.5
@@ -52,7 +55,9 @@ RSpec.describe "Registering a call in the column of the board" do
   end
 
   it "closes the form by Cancel with a site chosen, and saves nothing", :aggregate_failures do
-    page.send_keys("C-90021", :enter)
+    type("C-90021")
+    expect(column).to have_css("[role=option]", text: "C-90021")
+    type(:enter)
     expect(column).to have_css(".site-chosen")
     column.click_link("Cancel")
 
@@ -64,8 +69,10 @@ RSpec.describe "Registering a call in the column of the board" do
     emulate_screen(360, 740)
     visit root_path
     click_link "Register call"
-    page.send_keys("C-90021", :enter)
-    column.find("label", text: "Intrusion").click
+    type("C-90021")
+    expect(column).to have_css("[role=option]", text: "C-90021")
+    type(:enter)
+    column.find("label", text: "Intrusion").tap { |label| label.scroll_to(label, align: :center) }.click
     bar = page.evaluate_script("document.querySelector('.register-actions').getBoundingClientRect().bottom")
 
     expect(bar).to be_within(1).of(page.evaluate_script("innerHeight"))
