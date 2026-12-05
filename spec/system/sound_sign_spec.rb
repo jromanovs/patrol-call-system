@@ -48,6 +48,17 @@ RSpec.describe "The sign of a held sound" do
     expect(page).to have_css("#register-form").and have_no_css(".sound-line")
   end
 
+  # DYN-19: the hint under the strips of an SOS goes after the press as well.
+  it "lets the first press reach its aim while an SOS waits, with the hint of the strip" do
+    create(:sos_call, raised_by: create(:patrol_car))
+    sign_in_as(create(:user, locale: "en"))
+    visit root_path
+    expect(page).to have_css(".sos-hint").and have_css(".sound-line")
+    click_link "Register call"
+
+    expect(page).to have_css("#register-form").and have_no_css(".sos-hint")
+  end
+
   it "stands under the header on a narrow window too, until the first tap" do
     sign_in_as(create(:user, locale: "en"))
     emulate_screen(393, 852)
