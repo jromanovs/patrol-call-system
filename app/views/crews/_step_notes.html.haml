@@ -1,0 +1,13 @@
+-#
+  CRW-06, CRW-07, CRW-12: what the crew is told about its step, under the
+  call; the step itself stands in the bar at the bottom (#177).
+- if backup
+  - if backup.arrived_at
+    %p.secondary= t("crews.backup_steps.on_site")
+- elsif call.dispatched?
+  - if call.arrival == "unanswered"
+    %p.secondary= t("crews.steps.reminders_stopped")
+  - else
+    %p.secondary= t("crews.steps.reminders", count: Call::REMINDERS)
+- else
+  %p.secondary= t("crews.steps.position_recorded")

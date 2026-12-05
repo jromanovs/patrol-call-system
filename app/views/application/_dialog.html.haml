@@ -8,3 +8,7 @@
       %h2#dialog-title= title
       %button.dialog-close{ type: "button", aria: { label: t(".close") }, data: { action: "dialog#close" } } ×
     = yield
+    -# #177: SOS stays within reach of a crew while a dialog is open.
+    - if Current.user&.crew? && controller_name != "crew_sos"
+      = link_to t("common.sos"), new_crew_sos_path, class: "button button-sos dialog-sos",
+        data: { turbo_frame: "modal" }

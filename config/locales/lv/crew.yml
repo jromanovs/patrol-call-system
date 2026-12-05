@@ -3,6 +3,9 @@
 lv:
   crews:
     show:
+      offline: "Nav savienojuma: soļi tiek saglabāti un nosūtīti, kad tas atjaunojas"
+      pending: "%{step} tiks nosūtīts, kad savienojums atjaunosies"
+      bar: Nākamais solis un SOS
       call_for: "Izsaukums automašīnai %{car}: %{place}, %{priority} prioritāte, %{state}"
       # BR-22: where a further car is, at the end of that sentence.
       further_car:
@@ -20,8 +23,8 @@ lv:
         Izsaukums parādīsies šeit, tiklīdz dispečers nosūtīs šo grupu, un kā paziņojums šajā tālrunī, ja
         paziņojumi ir ieslēgti.
     steps:
-      route: Maršruts
-      accept: Pieņemt izsaukumu
+      route: Navigēt
+      accept: Pieņemt
       reminders_stopped: Atgādinājumi ir beigušies; dispečers redz, ka izsaukums nav pieņemts.
       reminders: >-
         Kamēr paziņojumi ir ieslēgti, atgādinājums skan ik minūti, līdz pieņemat izsaukumu, bet ne vairāk kā
@@ -42,6 +45,7 @@ lv:
       turn_off: Izslēgt paziņojumus
     position:
       label: Atrašanās vieta
+      ask: Atļaut atrašanās vietu
       sending: Šis tālrunis sūta automašīnas atrašanās vietu
       every_html: "Ik pēc 30 sekundēm, kamēr šis ekrāns ir atvērts. Pēdējoreiz nosūtīta: %{time}"
       silent: Tālrunis nesniedz atrašanās vietu
@@ -61,7 +65,7 @@ lv:
       not_acknowledged: Dispečers to vēl nav apstiprinājis.
     sos:
       title: Grupai vajadzīga palīdzība
-      again: Sūtīt SOS vēlreiz
+      sent: SOS nosūtīts
   crew_sos:
     new:
       title: Sūtīt SOS?

@@ -141,23 +141,31 @@ body.main-screen #sos-strips {
   white-space: nowrap;
 }
 
-// CRW-11: the crew asks for help — at the foot of its screen, apart from
-// the steps of a call.
+// CRW-11, #177: the crew asks for help from the bar at the bottom of its
+// screen, beside the step of a call; a sent SOS keeps its button filled.
 .crew-sos {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  padding: 0.875rem 1rem;
-  border: 2px solid $sos-fill;
-  border-radius: 0.5rem;
-  background-color: $surface;
+  flex: 0 0 34%;
 
-  h2 {
-    margin: 0;
+  .button-sos {
+    flex: 1;
+    gap: 0.375rem;
+    border-width: 3px;
+    background-color: $surface;
     color: $error;
-    font-size: 0.9375rem;
   }
+
+  .button-sos.sent {
+    background-color: $sos-fill;
+    color: $sos-text;
+    font-size: 1rem;
+  }
+}
+
+// #177: SOS within reach while a dialog of the crew is open.
+.dialog-sos {
+  width: 100%;
+  margin-top: 1rem;
 }
 
 .button-sos,

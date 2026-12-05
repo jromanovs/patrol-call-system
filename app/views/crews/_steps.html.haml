@@ -1,22 +1,19 @@
 -#
-  CRW-02, CRW-08: the steps of the crew of the call's own car — the route,
-  then Accept, Arrived and Close in their turn.
-- if call.destination && !call.on_scene?
-  = link_to t(".route"), route_url(call.destination), class: "button button-secondary route", target: "_blank",
-    rel: "noopener"
+  CRW-02, #177: the one next step of the crew of the call's own car, in the
+  bar at the bottom of the phone, each with a sign of its own: Accept,
+  Arrived with where the phone is (CRW-07), then Close.
 - if call.dispatched?
-  -# CRW-02, CRW-06: the crew accepts first; reminders sound until it does.
-  = button_to t(".accept"), call_acceptance_path(call), class: "button button-accept",
-    form: { data: { turbo_frame: "_top" } }
-  - if call.arrival == "unanswered"
-    %p.secondary= t(".reminders_stopped")
-  - else
-    %p.secondary= t(".reminders", count: Call::REMINDERS)
+  = button_to call_acceptance_path(call), class: "button button-step button-accept", data: { step: "accept" },
+    form: { data: { turbo_frame: "_top" } } do
+    = outline_icon("check", 24)
+    = t("crews.steps.accept")
 - elsif call.accepted?
   = form_with url: call_arrival_path(call), data: { turbo_frame: "_top", **crew_position_data } do |form|
     = render "calls/position_fields"
-    = form.button t("calls.steps.arrived"), class: "button"
+    = form.button class: "button button-step", data: { step: "arrive" } do
+      = outline_icon("flag", 24)
+      = t("calls.steps.arrived")
 - elsif call.on_scene?
-  = link_to t(".close"), new_call_closing_path(call), class: "button", data: { turbo_frame: "modal" }
-- unless call.dispatched?
-  %p.secondary= t(".position_recorded")
+  = link_to new_call_closing_path(call), class: "button button-step", data: { turbo_frame: "modal", step: "close" } do
+    = outline_icon("check-circle", 24)
+    = t("crews.steps.close")

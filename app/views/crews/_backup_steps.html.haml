@@ -1,16 +1,15 @@
 -#
-  CRW-12: the steps of the crew of a further car — the route, Accept, then
-  Arrived with where the phone is. It does not close the call: the car is
-  free again when the dispatcher releases it or the call ends (BR-22).
-- if call.destination && !backup.arrived_at
-  = link_to t("crews.steps.route"), route_url(call.destination), class: "button button-secondary route",
-    target: "_blank", rel: "noopener"
-- if backup.arrived_at
-  %p.secondary= t(".on_site")
-- elsif backup.accepted_at
+  CRW-12, #177: the one next step of the crew of a further car, in the bar at
+  the bottom of the phone: Accept, then Arrived with where the phone is. It
+  does not close the call (BR-22).
+- if backup.arrived_at.nil? && backup.accepted_at
   = form_with url: arrive_call_backup_path(call, backup), data: { turbo_frame: "_top", **crew_position_data } do |form|
     = render "calls/position_fields"
-    = form.button t("calls.steps.arrived"), class: "button"
-- else
-  = button_to t("crews.steps.accept"), accept_call_backup_path(call, backup), class: "button button-accept",
-    form: { data: { turbo_frame: "_top" } }
+    = form.button class: "button button-step", data: { step: "arrive" } do
+      = outline_icon("flag", 24)
+      = t("calls.steps.arrived")
+- elsif backup.arrived_at.nil?
+  = button_to accept_call_backup_path(call, backup), class: "button button-step button-accept",
+    data: { step: "accept" }, form: { data: { turbo_frame: "_top" } } do
+    = outline_icon("check", 24)
+    = t("crews.steps.accept")
