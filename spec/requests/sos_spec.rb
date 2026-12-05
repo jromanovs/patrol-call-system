@@ -184,8 +184,8 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
 
       mark = page.at_css("li#map_sos_call_#{call.id}[data-map-target=site]")
       expect(mark.to_h).to include("data-kind" => "sos", "data-latitude" => "56.95", "data-longitude" => "24.1",
-                                   "data-priority" => "critical", "data-letter" => "SOS · P-12",
-                                   "data-arrival" => "waiting", "data-label" => "SOS of P-12, waiting for a car")
+                                   "data-priority" => "critical", "data-number" => "SOS · P-12",
+                                   "data-sign" => "waiting", "data-label" => "SOS of P-12, waiting for a car")
       expect(mark.at_css(".map-popup").text.squish).to include("Crew of P-12", "Crew's SOS", "Waiting for a car")
       expect(mark.at_css(".map-popup a[href='#{call_path(call)}']").text).to eq("Open the call")
       expect(page.at_css(".map-counts").text.squish).to eq("0 sites · 0 with an active call")
@@ -206,7 +206,7 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       get root_path
 
       mark = page.at_css("li#map_sos_call_#{call.id}")
-      expect(mark["data-arrival"]).to eq("far")
+      expect(mark["data-sign"]).to eq("odd")
       expect(mark["data-label"]).to eq("SOS of P-12, arrived farther than 200 m from the place of the signal")
     end
 

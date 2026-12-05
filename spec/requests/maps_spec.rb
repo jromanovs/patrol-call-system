@@ -54,34 +54,74 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     suspended.suspended!
   end
 
-  it "marks every site under an active contract by its most urgent active call, any other white",
+  def contract(name) = GuardedSite.find_by!(name:).contract_number
+
+  # #168: at the scale of the city only a site with an active call is a mark
+  # of the page; the others come from map_places and are drawn from zoom 15.
+  it "marks every site with an active call by the state of its most urgent call and its contract number",
      :aggregate_failures do
     sites_in_every_state
     get root_path
 
-    expect(markers.map { |site| site.to_h.values_at("data-label", "data-priority", "data-letter", "data-arrival") }).to eq([
-      [ "Demo Office 1, critical call, car sent, not accepted", "critical", "C", "sent" ],
-      [ "Demo Office 3, normal call, car on site", "normal", "N", "on-site" ],
-      [ "Demo Office 4, low call, waiting for a car", "low", "L", "waiting" ],
-      [ "Demo Shop 2", "none", nil, nil ]
+    expect(markers.map { |site| site.to_h.values_at("data-label", "data-priority", "data-number", "data-sign") }).to eq([
+      [ "Demo Office 1, critical call, car sent, not accepted", "critical", contract("Demo Office 1"), "going" ],
+      [ "Demo Office 3, normal call, car on site", "normal", contract("Demo Office 3"), "there" ],
+      [ "Demo Office 4, low call, waiting for a car", "low", contract("Demo Office 4"), "waiting" ]
     ])
     expect(page.at_css(".map-counts").text.squish).to eq("4 sites · 3 with an active call")
+    expect(page.at_css("[data-controller=map]")["data-map-places-value"]).to eq(places_map_path)
+  end
+
+  it "tells beside a waiting site how long its call waits" do
+    travel_to(2.minutes.ago) { call_for(site_at("Demo Office 1"), :high) }
+    get root_path
+
+    expect(markers.sole["data-wait"]).to eq("2 min")
+  end
+
+  # #168: thousands of sites leave the page of the board as small as a few.
+  it "keeps the sites without a call out of the page, however many there are", :aggregate_failures do
+    call_for(site_at("Demo Office 1"), :high)
+    many_sites(10_000)
+    get root_path
+
+    expect(markers.size).to eq(1)
+    expect(page.at_css(".map-counts").text.squish).to eq("10001 sites · 1 with an active call")
+  end
+
+  # 10 000 sites written at once: through the factory they would take minutes.
+  def many_sites(count)
+    now = Time.current
+    codes = Address.insert_all(Array.new(count) do |index|
+      { code: 800_000_000 + index, full_address: "Demo iela #{index}, Rīga", latitude: 56.9 + (index * 0.00001),
+        longitude: 24.1, register_updated_on: now.to_date, created_at: now, updated_at: now }
+    end, returning: :id).rows.flatten
+    GuardedSite.insert_all(codes.each_with_index.map do |address_id, index|
+      { address_id:, contract_number: format("C-%05d", 50_000 + index), name: "Demo Site #{index}", client_name: "Demo Client",
+        keyholder_phone: "+37100000001", site_type: 0, district: 0, contract_start_date: now.to_date, created_at: now, updated_at: now }
+    end)
   end
 
   it "marks a car whose crew marked Arrived far from the site, or without a position (CRW-09)" do
     create(:step_position, call: call_for(site_at("Demo Office 1"), :critical, :on_scene), distance: 1412)
     create(:step_position, call: call_for(site_at("Demo Office 3"), :normal, :on_scene),
                            latitude: nil, longitude: nil, accuracy: nil, distance: nil)
+    travel_to(6.minutes.ago) { call_for(site_at("Demo Office 5"), :high, :dispatched) }
     get root_path
 
-    expect(markers.map { |site| site.to_h.values_at("data-label", "data-arrival") }).to eq([
-      [ "Demo Office 1, critical call, arrived farther than 200 m from the site", "far" ],
-      [ "Demo Office 3, normal call, car on site, the phone gave no position", "no-position" ]
+    expect(markers.map { |site| site.to_h.values_at("data-label", "data-sign") }).to eq([
+      [ "Demo Office 1, critical call, arrived farther than 200 m from the site", "odd" ],
+      [ "Demo Office 3, normal call, car on site, the phone gave no position", "there" ],
+      [ "Demo Office 5, high call, not accepted for 5 min", "odd" ]
     ])
   end
 
   describe "the cars (TRK-03, BR-20)" do
-    def cars = page.css("[data-map-target=car]").map { |car| car.to_h.values_at("data-sign", "data-status", "data-latitude", "data-longitude", "data-label") }
+    def cars
+      page.css("[data-map-target=car]").map do |car|
+        car.to_h.values_at("data-sign", "data-status", "data-latitude", "data-longitude", "data-label", "data-heading", "data-sos")
+      end
+    end
 
     let(:car) { create(:patrol_car, call_sign: "P-12", position_source: :traccar) }
 
@@ -94,7 +134,15 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     it "marks each tracked car with a position at its newest one, named with its status and age" do
       get root_path
 
-      expect(cars).to eq([ [ "P-12", "available", "56.96", "24.13", "P-12, available, position 1 min ago" ] ])
+      expect(cars).to eq([ [ "P-12", "available", "56.96", "24.13", "P-12, available, position 1 min ago", "59", nil ] ])
+    end
+
+    # #168: the car of a crew that asked for help is red on the map.
+    it "marks the car of a crew with an active SOS" do
+      create(:sos_call, raised_by: car)
+      get root_path
+
+      expect(cars.sole.last).to eq("true")
     end
 
     it "listens for the cars on the main screen only, apart from the calls" do
@@ -108,7 +156,7 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
       create(:car_position, patrol_car: car, recorded_at: 3.minutes.from_now)
       get root_path
 
-      expect(cars.map(&:last)).to eq([ "P-12, available, position just now" ])
+      expect(cars.map { |car| car[4] }).to eq([ "P-12, available, position just now" ])
     end
 
     it "marks a car tracked by its crew's phone the same way" do
@@ -127,7 +175,7 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
   end
 
   it "places each marker at the address of its site" do
-    site_at("Demo Office 1", latitude: 56.9512, longitude: 24.104642)
+    call_for(site_at("Demo Office 1", latitude: 56.9512, longitude: 24.104642), :high)
 
     get root_path
 
@@ -149,10 +197,12 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     expect(details.at_css("a[href='#{call_path(call)}']").text).to eq("Open the call")
   end
 
-  it "says when a site has no active call" do
-    site_at("Demo Office 1")
+  # #168: a site without a call whose details are open stays on the map at
+  # every zoom.
+  it "keeps a site without a call asked for on the map, and says it has no active call" do
+    site = site_at("Demo Office 1")
 
-    get root_path
+    get root_path(site: site.id)
 
     expect(markers.first.at_css(".map-popup").text).to include("No active call")
   end
@@ -161,12 +211,29 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     get root_path
 
     expect(page.css(".map-legend li").map { |item| item.text.squish })
-      .to eq([ "C Critical call", "H High", "N Normal", "L Low", "No active call",
-               "Waiting for a car", "Car sent, not accepted", "Not accepted for 5 min", "Car on the way", "Car on site",
-               "Arrived farther than 200 m from the site", "Car on site, the phone gave no position",
-               "P-12 Car position", "SOS · P-12 Place of a crew's SOS" ])
-    expect(page.css(".map-legend li .map-marker[data-arrival]").map { |sign| sign["data-arrival"] })
-      .to eq(%w[ waiting sent unanswered on-the-way on-site far no-position ])
+      .to eq([ "C-00042 Waiting for a car", "C-00042 Car sent or on the way", "C-00042 Car on site",
+               "C-00042 Not accepted for 5 min, or arrived farther than 200 m from the site",
+               "No active call, shown from the level of a block",
+               "P-12 Free car", "P-12 Car on a call", "P-12 Car of a crew that asked for help", "P-12 Car out of service",
+               "Nearest free car of a waiting call", "SOS · P-12 Place of a crew's SOS" ])
+    expect(page.css(".map-legend li .map-marker[data-sign]").map { |sign| sign["data-sign"] })
+      .to eq(%w[ waiting going there odd idle ])
+  end
+
+  # #168: the nearest free car of a waiting call is joined to its site.
+  it "joins a waiting call to its nearest free car, with the distance in a straight line" do
+    call_for(site_at("Demo Office 1", latitude: 56.9496, longitude: 24.1052), :high)
+    near = ->(call_sign, longitude, status = :available) do
+      create(:car_position, patrol_car: create(:patrol_car, call_sign:, status:, position_source: :traccar),
+                            latitude: 56.9496, longitude:).patrol_car
+    end
+    near.call("P-07", 24.1852)
+    free = near.call("P-03", 24.1482)
+    near.call("P-12", 24.1052, :on_scene)
+    get root_path
+
+    expect(page.css("[data-map-target=way]").map { |way| way.to_h.values_at("data-from", "data-to", "data-car", "data-distance") })
+      .to eq([ [ "[24.1482,56.9496]", "[24.1052,56.9496]", "patrol_car_map_#{free.id}", "2.6 km" ] ])
   end
 
   it "follows every change of a call on every open map (DYN-12)", :aggregate_failures do

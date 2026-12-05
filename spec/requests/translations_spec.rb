@@ -79,11 +79,12 @@ RSpec.describe "Texts from the translation files" do
 
   # The attributes whose words a user reads or hears, besides the text itself:
   # the stylesheet shows data-label as the name of a column in a narrow window,
-  # the script of the map puts data-letter on a mark, and a script takes the
-  # words it shows from attributes named …-text-value.
+  # the script of the map puts data-number, data-wait and data-distance on a
+  # mark (#168), and a script takes the words it shows from attributes named
+  # …-text-value.
   def read_in_attributes(page)
     named = page.css("*").flat_map do |element|
-      element.attributes.values.select { |attribute| attribute.name.match?(/\A(aria-label|title|placeholder|alt|data-turbo-confirm|data-label|data-letter|data-.*-text-value)\z/) }
+      element.attributes.values.select { |attribute| attribute.name.match?(/\A(aria-label|title|placeholder|alt|data-turbo-confirm|data-label|data-number|data-wait|data-distance|data-.*-text-value)\z/) }
     end
     named.map(&:value) + page.css("input[type=submit], input[type=button]").map { |button| button["value"].to_s } + handed_to_the_check(page)
   end
