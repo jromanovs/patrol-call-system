@@ -91,7 +91,8 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
       CallStep.new(create(:alarm_call, guarded_site: create(:guarded_site, name: "Demo Pharmacy")), dispatcher).dispatch(car)
       get root_path
 
-      expect(row.at_css(".call-report").text.squish).to include("P-103 is now sent to Demo Pharmacy")
+      expect(row.at_css(".call-report").text.squish)
+        .to eq("P-103 reported #{hour}: False alarm. Sensor fault in zone 7. P-103 is now sent to Demo Pharmacy")
     end
   end
 
