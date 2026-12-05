@@ -43,6 +43,14 @@ RSpec.describe AlarmCall do
     expect(build(:alarm_call, sensor_zone: 100)).not_to be_valid
   end
 
+  # #174: a zone that is not accepted is left out, and the call is still saved.
+  it "takes a call without a zone, and names no zone in its detail", :aggregate_failures do
+    call = build(:alarm_call, sensor_zone: nil)
+
+    expect(call).to be_valid
+    expect(call.detail).to be_nil
+  end
+
   it "refuses a time of receipt in the future (ADD-06)", :aggregate_failures do
     freeze_time do
       call = build(:alarm_call, received_at: 1.minute.from_now)
