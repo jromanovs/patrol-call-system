@@ -31,7 +31,7 @@ RSpec.describe "users:create", type: :task do
   it "gives the role named in ROLE" do
     allow(ENV).to receive(:fetch).with("ROLE", nil).and_return("administrator")
 
-    task.invoke
+    expect { task.invoke }.to output(/Created admin@example\.com/).to_stdout
     expect(User.last).to be_administrator
   end
 

@@ -37,8 +37,9 @@ RSpec.describe "demo:load", type: :task do
     expect([ GuardedSite.count, User.count, Call.count ]).to eq([ 5, 0, 0 ])
   end
 
+  # The first load prints the passwords it made; they stay out of the output of the run.
   it "says so when everything is there already" do
-    task.invoke
+    capture_output { task.invoke }
     Rake::Task.tasks.each(&:reenable)
 
     expect { task.invoke }.to output("Demo data is loaded already; nothing added\n").to_stdout
