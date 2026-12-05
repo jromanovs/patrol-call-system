@@ -1,0 +1,118 @@
+require "rails_helper"
+
+# #174: a call is registered in the column of the board, the board and the
+# map staying, and the nearest free car is sent with it in one request.
+RSpec.describe "Registering a call in the column of the board" do
+  include_context "without the seeded records"
+
+  let(:site) do
+    create(:guarded_site, name: "Kekava Logistics Centre 12", contract_number: "C-90021", district: :north,
+                          address: create(:address, full_address: "Rīgas iela 22, Ķekava, LV-2123", latitude: 56.9496, longitude: 24.1052))
+  end
+  let(:car) { create(:patrol_car, call_sign: "P-103", district: :north) }
+  let(:fields) { { kind: "alarm", guarded_site_id: site.id, alarm_type: "intrusion", sensor_zone: "3" } }
+
+  before do
+    sign_in_as(create(:user))
+    allow(MapBuild).to receive(:new)
+      .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: false))
+  end
+
+  def page = response.parsed_body
+
+  def frame = { "Turbo-Frame" => "register" }
+
+  it "opens Register call in the frame of the column, which keeps the form over a refresh of the board", :aggregate_failures do
+    get root_path
+    expect(page.at_css("turbo-frame#register a[href='#{new_call_path}']")["data-turbo-frame"]).to eq("register")
+
+    get new_call_path, headers: frame
+    form = page.at_css("turbo-frame#register form[action='#{calls_path}']")
+    expect(form.ancestors("turbo-frame").first.css("[data-turbo-permanent]#register-form")).to be_present
+    expect(form.at_css("input[role=combobox][aria-autocomplete=list][autofocus]")["aria-controls"]).to eq("site-options")
+    expect(form.css("input[name='call[alarm_type]'][type=radio]").map { |type| [ type["value"], type["checked"] ] })
+      .to eq(AlarmCall.alarm_types.keys.map { |type| [ type, nil ] })
+    expect(page.at_css("turbo-frame#register a[href='#{root_path}'][data-turbo-frame=_top]").text.squish).to eq("Cancel")
+  end
+
+  describe "the sites that match what is typed" do
+    def options(text)
+      get search_guarded_sites_path(q: text), headers: frame
+      page.css("[role=option]")
+    end
+
+    it "matches a number, a name or an address from the start of a word, and names what it found", :aggregate_failures do
+      site
+      create(:guarded_site, name: "Demo Pharmacy", contract_number: "C-90031", address: create(:address, full_address: "Kekavas iela 3, Rīga"))
+      create(:guarded_site, :suspended, name: "Kekava Closed Shop")
+
+      expect(options("kek").map { |option| option.at_css(".site-number").text }).to eq(%w[ C-90021 C-90031 ])
+      expect(options("90021").map { |option| option["data-site"] }).to eq([ site.id.to_s ])
+      expect(options("ava").size).to eq(0)
+      expect(options("Kekava Log").first.text.squish).to include("C-90021", "Kekava Logistics Centre 12", "Rīgas iela 22, Ķekava, LV-2123")
+    end
+
+    it "says in its row that a site has an active call" do
+      create(:alarm_call, guarded_site: site).tap { |call| CallStep.new(call, create(:user)).dispatch(create(:patrol_car, call_sign: "P-07")) }
+
+      expect(options("Kekava").first.at_css(".site-busy").text.squish).to eq("Has an active call: P-07 sent")
+    end
+
+    it "carries the free car each site would be offered, for the main button" do
+      site
+      create(:car_position, patrol_car: car, latitude: 56.9496, longitude: 24.1482)
+
+      expect(options("Kekava").first.to_h.slice("data-car", "data-car-sign")).to eq("data-car" => car.id.to_s, "data-car-sign" => "P-103")
+    end
+
+    it "says what was looked for when nothing matches" do
+      get search_guarded_sites_path(q: "Kalnciema 999"), headers: frame
+
+      expect(page.at_css(".site-none").text.squish).to eq("No site matches \"Kalnciema 999\". Look for a number, a name or a street.")
+    end
+  end
+
+  describe "the registration" do
+    it "registers the call and sends the car in one request", :aggregate_failures do
+      post calls_path, params: { call: fields, column: "1", dispatch_car_id: car.id }
+
+      call = AlarmCall.last
+      expect([ call.status, call.patrol_car, car.reload.status ]).to eq([ "dispatched", car, "dispatched" ])
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq("Alarm call registered; P-103 dispatched to Kekava Logistics Centre 12")
+    end
+
+    it "registers the call and leaves it waiting, with the message of today, when the car was sent elsewhere meanwhile",
+       :aggregate_failures do
+      CallStep.new(create(:alarm_call), create(:user)).dispatch(car)
+      post calls_path, params: { call: fields, column: "1", dispatch_car_id: car.id }
+
+      expect(AlarmCall.last).to have_attributes(guarded_site: site, status: "pending")
+      expect([ flash[:notice], flash[:alert] ]).to eq([ "Alarm call registered", "Car P-103 is not available" ])
+    end
+
+    it "saves the call without a zone that is not accepted, and says so" do
+      post calls_path, params: { call: fields.merge(sensor_zone: "120"), column: "1" }
+
+      expect([ AlarmCall.last.sensor_zone, flash[:notice] ])
+        .to eq([ nil, "Alarm call registered without a zone: zone 120 is not accepted, zones are 1 to 99" ])
+    end
+
+    it "opens the dialog of the cars on the board for Other car", :aggregate_failures do
+      post calls_path, params: { call: fields, column: "1", then: "choose" }
+
+      call = AlarmCall.last
+      expect(response).to redirect_to(root_path(dispatch: call.id))
+      follow_redirect!
+      expect(page.at_css("turbo-frame#modal")["src"]).to eq(new_call_dispatch_path(call))
+    end
+
+    it "shows the form again in the column, with its refusal, when no type is chosen", :aggregate_failures do
+      post calls_path, params: { call: fields.except(:alarm_type), column: "1" }, headers: frame
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.at_css("turbo-frame#register .error-summary, turbo-frame#register .field-error")).to be_present
+      expect(Call.count).to eq(0)
+    end
+  end
+end
