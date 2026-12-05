@@ -3,6 +3,9 @@
 en:
   crews:
     show:
+      offline: "No connection: the steps are kept and sent when it returns"
+      pending: "%{step} will be sent when the connection returns"
+      bar: The next step and SOS
       call_for: "Call for %{car}: %{place}, %{priority}, %{state}"
       # BR-22: where a further car is, at the end of that sentence.
       further_car:
@@ -20,8 +23,8 @@ en:
         A call appears here as soon as the dispatcher sends this car, and as a notice on this phone when notices
         are on.
     steps:
-      route: Route
-      accept: Accept the call
+      route: Navigate
+      accept: Accept
       reminders_stopped: The reminders have stopped; the dispatcher sees the call unanswered.
       reminders: While notices are on, a reminder sounds every minute until you accept, up to %{count} times.
       close: Close the call
@@ -40,6 +43,7 @@ en:
       turn_off: Turn off notices
     position:
       label: Position
+      ask: Allow location
       sending: This phone sends the car's position
       every_html: Every 30 seconds while this screen is open. Last sent %{time}
       silent: The phone gives no position
@@ -58,7 +62,7 @@ en:
       not_acknowledged: The dispatcher has not acknowledged it yet.
     sos:
       title: The crew needs help
-      again: Send SOS again
+      sent: SOS sent
   crew_sos:
     new:
       title: Send SOS?

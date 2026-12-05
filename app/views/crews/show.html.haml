@@ -6,9 +6,11 @@
   = turbo_refreshes_with method: :morph, scroll: :preserve
 = turbo_stream_from :board
 
-.crew{ data: { controller: "revisit",
+.crew{ data: { controller: "revisit crew-steps",
   action: "visibilitychange@document->revisit#refresh turbo:submit-start@document->revisit#start " \
-    "turbo:submit-end@document->revisit#finish online@window->revisit#retry" } }
+    "turbo:submit-end@document->revisit#finish online@window->revisit#retry " \
+    "online@window->crew-steps#online offline@window->crew-steps#offline turbo:render@document->crew-steps#follow " \
+    "turbo:morph@document->crew-steps#follow submit->crew-steps#guard turbo:fetch-request-error->crew-steps#lost" } }
   -# Read out when a call comes, changes or goes (DYN-15).
   %p.visually-hidden{ role: "status" }
     - if @call
@@ -25,9 +27,14 @@
   = render "crews/sos_state", sos: @sos if @sos
   -# TRK-04: this phone as the position source of its car.
   = render "crews/position" if @car.crew_phone?
+  -# #177: without a connection a step is kept and sent when it returns.
+  %p.crew-offline{ hidden: true, data: { crew_steps_target: "offline" } }= t(".offline")
+  %p.crew-pending{ hidden: true, role: "status", data: { crew_steps_target: "pending", words: t(".pending") } }
   - if @call
     - site = @call.guarded_site
-    %section.crew-call{ class: ("critical" if @call.critical?), aria: { labelledby: "crew-call-title" },
+    - waits = @backup ? @backup.accepted_at.nil? : @call.dispatched?
+    %section.crew-call{ class: [ ("critical" if @call.critical?), ("unaccepted" if waits) ],
+      aria: { labelledby: "crew-call-title" },
       data: { controller: "waiting" } }
       .crew-call-head
         %span{ class: "priority-label priority-#{@call.priority}" }= enum_name(Call, :priority, @call.priority)
@@ -57,17 +64,29 @@
       - others = [ @call.patrol_car, *@call.backups.reject(&:released_at).map(&:patrol_car) ] - [ @car ]
       - if others.any?
         %p.secondary= t(".sent_with", cars: others.map(&:call_sign).join(", "))
-    - if @marker
-      = render "maps/view", map: @map, markers: [ @marker ], focus: @marker, small: true
+    -# #177: Navigate stands on the map and opens the phone's navigation.
+    .crew-map
+      - if @marker
+        = render "maps/view", map: @map, markers: [ @marker ], focus: @marker, small: true
+      - if @call.destination && !(@backup ? @backup.arrived_at : @call.on_scene?)
+        = link_to route_url(@call.destination), class: "button button-secondary route", target: "_blank",
+          rel: "noopener" do
+          = outline_icon("paper-airplane", 18)
+          = t("crews.steps.route")
     - if @call.on_scene? && !@backup
       = render "calls/photo_take", call: @call, photos: @call.photos.order(:id)
     .crew-actions
-      = render (@backup ? "crews/backup_steps" : "crews/steps"), call: @call, backup: @backup
+      = render "crews/step_notes", call: @call, backup: @backup
   - else
     %section.crew-idle{ aria: { labelledby: "crew-idle-title" } }
       %h1#crew-idle-title= t(".no_call", car: @car.call_sign)
       %p= t(".idle")
   -# CRW-04: without the server's keys the screen works without notices.
   = render "crews/notices", key: @notice_key if @notice_key
-  -# CRW-11: the crew asks for help, apart from the steps of a call.
-  = render "crews/sos", sos: @sos
+  -#
+    #177: the one next step and SOS in a bar at the bottom of the window, in
+    the same place in every state; the step comes first for the keyboard.
+  %section.crew-bar{ aria: { label: t(".bar") } }
+    - if @call
+      = render (@backup ? "crews/backup_steps" : "crews/steps"), call: @call, backup: @backup
+    = render "crews/sos", sos: @sos

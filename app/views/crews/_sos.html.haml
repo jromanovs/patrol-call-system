@@ -1,7 +1,8 @@
 -#
-  CRW-11, ADD-12: the crew asks for help. The button stands apart from the
-  steps of a call and sends nothing itself: it opens the question.
-%section.crew-sos{ aria: { labelledby: "crew-sos-title" } }
-  %h2#crew-sos-title= t(".title")
-  = link_to (sos ? t(".again") : t("common.sos")), new_crew_sos_path, class: "button button-sos",
-    data: { turbo_frame: "modal" }
+  CRW-11, ADD-12, #177: the crew asks for help from the bar at the bottom of
+  the phone. The button sends nothing itself: it opens the question; once
+  an SOS is sent it says so, and a press asks again.
+%span.crew-sos
+  = link_to new_crew_sos_path, class: [ "button", "button-sos", ("sent" if sos) ], data: { turbo_frame: "modal" } do
+    = outline_icon("exclamation-triangle", 22) unless sos
+    = sos ? t("crews.sos.sent") : t("common.sos")

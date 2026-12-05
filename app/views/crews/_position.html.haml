@@ -16,3 +16,5 @@
   %p.crew-position-off{ hidden: true, data: { beacon_target: "off" } }
     %strong= t(".silent")
     %span= t(".allow")
+    -# #177: a press asks the phone for its position again, and for the permission.
+    %button.button.button-secondary.button-small{ type: "button", data: { action: "beacon#ask" } }= t(".ask")

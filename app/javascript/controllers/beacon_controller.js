@@ -23,6 +23,12 @@ export default class extends Controller {
     clearInterval(this.timer)
   }
 
+  // #177: the crew asks for the position again; a phone that has not
+  // decided asks for the permission.
+  ask() {
+    this.send()
+  }
+
   send() {
     if (document.visibilityState !== "visible") return
 
