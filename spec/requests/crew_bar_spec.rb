@@ -38,11 +38,12 @@ RSpec.describe "The bar of the crew screen" do
     step
     expect([ bar.at_css("[data-step]").text.squish, bar.css("[data-step] svg").size ]).to eq([ "Accept", 1 ])
 
-    step(:accept)
-    expect(bar.at_css("[data-step]")).to have_attributes(text: a_string_including("Arrived"))
-    expect(bar.at_css("[data-step]")["data-step"]).to eq("arrive")
+    CallStep.new(call.reload, create(:user)).accept
+    get crew_path
+    expect([ bar.at_css("[data-step]")["data-step"], bar.at_css("[data-step]").text.squish ]).to eq(%w[ arrive Arrived ])
 
-    step(:accept, :arrive)
+    CallStep.new(call.reload, create(:user)).arrive
+    get crew_path
     expect(bar.at_css("[data-step]")["data-step"]).to eq("close")
   end
 

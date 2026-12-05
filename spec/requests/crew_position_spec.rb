@@ -115,8 +115,9 @@ RSpec.describe "The crew's phone as the position source (TRK-04, BR-20)" do
       expect(JSON.parse(page.at_css("script[type=importmap]").text)["imports"]).to have_key("controllers/beacon_controller")
       expect(block.at_css("[data-beacon-target=on]").text.squish)
         .to start_with("This phone sends the car's position Every 30 seconds while this screen is open. Last sent")
+      # #177: the warning has a button that asks for the position again.
       expect(block.at_css("[data-beacon-target=off]").text.squish)
-        .to eq("The phone gives no position Allow location for this app in the phone's settings.")
+        .to eq("The phone gives no position Allow location for this app in the phone's settings. Allow location")
       expect(block.css("[data-beacon-target=on][hidden], [data-beacon-target=off][hidden]").size).to eq(2)
     end
 

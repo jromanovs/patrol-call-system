@@ -232,7 +232,8 @@ RSpec.describe "Further cars of a call (BR-22, UPD-14 … UPD-16, CRW-12)" do
       post accept_call_backup_path(call, backup)
       expect(response).to redirect_to(crew_path)
       get crew_path
-      form = page.at_css(".crew-actions form[action='#{arrive_call_backup_path(call, backup)}']")
+      # #177: the step stands in the bar at the bottom of the phone.
+      form = page.at_css(".crew-bar form[action='#{arrive_call_backup_path(call, backup)}']")
       expect([ form.at_css("button").text.squish, form["data-controller"] ]).to eq(%w[ Arrived position ])
 
       post arrive_call_backup_path(call, backup), params: { latitude: site.address.latitude.to_s,
