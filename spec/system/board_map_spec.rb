@@ -13,6 +13,17 @@ RSpec.describe "The marks of the map on the main screen" do
     sign_in_as(create(:user, locale: "en"))
   end
 
+  # Whether the details of a mark and the button of the legend overlap.
+  let(:meet) do
+    <<~JS
+      (() => {
+        const one = document.querySelector(".maplibregl-popup").getBoundingClientRect()
+        const other = document.querySelector(".legend-button").getBoundingClientRect()
+        return one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom
+      })()
+    JS
+  end
+
   def site(name, latitude, longitude) = create(:guarded_site, name:, address: create(:address, latitude:, longitude:))
 
   def call_at(place, status = :pending)
@@ -35,7 +46,10 @@ RSpec.describe "The marks of the map on the main screen" do
     JS
   end
 
-  def drawn(layer) = on_map("return map.queryRenderedFeatures({ layers: [ '#{layer}' ] }).length")
+  # A feature that crosses the edge of a tile is found once in each tile.
+  def drawn(layer)
+    on_map("return new Set(map.queryRenderedFeatures({ layers: [ '#{layer}' ] }).map(({ properties }) => JSON.stringify(properties))).size")
+  end
 
   def zoom_to(zoom, (longitude, latitude)) = on_map("map.jumpTo({ zoom: #{zoom}, center: [ #{longitude}, #{latitude} ] }); return true")
 
@@ -82,5 +96,21 @@ RSpec.describe "The marks of the map on the main screen" do
     expect(find(".map-canvas .car-marker", text: "P-03")).to have_css("svg[style*='rotate(59deg)']")
     expect(page).to have_css(".map-canvas .car-marker", text: /P-03\s+2\.\d km/)
     expect(drawn("ways")).to eq(1)
+  end
+
+  it "keeps the details of a square opened by the top right corner clear of the button of the legend" do
+    emulate_screen(1280, 800)
+    call_at(site("Demo Office 1", 56.9496, 24.1052), :dispatched)
+    visit root_path
+    expect(page).to have_css(".map-canvas .map-marker[data-sign=going]")
+    on_map(<<~JS)
+      const place = map.project([ 24.1052, 56.9496 ])
+      map.panBy([ place.x - (map.getCanvas().clientWidth - 130), place.y - 150 ], { duration: 0 })
+      return true
+    JS
+    find(".map-canvas .map-marker[data-sign=going]").click
+
+    expect(page).to have_css(".maplibregl-popup")
+    expect(page.evaluate_script(meet)).to be(false)
   end
 end
