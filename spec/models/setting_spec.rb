@@ -53,6 +53,38 @@ RSpec.describe Setting do
     end
   end
 
+  # #199: when a call that waits for a car is marked on the board.
+  describe "the minutes of a long wait" do
+    it "warns after 1 minute and calls a wait overdue after 3, unless the administrator says otherwise" do
+      expect([ setting.warn_minutes, setting.overdue_minutes ]).to eq([ 1, 3 ])
+    end
+
+    it "takes whole minutes from 1 to 240, the overdue later than the warning", :aggregate_failures do
+      [ [ 1, 2 ], [ 5, 10 ], [ 239, 240 ] ].each do |warn, overdue|
+        expect(setting.tap { |one| one.assign_attributes(warn_minutes: warn, overdue_minutes: overdue) }).to be_valid
+      end
+
+      { [ 0, 3 ] => { warn_minutes: [ "Warn after at least 1 min" ] },
+        [ 1.5, 3 ] => { warn_minutes: [ "Warn after at least 1 min" ] },
+        [ 1, 241 ] => { overdue_minutes: [ "Call a wait overdue after at most 240 min" ] },
+        [ 3, 3 ] => { overdue_minutes: [ "Call a wait overdue later than the warning, after more than 3 min" ] },
+        [ 5, nil ] => { overdue_minutes: [ "Call a wait overdue after at least 1 min" ] } }.each do |(warn, overdue), refusal|
+        setting.assign_attributes(warn_minutes: warn, overdue_minutes: overdue)
+        expect(setting).not_to be_valid
+        expect(setting.errors.to_hash).to eq(refusal)
+      end
+    end
+
+    it "is held to them by the database as well", :aggregate_failures do
+      row = described_class.current
+      { { warn_minutes: 0 } => /settings_wait_minutes/, { overdue_minutes: 241 } => /settings_wait_minutes/,
+        { warn_minutes: 3, overdue_minutes: 3 } => /settings_wait_minutes/ }.each do |change, constraint|
+        expect { described_class.transaction(requires_new: true) { row.update_columns(change) } }
+          .to raise_error(ActiveRecord::StatementInvalid, constraint)
+      end
+    end
+  end
+
   it "gives the period as a length of time" do
     setting.position_months = 6
 

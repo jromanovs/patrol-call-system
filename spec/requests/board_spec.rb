@@ -186,6 +186,59 @@ RSpec.describe "The main screen: the calls beside the map (DSP-03, DYN-01)" do
     end
   end
 
+  # #199: a call that waits for a car longer than the administrator's minutes
+  # is marked by words and a sign, and the browser moves it on as minutes pass.
+  describe "a call that waits too long" do
+    def card(call) = page.at_css("##{ActionView::RecordIdentifier.dom_id(call)}")
+
+    def waited(minutes, name) = travel_to(minutes.minutes.ago - 1.second) { create(:alarm_call, guarded_site: site(name)) }
+
+    def shown(call, level) = card(call).at_css(".wait-words .level-#{level}").text.squish
+
+    it "gives a call that waits its level and the minutes that move it on, and none to a call that has its car",
+       :aggregate_failures do
+      travel_to(10.minutes.ago) do
+        create(:alarm_call, guarded_site: site("Demo Shop 6")).tap { |sent| CallStep.new(sent, create(:user)).dispatch(create(:patrol_car)) }
+      end
+      call = waited(0, "Demo Office 5")
+      get root_path
+
+      expect(page.css(".calls-in-progress [data-wait-level]")).to be_empty
+
+      expect(card(call).to_h.slice("data-wait-level", "data-warn-after", "data-overdue-after", "data-received-at"))
+        .to eq("data-wait-level" => "none", "data-warn-after" => "1", "data-overdue-after" => "3",
+               "data-received-at" => call.received_at.iso8601)
+      expect(card(call)["data-waiting-target"]).to include("level")
+    end
+
+    it "says in the first call that waits how long is too long, by words and a sign", :aggregate_failures do
+      warned = waited(2, "Demo Office 5")
+      get root_path
+      expect([ card(warned)["data-wait-level"], shown(warned, "warning") ]).to eq([ "warning", "Waits longer than 1 min" ])
+      expect(card(warned).css(".wait-words .level-warning svg, .waiting .level-warning svg").size).to eq(2)
+    end
+
+    it "marks every other call that waits by its own level, in its row", :aggregate_failures do
+      overdue = waited(4, "Demo Warehouse 9")
+      warned = waited(2, "Demo Office 5")
+      get root_path
+
+      expect(names(".call-lead")).to eq([ "Demo Warehouse 9" ])
+      expect([ card(overdue)["data-wait-level"], shown(overdue, "overdue") ]).to eq([ "overdue", "Overdue: waits longer than 3 min" ])
+      expect([ card(warned)["data-wait-level"], shown(warned, "warning") ]).to eq([ "warning", "Waits longer than 1 min" ])
+      expect(row(warned).at_css(".call-row-state .wait-words .level-warning svg")).to be_present
+    end
+
+    it "follows the minutes the administrator set" do
+      Setting.current.update!(warn_minutes: 5, overdue_minutes: 10)
+      call = waited(6, "Demo Office 5")
+      get root_path
+
+      expect([ card(call)["data-wait-level"], shown(call, "warning"), card(call)["data-overdue-after"] ])
+        .to eq([ "warning", "Waits longer than 5 min", "10" ])
+    end
+  end
+
   describe "the rows of the calls in progress" do
     let(:call) { create(:alarm_call, guarded_site: site("Demo Shop 6"), priority: :high) }
     let(:car) { create(:patrol_car, call_sign: "P-12") }
