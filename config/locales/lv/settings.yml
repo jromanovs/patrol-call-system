@@ -2,6 +2,16 @@
 # are kept, and the question before a shorter period for positions.
 lv:
   settings:
+    closer:
+      title: Kas slēdz izsaukumu
+      dispatcher: Dispečers
+      dispatcher_hint: "Grupa ziņo rezultātu; dispečers slēdz izsaukumu ar to vai ar citu rezultātu."
+      crew: Grupa
+      crew_hint: Grupa pati slēdz savu izsaukumu.
+    keep_closer:
+      kept:
+        dispatcher: Izsaukumus slēdz dispečers pēc grupas ziņojuma
+        crew: Grupa pati slēdz savus izsaukumus
     show:
       title: Iestatījumi
     positions:

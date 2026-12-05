@@ -3,6 +3,9 @@
 en:
   crews:
     show:
+      reported: "Reported %{time}: %{outcome}"
+      dispatcher_closes: The dispatcher closes the call
+      change_report: Change the report
       offline: "No connection: the steps are kept and sent when it returns"
       pending: "%{step} will be sent when the connection returns"
       bar: The next step and SOS
@@ -23,6 +26,7 @@ en:
         A call appears here as soon as the dispatcher sends this car, and as a notice on this phone when notices
         are on.
     steps:
+      report: Report the result
       route: Navigate
       accept: Accept
       reminders_stopped: The reminders have stopped; the dispatcher sees the call unanswered.

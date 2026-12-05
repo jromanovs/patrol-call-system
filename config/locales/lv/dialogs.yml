@@ -3,6 +3,16 @@
 # for its words by their full keys: a short key would be looked up among the
 # words of the dialog itself.
 lv:
+  # #178: the crew reports the result of its call.
+  reports:
+    new:
+      title: Rezultāta ziņojums
+      outcome: Rezultāts
+      note: Piezīme
+      note_hint: piem., sensora kļūme 7. zonā
+      submit: Nosūtīt ziņojumu
+    create:
+      reported: "Ziņojums nosūtīts; izsaukumu slēdz dispečers"
   dispatches:
     new:
       title: Grupas nosūtīšana

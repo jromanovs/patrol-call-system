@@ -35,6 +35,13 @@ class CallStatistics
 
   def by_outcome = counted(:outcome, Call.outcomes)
 
+  # #178: the closed calls the dispatcher closed on a report of the crew, and
+  # those of them closed with another outcome than reported.
+  def by_report
+    reported = @calls.where(status: :closed).where.not(reported_at: nil)
+    { on_report: reported.count, changed: reported.where("calls.outcome <> calls.reported_outcome").count }
+  end
+
   def arrivals = arrived.count
 
   def response = minutes(arrived.average(MINUTES))

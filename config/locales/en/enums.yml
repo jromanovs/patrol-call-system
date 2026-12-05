@@ -34,6 +34,14 @@ en:
         technical_fault: Technical fault
         other: Other
         help_given: Help given
+      # #178: the outcome the crew reports, of the same names.
+      reported_outcome:
+        false_alarm: False alarm
+        intrusion_confirmed: Intrusion confirmed
+        fire_confirmed: Fire confirmed
+        technical_fault: Technical fault
+        other: Other
+        help_given: Help given
     car_position:
       source:
         traccar: Traccar
@@ -84,3 +92,8 @@ en:
         system: System
         light: Light
         dark: Dark
+    # #178: who closes a call.
+    setting:
+      closer:
+        dispatcher: The dispatcher
+        crew: The crew

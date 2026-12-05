@@ -1,0 +1,15 @@
+-#
+  #178: who closes a call: the dispatcher on the report of the crew, or the
+  crew itself.
+%section.setting-card{ aria: { labelledby: "closer-title" } }
+  %h2#closer-title= t(".title")
+  = form_with url: settings_closer_path, method: :patch, class: "form" do |form|
+    %fieldset.field
+      %legend.visually-hidden= t(".title")
+      - Setting.closers.each_key do |closer|
+        %span.choice
+          = radio_button_tag :closer, closer, setting.closer == closer, aria: { describedby: "closer-#{closer}-hint" }
+          = label_tag "closer_#{closer}", t(".#{closer}")
+        %span.hint{ id: "closer-#{closer}-hint" }= t(".#{closer}_hint")
+    %div
+      = form.submit t("common.save"), class: "button"

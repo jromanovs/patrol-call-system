@@ -89,6 +89,9 @@ en:
       registered_by: Registered by
       traccar_of: Traccar Client of %{car}
       dispatched_by: Dispatched by
+      reported_by: Reported by
+      report: "%{name}, %{time}: %{outcome}."
+      closed_by: Closed by
       outcome: Outcome
       description: Description
       # What the closing or the cancellation of the call said, after the description.

@@ -21,6 +21,10 @@
           = render "board/state", call: call
         - if call.pending?
           %span.wait-words= render "board/wait_words", setting: setting
+        - if call.reported?
+          %span.call-report
+            = outline_icon("check-circle", 18)
+            %span= report_words(call)
         - if call.arrival == "far"
           %span.call-row-warning
             = outline_icon("exclamation-triangle", 18)

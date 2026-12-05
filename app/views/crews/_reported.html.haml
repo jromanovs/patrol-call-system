@@ -1,0 +1,13 @@
+-#
+  #178: what the crew reported, to change until the dispatcher closes the
+  call; the car is free for a new call meanwhile.
+%section.crew-reported{ aria: { labelledby: "crew-reported-title" } }
+  %h2#crew-reported-title
+    = outline_icon("check-circle", 18)
+    = t("crews.show.reported", time: l(call.reported_at, format: "%H:%M"),
+      outcome: enum_name(Call, :outcome, call.reported_outcome))
+  - if call.reported_note
+    %p= call.reported_note
+  %p= t("crews.show.dispatcher_closes")
+  = link_to t("crews.show.change_report"), new_call_report_path(call), class: "button button-secondary button-small",
+    data: { turbo_frame: "modal" }

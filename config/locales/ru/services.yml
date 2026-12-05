@@ -3,6 +3,7 @@
 ru:
   services:
     call_step:
+      dispatcher_closes: "Этот вызов закрывает диспетчер: сообщите результат"
       unavailable: Машина %{car} недоступна
       accepted: Вызов принят машиной %{car}
       arrived: Прибытие зафиксировано; время реагирования — %{minutes} мин

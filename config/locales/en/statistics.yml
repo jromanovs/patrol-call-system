@@ -3,6 +3,12 @@
 # call list.
 en:
   statistics:
+    reports:
+      title: Report of the crew
+      closing: Closing
+      calls: Calls
+      on_report: Closed on a report of the crew
+      changed: With another outcome than reported
     show:
       title: Statistics
       top: Sites with false alarms

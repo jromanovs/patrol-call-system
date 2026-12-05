@@ -34,6 +34,14 @@ lv:
         technical_fault: Tehniska kļūme
         other: Cits
         help_given: Palīdzība sniegta
+      # #178: the outcome the crew reports, of the same names.
+      reported_outcome:
+        false_alarm: Viltus trauksme
+        intrusion_confirmed: Ielaušanās apstiprināta
+        fire_confirmed: Ugunsgrēks apstiprināts
+        technical_fault: Tehniska kļūme
+        other: Cits
+        help_given: Palīdzība sniegta
     car_position:
       source:
         traccar: Traccar
@@ -84,3 +92,8 @@ lv:
         system: Sistēmas
         light: Gaišā
         dark: Tumšā
+    # #178: who closes a call.
+    setting:
+      closer:
+        dispatcher: Dispečers
+        crew: Grupa

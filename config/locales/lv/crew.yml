@@ -3,6 +3,9 @@
 lv:
   crews:
     show:
+      reported: "Ziņots %{time}: %{outcome}"
+      dispatcher_closes: Izsaukumu slēdz dispečers
+      change_report: Mainīt ziņojumu
       offline: "Nav savienojuma: soļi tiek saglabāti un nosūtīti, kad tas atjaunojas"
       pending: "%{step} tiks nosūtīts, kad savienojums atjaunosies"
       bar: Nākamais solis un SOS
@@ -23,6 +26,7 @@ lv:
         Izsaukums parādīsies šeit, tiklīdz dispečers nosūtīs šo grupu, un kā paziņojums šajā tālrunī, ja
         paziņojumi ir ieslēgti.
     steps:
+      report: Ziņot rezultātu
       route: Navigēt
       accept: Pieņemt
       reminders_stopped: Atgādinājumi ir beigušies; dispečers redz, ka izsaukums nav pieņemts.

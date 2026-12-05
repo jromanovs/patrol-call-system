@@ -1,0 +1,22 @@
+-#
+  #178: the crew reports the result of its call: one of the outcomes, none
+  chosen in advance, and an optional note. A report sent before shows what
+  it said, to be changed until the dispatcher closes the call.
+= render layout: "dialog", locals: { title: t("reports.new.title") } do
+  %p.note= @call.title
+  = form_with url: call_report_path(@call), class: "form", data: { turbo_frame: "_top" } do |form|
+    %fieldset.field
+      %legend= t("reports.new.outcome")
+      .choices
+        - @call.outcome_choices.each do |outcome|
+          %span.choice
+            = radio_button_tag :outcome, outcome, @call.reported_outcome == outcome, required: true
+            = label_tag "outcome_#{outcome}", enum_name(Call, :outcome, outcome)
+    .field
+      = form.label :note do
+        = t("reports.new.note")
+        %span.optional= t("common.optional")
+      %span.hint#report-note-hint= t("reports.new.note_hint")
+      = form.text_area :note, value: @call.reported_note, rows: 2, aria: { describedby: "report-note-hint" }
+    %div
+      = form.submit t("reports.new.submit"), class: "button"

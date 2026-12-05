@@ -34,6 +34,14 @@ ru:
         technical_fault: Техническая неисправность
         other: Другое
         help_given: Помощь оказана
+      # #178: the outcome the crew reports, of the same names.
+      reported_outcome:
+        false_alarm: Ложная тревога
+        intrusion_confirmed: Проникновение подтверждено
+        fire_confirmed: Пожар подтверждён
+        technical_fault: Техническая неисправность
+        other: Другое
+        help_given: Помощь оказана
     car_position:
       source:
         traccar: Traccar
@@ -84,3 +92,8 @@ ru:
         system: Как в системе
         light: Светлая
         dark: Тёмная
+    # #178: who closes a call.
+    setting:
+      closer:
+        dispatcher: Диспетчер
+        crew: Экипаж

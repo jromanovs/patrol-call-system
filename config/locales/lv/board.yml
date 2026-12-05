@@ -27,7 +27,13 @@ lv:
     wait:
       warning_html: "Gaida ilgāk par %{minutes}&nbsp;min"
       overdue_html: "Nokavēts: gaida ilgāk par %{minutes}&nbsp;min"
+    # #178: the closing of a call on the report of its crew.
+    steps:
+      close_reported: "Slēgt: %{outcome}"
+      other_outcome: Cits rezultāts
     row:
+      reported: "%{car} ziņoja %{time}: %{outcome}"
+      car_now: "%{car} tagad nosūtīta uz %{place}"
       reminders_stopped: Atgādinājumi beigušies
     # Where the car of a call is, in the few words of a row of the column.
     state:

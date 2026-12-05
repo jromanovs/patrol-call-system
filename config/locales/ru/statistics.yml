@@ -3,6 +3,12 @@
 # call list.
 ru:
   statistics:
+    reports:
+      title: Отчёт экипажа
+      closing: Закрытие
+      calls: Вызовы
+      on_report: Закрыты по отчёту экипажа
+      changed: С другим результатом, чем в отчёте
     show:
       title: Статистика
       top: Объекты с ложными тревогами

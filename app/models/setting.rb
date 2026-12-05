@@ -10,6 +10,10 @@ class Setting < ApplicationRecord
   MINUTES = 1..240
   WAITS = %i[ warn_minutes overdue_minutes ].freeze
 
+  # #178: who closes a call: the dispatcher on the report of the crew, or the
+  # crew itself.
+  enum :closer, { dispatcher: 0, crew: 1 }, validate: true, prefix: :closed_by
+
   # A refusal is whole as it stands and is shown beside its own field.
   validate { within(PERIODS, MONTHS, :months) }
   validate { within(WAITS, MINUTES, :minutes) }

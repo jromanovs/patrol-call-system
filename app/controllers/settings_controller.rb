@@ -39,6 +39,15 @@ class SettingsController < ApplicationController
                                status: :see_other
   end
 
+  # #178: who closes a call changes no record, so it asks nothing.
+  def keep_closer
+    @setting.closer = params[:closer]
+    return refuse unless @setting.valid?
+
+    @setting.save!
+    redirect_to settings_path, notice: t(".kept.#{@setting.closer}"), status: :see_other
+  end
+
   private
 
   def load_page

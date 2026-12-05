@@ -90,6 +90,9 @@ lv:
       registered_by: Reģistrēja
       traccar_of: Automašīnas %{car} Traccar Client
       dispatched_by: Grupu nosūtīja
+      reported_by: Ziņoja
+      report: "%{name}, %{time}: %{outcome}."
+      closed_by: Slēdza
       outcome: Rezultāts
       description: Apraksts
       # What the closing or the cancellation of the call said, after the description.

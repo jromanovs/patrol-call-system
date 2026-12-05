@@ -2,6 +2,16 @@
 # are kept, and the question before a shorter period for positions.
 ru:
   settings:
+    closer:
+      title: Кто закрывает вызов
+      dispatcher: Диспетчер
+      dispatcher_hint: "Экипаж сообщает результат; диспетчер закрывает вызов с ним или с другим результатом."
+      crew: Экипаж
+      crew_hint: Экипаж сам закрывает свой вызов.
+    keep_closer:
+      kept:
+        dispatcher: Вызовы закрывает диспетчер по отчёту экипажа
+        crew: Экипаж сам закрывает свои вызовы
     show:
       title: Настройки
     positions:

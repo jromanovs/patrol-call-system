@@ -14,6 +14,11 @@ class User < ApplicationRecord
                               dependent: :restrict_with_error
   has_many :acknowledged_calls, class_name: "Call", foreign_key: :acknowledged_by_id, inverse_of: :acknowledged_by,
                                 dependent: :restrict_with_error
+  # #178: the calls whose result the user reported, or that the user closed.
+  has_many :reported_calls, class_name: "Call", foreign_key: :reported_by_id, inverse_of: :reported_by,
+                            dependent: :restrict_with_error
+  has_many :closed_calls, class_name: "Call", foreign_key: :closed_by_id, inverse_of: :closed_by,
+                          dependent: :restrict_with_error
   has_many :sent_backups, class_name: "Backup", foreign_key: :sent_by_id, inverse_of: :sent_by,
                           dependent: :restrict_with_error
   # BR-18, BR-19: the crew's positions and photos go only with their calls.

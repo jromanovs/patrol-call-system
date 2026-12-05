@@ -26,6 +26,8 @@ Rails.application.routes.draw do
     resource :acceptance, only: :create
     resource :arrival, only: :create
     resource :closing, only: %i[ new create ]
+    # #178: the crew reports the result while the dispatcher closes the call.
+    resource :report, only: %i[ new create ]
     resource :cancellation, only: %i[ new create ]
     # UPD-14 … UPD-16: the further cars of a call and their own steps.
     resources :backups, only: %i[ new create ] do
@@ -67,6 +69,8 @@ Rails.application.routes.draw do
   patch "settings/calls" => "settings#keep_calls", as: :settings_calls
   # #199: after how many minutes the board marks a call that waits for a car.
   patch "settings/waits" => "settings#keep_waits", as: :settings_waits
+  # #178: who closes a call.
+  patch "settings/closer" => "settings#keep_closer", as: :settings_closer
   # STO-06, BR-13: the published map files, to signed-in users only, in the
   # pieces a browser asks for, as binary data (no compression of ranges); a
   # name never reused lets browsers keep each file.
