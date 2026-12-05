@@ -33,7 +33,6 @@
             %path{ d: "M9 12l2 2 4-4" }
           Patrol Call System
         = render "menu" if menu_items.any?
-        = render "sound" if staff
         = render "theme", user: Current.user if Current.user
         = render "language" if Current.user && Language.offered.many?
         = render "account", user: Current.user if Current.user
