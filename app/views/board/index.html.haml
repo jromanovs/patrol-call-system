@@ -20,7 +20,7 @@
           = outline_icon("plus", 20)
           = t(".register")
       - if first
-        = render "board/lead", call: first, map: @map
+        = render "board/lead", call: first, map: @map, offer: @offer
     .column-rows
       - if others.any?
         .calls-waiting

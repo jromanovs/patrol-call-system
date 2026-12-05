@@ -449,6 +449,33 @@ html:not([data-legend="open"]) #legend-panel {
   font-size: 1.5rem;
 }
 
+// #166: the offered car is sent by the large button; another car is chosen
+// beside it, or under it where the two do not fit on one line.
+.offer-actions {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .offered-car {
+    display: flex;
+    flex: 999 1 auto;
+  }
+
+  .button-other {
+    flex: 1 0 auto;
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+
+    // On a phone it goes under the main button at the height of the others.
+    @container (max-width: 26rem) {
+      flex-basis: 100%;
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+}
+
 // Cancel stands apart from the steps and the changes.
 .button-apart {
   margin-left: auto;
