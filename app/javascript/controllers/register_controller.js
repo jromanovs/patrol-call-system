@@ -120,12 +120,21 @@ export default class extends Controller {
       fieldset.hidden = !shown
       fieldset.disabled = !shown
     }
+    this.tellPriority()
     this.ready()
   }
 
-  typed(event) {
-    this.priorityTarget.textContent = event.target.dataset.priority
+  typed() {
+    this.tellPriority()
     this.ready()
+  }
+
+  // The priority the call will take: of its type for an alarm, normal for a
+  // client call (BR-2).
+  tellPriority() {
+    const { alarm, client } = this.priorityTarget.dataset
+    const type = this.formTarget.querySelector("input[name='call[alarm_type]']:checked")
+    this.priorityTarget.textContent = this.formTarget.dataset.kind === "client" ? client : type?.dataset.priority ?? alarm
   }
 
   // A zone outside the range is told at the field; the call is still saved,

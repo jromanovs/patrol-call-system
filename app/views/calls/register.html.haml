@@ -53,7 +53,8 @@
           %summary
             %span
               %strong #{Call.human_attribute_name(:priority)}:
-              %span{ data: { register_target: "priority" } }
+              %span{ data: { register_target: "priority", alarm: t(".by_type"),
+                             client: enum_name(Call, :priority, "normal") } }
                 = alarm ? t(".by_type") : enum_name(Call, :priority, "normal")
             %span.button.button-secondary.button-small= t("common.edit")
           = form.select :priority, enum_options(Call, :priority).reverse,
