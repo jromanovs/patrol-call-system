@@ -9,6 +9,8 @@ let protocol
 const MARK = 24
 // #168: from this zoom, the level of a block, the sites without a call are drawn.
 const BLOCK = 15
+// WCAG 2.5.8: a press finds a site without a call within half of 24 px.
+const REACH = 12
 // The arrow of a label at the edge: Heroicons outline, arrow-up.
 const UP = "M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"
 const SVG = "http://www.w3.org/2000/svg"
@@ -176,7 +178,7 @@ export default class extends Controller {
   // #168: every site under an active contract, read once; a press on one
   // tells its name and number.
   async watchPlaces() {
-    this.map.on("click", "idle-sites", ({ features: [ site ] }) => this.tell(site))
+    this.map.on("click", ({ point }) => this.press(point))
     this.map.on("mouseenter", "idle-sites", () => { this.map.getCanvas().style.cursor = "pointer" })
     this.map.on("mouseleave", "idle-sites", () => { this.map.getCanvas().style.cursor = "" })
     const response = await fetch(this.placesValue, { headers: { Accept: "application/json" } })
@@ -189,6 +191,21 @@ export default class extends Controller {
         { type: "Feature", geometry: { type: "Point", coordinates: [ longitude, latitude ] }, properties: { id, number, name } }))
     }
     this.map?.getSource("idle-sites")?.setData(this.places)
+  }
+
+  // The square of 12 px is a target of 24: the nearest site within its reach.
+  press(point) {
+    if (!this.map.getLayer("idle-sites")) return
+
+    const near = this.map.queryRenderedFeatures([ [ point.x - REACH, point.y - REACH ], [ point.x + REACH, point.y + REACH ] ],
+                                                { layers: [ "idle-sites" ] })
+    const site = near.toSorted((one, other) => this.away(one, point) - this.away(other, point))[0]
+    if (site) this.tell(site)
+  }
+
+  away({ geometry: { coordinates } }, point) {
+    const place = this.map.project(coordinates)
+    return Math.hypot(place.x - point.x, place.y - point.y)
   }
 
   tell({ geometry: { coordinates }, properties: { id, number, name } }) {
