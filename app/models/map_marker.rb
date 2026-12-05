@@ -11,8 +11,11 @@ MapMarker = Data.define(:site, :call) do
   # signal without a place has no mark.
   def self.sos(calls) = calls.grep(SosCall).select(&:placed?).map { |call| new(site: nil, call:) }
 
-  # The letter a mark shows for a priority: the first of its name.
-  def self.letter_of(priority) = I18n.t("enums.call.priority.#{priority}").first.upcase
+  # #168: the sign of a mark for where the car of its call is: the call waits
+  # for a car, a car is sent or on the way, a car is on site, or something is
+  # not normal: a car sent and not accepted, or arrived far from the site.
+  SIGNS = { "waiting" => "waiting", "sent" => "going", "on-the-way" => "going", "on-site" => "there",
+            "no-position" => "there", "unanswered" => "odd", "far" => "odd" }.freeze
 
   # What the mark stands for and is named after in the page.
   def subject = site || call
@@ -21,11 +24,15 @@ MapMarker = Data.define(:site, :call) do
 
   def priority = call&.priority || "none"
 
-  def letter
-    return "#{I18n.t('common.sos')} · #{call.raised_by.call_sign}" unless site
+  # What stands beside the mark: the number of the site (its contract
+  # number until a site has a number of its own, #167), or the crew that
+  # asks for help.
+  def number = site ? site.contract_number : "#{I18n.t('common.sos')} · #{call.raised_by.call_sign}"
 
-    self.class.letter_of(call.priority) if call
-  end
+  def sign = SIGNS[arrival]
+
+  # #168: how long a call that waits for a car has waited, beside its number.
+  def wait = (I18n.t("common.minutes", count: call.waiting_minutes) if call&.pending?)
 
   def arrival = call&.arrival
 

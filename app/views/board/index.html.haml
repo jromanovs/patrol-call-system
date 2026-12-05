@@ -34,7 +34,8 @@
 
   .board-map
     - if @map
-      = render "maps/view", map: @map, markers: @markers + @sos, focus: @focus, fill: true, positions: @positions
+      = render "maps/view", map: @map, markers: @markers + @sos, focus: @focus, fill: true, positions: @positions,
+        headings: @headings, sos: @sos, ways: @ways, places: places_map_path
       .board-legend
         %button.button.button-secondary.legend-button{ type: "button",
           aria: { controls: "legend-panel", expanded: board_choices.key?("legend").to_s },
@@ -44,7 +45,7 @@
         %section.legend-panel#legend-panel{ aria: { label: t(".legend") } }
           = render "board/legend"
           %p.map-counts
-            #{t(".sites", count: @markers.size)} · #{t(".with_call", count: @markers.count(&:call))}
+            #{t(".sites", count: @sites)} · #{t(".with_call", count: @markers.count(&:call))}
     - else
       .map-waiting
         %p.flash.flash-notice{ role: "status" }= t(".map_preparing")

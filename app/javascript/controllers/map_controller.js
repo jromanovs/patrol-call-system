@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { clearance, edge, standing } from "map/edges"
 
 // One pmtiles reader per page session keeps what it has read of the map file.
 let protocol
@@ -6,6 +7,12 @@ let protocol
 // Pixels kept clear beyond a button of the map: half the width of a car's
 // mark and a little more.
 const MARK = 24
+// #168: from this zoom, the level of a block, the sites without a call are drawn.
+const BLOCK = 15
+// The arrow of a label at the edge: Heroicons outline, arrow-up.
+const UP = "M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"
+const SVG = "http://www.w3.org/2000/svg"
+const NOTHING = { type: "FeatureCollection", features: [] }
 
 // DSP-05, DSP-02, DYN-12: the map of Latvia from the system's own map file,
 // with a marker for every site listed in the page, and one for every tracked
@@ -13,9 +20,12 @@ const MARK = 24
 // load only here, so other pages never download them. A refresh of the page
 // keeps the map and brings the markers up to date.
 export default class extends Controller {
-  static targets = [ "canvas", "site", "car" ]
+  static targets = [ "canvas", "site", "car", "way" ]
   static values = {
     tiles: String, pmtiles: String, attribution: String, center: Array, zoom: Number, open: String,
+    // #168: where the sites without a call are read, the pages of sites, and
+    // the shape of a car's arrowhead (MapsHelper::ARROW).
+    places: String, sites: String, arrow: String,
     interactive: { type: Boolean, default: true }, fit: Boolean,
     // USR-10: the words the library shows, in the language of the page.
     zoomInText: String, zoomOutText: String, attributionText: String, titleText: String, markerText: String, closeText: String
@@ -47,7 +57,9 @@ export default class extends Controller {
       if (theme === this.theme) return
 
       this.theme = theme
-      this.map?.setStyle(drawn(theme))
+      // A whole new style, so that its load draws the layers of the marks
+      // again in the colours of the new theme.
+      this.map?.setStyle(drawn(theme), { diff: false })
     }
     this.theme = themeOf(document, this.device.matches)
     this.map = new maplibregl.Map({
@@ -69,6 +81,10 @@ export default class extends Controller {
     if (this.interactiveValue) {
       this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right")
     }
+    this.map.on("style.load", () => this.overlay())
+    this.map.on("move", () => this.markEdges())
+    this.map.on("resize", () => this.markEdges())
+    if (this.placesValue) this.watchPlaces()
     this.sync()
     if (this.fitValue) this.fit()
     this.markers.get(this.openValue)?.togglePopup()
@@ -123,14 +139,158 @@ export default class extends Controller {
       }
     }
     for (const car of this.carTargets) this.place(this.cars.get(car.id) ?? this.addCar(car), car)
+    this.drawWays()
+    this.markEdges()
   }
 
-  // TRK-03: a car's mark shows its call sign; its name says its status and
-  // how old its position is.
+  // #168: the layers the map draws itself, under the marks: the sites without
+  // a call, from zoom 15, as grey squares; and the dashed way from the nearest
+  // free car to each waiting call. A new style drops them; its load draws
+  // them again, in the colours of the page's theme.
+  overlay() {
+    const colour = (name) => getComputedStyle(this.element).getPropertyValue(name).trim()
+    this.map.addSource("ways", { type: "geojson", data: NOTHING })
+    this.map.addLayer({ id: "ways", type: "line", source: "ways",
+                        paint: { "line-color": colour("--mark-wait"), "line-width": 2, "line-dasharray": [ 4, 4 ] } })
+    if (this.placesValue) {
+      this.map.addImage("idle-site", this.square(colour("--mark-idle"), colour("--mark-paper")), { pixelRatio: 2 })
+      this.map.addSource("idle-sites", { type: "geojson", data: this.places ?? NOTHING })
+      this.map.addLayer({ id: "idle-sites", type: "symbol", source: "idle-sites", minzoom: BLOCK,
+                          layout: { "icon-image": "idle-site", "icon-allow-overlap": true, "icon-ignore-placement": true } })
+    }
+    this.drawWays()
+  }
+
+  // A grey square of 12 px with a border of 2, drawn at twice its size.
+  square(fill, border) {
+    const canvas = document.createElement("canvas")
+    canvas.width = canvas.height = 24
+    const pen = canvas.getContext("2d")
+    pen.fillStyle = border
+    pen.fillRect(0, 0, 24, 24)
+    pen.fillStyle = fill
+    pen.fillRect(4, 4, 16, 16)
+    return pen.getImageData(0, 0, 24, 24)
+  }
+
+  // #168: every site under an active contract, read once; a press on one
+  // tells its name and number.
+  async watchPlaces() {
+    this.map.on("click", "idle-sites", ({ features: [ site ] }) => this.tell(site))
+    this.map.on("mouseenter", "idle-sites", () => { this.map.getCanvas().style.cursor = "pointer" })
+    this.map.on("mouseleave", "idle-sites", () => { this.map.getCanvas().style.cursor = "" })
+    const response = await fetch(this.placesValue, { headers: { Accept: "application/json" } })
+    if (!response.ok) return
+
+    const sites = await response.json()
+    this.places = {
+      type: "FeatureCollection",
+      features: sites.map(([ id, longitude, latitude, number, name ]) => (
+        { type: "Feature", geometry: { type: "Point", coordinates: [ longitude, latitude ] }, properties: { id, number, name } }))
+    }
+    this.map?.getSource("idle-sites")?.setData(this.places)
+  }
+
+  tell({ geometry: { coordinates }, properties: { id, number, name } }) {
+    const details = document.createElement("div")
+    details.className = "map-popup"
+    const title = document.createElement("a")
+    title.className = "map-popup-title"
+    title.href = `${this.sitesValue}/${id}`
+    title.textContent = name
+    const line = document.createElement("span")
+    line.className = "secondary"
+    line.textContent = number
+    details.append(title, line)
+    const popup = new this.maplibregl.Popup({ offset: 8, maxWidth: "min(20rem, 80vw)" })
+    popup.on("open", () => this.keepClear(popup))
+    popup.setLngLat(coordinates).setDOMContent(details).addTo(this.map)
+  }
+
+  // #168: the details of a mark stand clear of the buttons of the map; the
+  // map moves under them as far as they would be covered.
+  keepClear(popup) {
+    if (!this.interactiveValue) return
+
+    const map = this.canvasTarget.getBoundingClientRect()
+    const box = popup.getElement().getBoundingClientRect()
+    const { x, y } = clearance({ left: box.left - map.left, top: box.top - map.top, right: box.right - map.left, bottom: box.bottom - map.top },
+                               { width: map.width, height: map.height }, this.room())
+    if (x !== 0 || y !== 0) this.map.panBy([ -x, -y ], { duration: 0 })
+  }
+
+  // #168: the way of the nearest free car to each waiting call, and the
+  // distance beside the call sign of that car.
+  drawWays() {
+    const lines = this.wayTargets.map(({ dataset: { from, to } }) => (
+      { type: "Feature", geometry: { type: "LineString", coordinates: [ JSON.parse(from), JSON.parse(to) ] }, properties: { from, to } }))
+    this.map.getSource("ways")?.setData({ type: "FeatureCollection", features: lines })
+    for (const { dataset: { car, distance } } of this.wayTargets) {
+      const plate = this.cars.get(car)?.getElement().querySelector(".map-number")
+      if (!plate || plate.querySelector("i")) continue
+
+      const far = document.createElement("i")
+      far.textContent = distance
+      plate.append(" ", far)
+    }
+  }
+
+  // #168: a label at the edge of the map for each site of an active call and
+  // each car on a call outside the view; a press brings it into view.
+  markEdges() {
+    if (!this.interactiveValue) return
+
+    this.edges ??= Object.assign(document.createElement("div"), { className: "map-edges" })
+    if (!this.edges.isConnected) this.canvasTarget.append(this.edges)
+    const size = { width: this.canvasTarget.clientWidth, height: this.canvasTarget.clientHeight }
+    const room = this.room()
+    const busy = (element) => element.dataset.sign || element.dataset.kind || element.dataset.sos ||
+                              element.dataset.status === "dispatched" || element.dataset.status === "on-scene"
+    const marks = [ ...this.markers.values(), ...this.cars.values() ]
+      .filter((marker) => busy(marker.getElement()) && marker.getElement().dataset.sign !== "idle")
+    const labels = marks.flatMap((marker) => {
+      const place = edge(this.map.project(marker.getLngLat()), size, room)
+      return place ? [ this.edgeLabel(marker, place, standing(place, size, room)) ] : []
+    })
+    this.edges.replaceChildren(...labels)
+  }
+
+  edgeLabel(marker, { x, y, angle }, moved) {
+    const label = document.createElement("button")
+    label.type = "button"
+    label.className = "map-edge"
+    label.style.left = `${x}px`
+    label.style.top = `${y}px`
+    label.style.transform = `translate(${moved.x}%, ${moved.y}%)`
+    label.setAttribute("aria-label", marker.getElement().getAttribute("aria-label"))
+    const arrow = document.createElementNS(SVG, "svg")
+    arrow.setAttribute("viewBox", "0 0 24 24")
+    arrow.setAttribute("aria-hidden", "true")
+    arrow.style.transform = `rotate(${angle}deg)`
+    const line = document.createElementNS(SVG, "path")
+    line.setAttribute("d", UP)
+    line.setAttribute("stroke-linecap", "round")
+    line.setAttribute("stroke-linejoin", "round")
+    arrow.append(line)
+    label.append(arrow, marker.number)
+    label.addEventListener("click", () => this.map.easeTo({ center: marker.getLngLat() }))
+    return label
+  }
+
+  // TRK-03, #168: a car's mark is an arrowhead with its call sign beside it;
+  // its name says its status and how old its position is.
   addCar(car) {
     const element = document.createElement("div")
     element.className = "car-marker"
     element.setAttribute("role", "img")
+    const arrow = document.createElementNS(SVG, "svg")
+    arrow.setAttribute("class", "car-arrow")
+    arrow.setAttribute("viewBox", "0 0 20 20")
+    arrow.setAttribute("aria-hidden", "true")
+    const shape = document.createElementNS(SVG, "path")
+    shape.setAttribute("d", this.arrowValue)
+    arrow.append(shape)
+    element.append(arrow, Object.assign(document.createElement("span"), { className: "map-number" }))
     const marker = new this.maplibregl.Marker({ element })
     marker.setLngLat([ Number(car.dataset.longitude), Number(car.dataset.latitude) ]).addTo(this.map)
     this.cars.set(car.id, marker)
@@ -138,11 +298,15 @@ export default class extends Controller {
   }
 
   place(marker, car) {
-    const { latitude, longitude, sign, status, label } = car.dataset
+    const { latitude, longitude, sign, status, label, heading, sos } = car.dataset
     const element = marker.getElement()
     marker.setLngLat([ Number(longitude), Number(latitude) ])
-    element.textContent = sign
+    marker.number = sign
+    element.querySelector(".map-number").textContent = sign
+    element.querySelector(".car-arrow").style.transform = `rotate(${Number(heading ?? 0)}deg)`
     element.dataset.status = status
+    if (sos) element.dataset.sos = sos
+    else delete element.dataset.sos
     element.setAttribute("aria-label", label)
   }
 
@@ -151,6 +315,7 @@ export default class extends Controller {
     button.type = "button"
     button.className = "map-marker"
     const popup = new this.maplibregl.Popup({ offset: 14, maxWidth: "min(20rem, 80vw)" })
+    popup.on("open", () => this.keepClear(popup))
     const marker = new this.maplibregl.Marker({ element: button }).setPopup(popup)
     marker.setLngLat([ Number(site.dataset.longitude), Number(site.dataset.latitude) ]).addTo(this.map)
     this.markers.set(site.id, marker)
@@ -201,17 +366,28 @@ export default class extends Controller {
     if (!marker.getPopup().isOpen()) marker.togglePopup()
   }
 
+  // #168: a square with the sign of where the car of its call is, and its
+  // number beside it; a site without a call is a grey square with its number.
   draw(marker, site) {
-    const { latitude, longitude, priority, letter, label, arrival, kind } = site.dataset
+    const { latitude, longitude, priority, number, sign, wait, label, kind } = site.dataset
     const button = marker.getElement()
     marker.setLngLat([ Number(longitude), Number(latitude) ])
+    marker.number = number
     button.dataset.priority = priority
-    // BR-21: the place of a crew's SOS is a mark of its own shape.
-    if (kind) button.dataset.kind = kind
-    if (arrival) button.dataset.arrival = arrival
-    else delete button.dataset.arrival
-    button.textContent = letter ?? ""
-    button.setAttribute("aria-label", label)
+    // BR-21: the place of a crew's SOS is a red plate with its words.
+    if (kind) {
+      button.dataset.kind = kind
+      button.textContent = number
+      button.setAttribute("aria-label", label)
+    } else {
+      // The name begins with what the mark shows, so that it is the name
+      // a reader who speaks to the page says (WCAG 2.5.3).
+      button.setAttribute("aria-label", `${[ number, wait ].filter(Boolean).join(" ")}, ${label}`)
+      button.dataset.sign = sign ?? "idle"
+      const plate = Object.assign(document.createElement("span"), { className: "map-number", textContent: number })
+      if (wait) plate.append(" ", Object.assign(document.createElement("i"), { textContent: wait }))
+      button.replaceChildren(plate)
+    }
     // New details only when they changed. Setting the content of an open
     // popup would move the focus, and on a phone the page, into it; there
     // the details are swapped in place.

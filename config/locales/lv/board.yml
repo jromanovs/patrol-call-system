@@ -58,14 +58,20 @@ lv:
       on_the_way: "%{car} pieņēma %{time} · ceļā"
       on_site: "%{car} uz vietas kopš %{time} · %{place}"
       further_car: papildu grupa
+    # #168: what the squares, the arrowheads and the line of the map mean.
     legend:
-      priorities:
-        critical: Kritiska prioritāte
-        high: Augsta
-        normal: Parasta
-        low: Zema
-        none: Nav aktīva izsaukuma
-      car_position: Automašīnas atrašanās vieta
+      signs:
+        waiting: Gaida automašīnu
+        going: Automašīna nosūtīta vai ceļā
+        there: Automašīna objektā
+        odd: Nav pieņemts %{minutes} min vai ieradās tālāk par %{metres} m no objekta
+        idle: Nav aktīva izsaukuma, redzams no kvartāla mēroga
+      cars:
+        free: Brīva automašīna
+        busy: Automašīna izsaukumā
+        sos: Mobilā grupa lūdz palīdzību
+        "off": Automašīna nedarbojas
+      way: Tuvākā brīvā automašīna gaidošam izsaukumam
       sos_place: Mobilās grupas SOS vieta
   maps:
     # The words the map library shows or reads out; in English they are its own.

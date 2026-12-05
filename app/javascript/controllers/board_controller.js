@@ -56,11 +56,18 @@ export default class extends Controller {
     this.mark({ detail: { site } })
   }
 
-  // A site picked on the map marks its calls and brings the first into view.
+  // A site picked on the map marks its calls and brings the first into view,
+  // open to its facts and actions (#168).
   mark({ detail: { site } }) {
     this.marked = site
     this.markCards()
-    this.cardTargets.find((card) => card.dataset.site === site)?.scrollIntoView({ block: "nearest" })
+    const card = this.cardTargets.find((each) => each.dataset.site === site)
+    const details = card?.querySelector(".call-row-button")?.getAttribute("aria-controls")
+    if (details) {
+      this.unfolded.add(details)
+      this.foldRows()
+    }
+    card?.scrollIntoView({ block: "nearest" })
   }
 
   markCards() {

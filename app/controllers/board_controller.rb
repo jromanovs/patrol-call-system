@@ -14,14 +14,29 @@ class BoardController < ApplicationController
 
   private
 
-  # DSP-05: every site under an active contract and every crew's SOS; the
-  # one asked for opens the map.
+  # DSP-05, #168: the sites of the active calls and every crew's SOS; the
+  # one asked for opens the map, with or without a call. The other sites are
+  # drawn from zoom 15, from MapsController#places.
   def mark_map
-    @positions = CarPosition.of_tracked
-    @markers = MapMarker.for(GuardedSite.active.includes(:address).order(:name, :id))
+    @sites = GuardedSite.active.count
+    @markers = MapMarker.for(marked_sites)
     @sos = MapMarker.sos(@calls)
+    mark_cars
     @focus = @markers.find { |marker| marker.site.id.to_s == params[:site] } ||
              @sos.find { |marker| marker.call.id.to_s == params[:sos] }
+  end
+
+  # TRK-03, #168: the tracked cars, turned where they went, and the way of
+  # the nearest free one to each waiting call.
+  def mark_cars
+    @positions = CarPosition.of_tracked.to_a
+    @headings = CarPosition.headings(@positions.map(&:patrol_car))
+    @ways = MapWay.for(@markers + @sos, @positions)
+  end
+
+  def marked_sites
+    asked = GuardedSite.includes(:address).find_by(id: params[:site]) if params[:site]
+    (@calls.filter_map(&:guarded_site) + [ asked ]).compact.select(&:active?).uniq.sort_by { |site| [ site.name, site.id ] }
   end
 
   # STO-06: at most once an hour, so visits never repeat a failed download.

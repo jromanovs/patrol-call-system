@@ -42,7 +42,10 @@ Rails.application.routes.draw do
   resources :guarded_sites, path: "sites"
   resources :addresses, only: :index
   resources :patrol_cars, path: "cars"
-  resource :map, only: :show
+  resource :map, only: :show do
+    # #168: the sites the map of the board draws from zoom 15.
+    get :places
+  end
   resource :crew, only: :show do
     # TRK-04: the crew's phone as the position source of its car.
     resource :position, only: :create, controller: "crew_positions"

@@ -5,7 +5,8 @@
 - call = marker.call
 %li{ id: dom_id(marker.subject, :map),
   data: { map_target: "site", latitude: marker.position.last, longitude: marker.position.first, kind: marker.kind,
-          priority: marker.priority, letter: marker.letter, label: marker.label, arrival: marker.arrival } }
+          priority: marker.priority, number: marker.number, sign: marker.sign, wait: marker.wait,
+          label: marker.label } }
   .map-popup
     - if site.nil?
       %span.map-popup-title= call.place

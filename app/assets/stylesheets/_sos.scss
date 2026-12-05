@@ -135,13 +135,10 @@ body.main-screen #sos-strips {
   height: 1.625rem;
   padding: 0 0.5rem;
   border-radius: 0.375rem;
+  border-color: $sos-fill;
   font-size: 0.75rem;
+  font-weight: 700;
   white-space: nowrap;
-
-  // The ring of a call that waits for a car follows the shape.
-  &::before {
-    border-radius: 0.75rem;
-  }
 }
 
 // CRW-11: the crew asks for help — at the foot of its screen, apart from

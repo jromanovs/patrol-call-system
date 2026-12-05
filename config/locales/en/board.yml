@@ -58,14 +58,20 @@ en:
       on_the_way: "%{car} accepted %{time} · on the way"
       on_site: "%{car} on site since %{time} · %{place}"
       further_car: further car
+    # #168: what the squares, the arrowheads and the line of the map mean.
     legend:
-      priorities:
-        critical: Critical call
-        high: High
-        normal: Normal
-        low: Low
-        none: No active call
-      car_position: Car position
+      signs:
+        waiting: Waiting for a car
+        going: Car sent or on the way
+        there: Car on site
+        odd: Not accepted for %{minutes} min, or arrived farther than %{metres} m from the site
+        idle: No active call, shown from the level of a block
+      cars:
+        free: Free car
+        busy: Car on a call
+        sos: Car of a crew that asked for help
+        "off": Car out of service
+      way: Nearest free car of a waiting call
       sos_place: Place of a crew's SOS
   maps:
     # The words the map library shows or reads out; in English they are its own.

@@ -59,14 +59,20 @@ ru:
       on_the_way: "%{car} приняла вызов в %{time} · в пути"
       on_site: "%{car} на месте с %{time} · %{place}"
       further_car: дополнительная машина
+    # #168: what the squares, the arrowheads and the line of the map mean.
     legend:
-      priorities:
-        critical: Критический вызов
-        high: Высокий
-        normal: Обычный
-        low: Низкий
-        none: Нет активного вызова
-      car_position: Местоположение машины
+      signs:
+        waiting: Ждёт машину
+        going: Машина отправлена или в пути
+        there: Машина на объекте
+        odd: Не принят %{minutes} мин или прибыла дальше %{metres} м от объекта
+        idle: Нет активного вызова, видно с масштаба квартала
+      cars:
+        free: Свободная машина
+        busy: Машина на вызове
+        sos: Экипаж просит помощи
+        "off": Машина не работает
+      way: Ближайшая свободная машина к ждущему вызову
       sos_place: Место SOS экипажа
   maps:
     # The words the map library shows or reads out; in English they are its own.

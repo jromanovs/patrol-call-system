@@ -233,7 +233,7 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     get root_path
 
     expect(page.css("[data-map-target=way]").map { |way| way.to_h.values_at("data-from", "data-to", "data-car", "data-distance") })
-      .to eq([ [ "[24.1482,56.9496]", "[24.1052,56.9496]", "patrol_car_map_#{free.id}", "2.6 km" ] ])
+      .to eq([ [ "[24.1482,56.9496]", "[24.1052,56.9496]", "map_patrol_car_#{free.id}", "2.6 km" ] ])
   end
 
   it "follows every change of a call on every open map (DYN-12)", :aggregate_failures do
