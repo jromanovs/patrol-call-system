@@ -38,6 +38,16 @@ RSpec.describe "The sign of a held sound" do
     expect(page).to have_no_css(".sound-line")
   end
 
+  # The line goes after the press, so that the press lands where it was aimed.
+  it "lets the first press reach what it was aimed at, and goes after it" do
+    sign_in_as(create(:user, locale: "en"))
+    visit root_path
+    expect(page).to have_css(".sound-line")
+    click_link "Register call"
+
+    expect(page).to have_css("#register-form").and have_no_css(".sound-line")
+  end
+
   it "stands under the header on a narrow window too, until the first tap" do
     sign_in_as(create(:user, locale: "en"))
     emulate_screen(393, 852)
