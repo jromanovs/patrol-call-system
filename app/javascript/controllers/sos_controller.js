@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
+import { audio } from "controllers/audio"
 
-// One sound output for the page session, as the browser asks.
-let audio
 const GESTURES = [ "pointerdown", "pointerup", "keydown" ]
 
 // DYN-19: while a crew's SOS is not acknowledged, a signal sounds at once and
@@ -28,26 +27,27 @@ export default class extends Controller {
   }
 
   unlock() {
-    if (!audio || audio.state === "running") return
+    const output = audio()
+    if (output.state === "running") return
 
-    audio.resume().then(() => this.sound())
+    output.resume().then(() => this.sound())
   }
 
   // Two short tones; none, and the hint instead, while the sound is held back.
   sound() {
-    audio ??= new AudioContext()
-    const held = audio.state !== "running"
+    const output = audio()
+    const held = output.state !== "running"
     this.hintTarget.hidden = !held
     if (held) return
 
     for (const start of [ 0, 0.25 ]) {
-      const tone = audio.createOscillator()
-      const volume = audio.createGain()
+      const tone = output.createOscillator()
+      const volume = output.createGain()
       tone.frequency.value = 880
       volume.gain.value = 0.2
-      tone.connect(volume).connect(audio.destination)
-      tone.start(audio.currentTime + start)
-      tone.stop(audio.currentTime + start + 0.18)
+      tone.connect(volume).connect(output.destination)
+      tone.start(output.currentTime + start)
+      tone.stop(output.currentTime + start + 0.18)
     }
   }
 }

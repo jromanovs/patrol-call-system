@@ -1,0 +1,8 @@
+-#
+  #200: on a narrow window the header has no room for the words, so they
+  stand in a line under it until the first tap; a screen reader is told when
+  the sound is on.
+%p.sound-line{ hidden: true, data: { sound_target: "sign" } }
+  = outline_icon("speaker-x-mark", 18)
+  %span= t(".off")
+%p.visually-hidden{ role: "status", data: { sound_target: "status", on: t(".on") } }

@@ -3,6 +3,12 @@
 # view asks for its own words by a short key: t(".label").
 lv:
   application:
+    # #200: while the browser holds the sound of an SOS back.
+    sound:
+      "off": "Skaņa izslēgta: nospiediet šeit"
+    sound_line:
+      "off": "Skaņa izslēgta: pieskarieties lapai"
+      "on": "Skaņa ieslēgta"
     menu_button:
       menu: Izvēlne
     menu:

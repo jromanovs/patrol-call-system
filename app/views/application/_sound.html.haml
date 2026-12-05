@@ -1,0 +1,6 @@
+-#
+  #200: in the header, while the browser holds the sound of an SOS back; a
+  press on it, or anywhere, turns the sound on (sound controller).
+%button.sound-off{ type: "button", hidden: true, data: { sound_target: "sign" } }
+  = outline_icon("speaker-x-mark", 20)
+  %span= t(".off")

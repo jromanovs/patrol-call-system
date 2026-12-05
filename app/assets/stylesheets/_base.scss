@@ -585,3 +585,45 @@ main {
     margin-top: 0.75rem;
   }
 }
+
+// #200: while the browser holds the sound of an SOS back: amber words in the
+// header on a wide window, a line of them under the header on a narrow one.
+.sound-off:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  margin-left: auto;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 0.375rem;
+  font: inherit;
+  cursor: pointer;
+  background-color: $mark-odd;
+  color: $mark-on-odd;
+  font-weight: 600;
+
+  // The theme button stands beside it, no longer pushed to the end.
+  + .theme-button {
+    margin-left: 0;
+  }
+
+  @media (max-width: 48rem) {
+    display: none;
+  }
+}
+
+.sound-line:not([hidden]) {
+  display: none;
+
+  @media (max-width: 48rem) {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0.25rem max(1rem, env(safe-area-inset-left, 0px));
+    background-color: $mark-odd;
+    color: $mark-on-odd;
+    font-weight: 600;
+  }
+}
