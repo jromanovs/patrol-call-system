@@ -4,7 +4,22 @@ class GuardedSitesController < ApplicationController
   FIELDS = %i[ contract_number name client_name address_id site_type district keyholder_phone contract_status
                contract_start_date access_notes ].freeze
 
+  # #174: so many sites are offered for what is typed, at most.
+  OFFERED = 8
+
   before_action :set_site, only: %i[ show edit update destroy ]
+
+  # #174: the sites under an active contract that match what is typed in the
+  # form of a new call, each with its active call and the car it would be
+  # offered.
+  def search
+    authorize AlarmCall.new, :new?
+    @text = params[:q].to_s.strip
+    @sites = @text.empty? ? [] : GuardedSite.active.starting(@text).includes(:address).limit(OFFERED).to_a
+    @positions = CarPosition.of_tracked.to_a
+    @busy = Call.on_board.where(guarded_site: @sites).includes(:patrol_car).index_by(&:guarded_site_id)
+    render layout: false
+  end
 
   def index
     authorize GuardedSite

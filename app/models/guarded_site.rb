@@ -50,6 +50,17 @@ class GuardedSite < ApplicationRecord
     SQL
   end
 
+  # #174: a number, a name or an address of which a word starts with the text,
+  # regardless of letter case and Latvian diacritics; a number also by its
+  # digits alone.
+  def self.starting(text)
+    pattern = "% #{sanitize_sql_like(text.strip)}%"
+    joins(:address).where(<<~SQL.squish, pattern:).order(:contract_number)
+      lower(unaccent(' ' || guarded_sites.contract_number || ' ' || split_part(guarded_sites.contract_number, '-', 2) ||
+        ' ' || guarded_sites.name || ' ' || replace(addresses.full_address, ',', ' '))) LIKE lower(unaccent(:pattern))
+    SQL
+  end
+
   def label = "#{name} · #{contract_number}"
 
   # DEL-02: why a site with calls stays (BR-9).

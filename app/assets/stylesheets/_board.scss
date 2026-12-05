@@ -784,3 +784,380 @@ html:not([data-legend="open"]) #legend-panel {
     font-size: 0.875rem;
   }
 }
+
+// #174: the frame of the calls that wait, and of the form of a new call in
+// their place, takes no box of its own.
+turbo-frame#register {
+  display: contents;
+}
+
+// #174: the form of a new call in the column. The site is found by what is
+// typed; the buttons stand at the bottom of the column while the form
+// scrolls, in reach of the thumb on a phone.
+.column-register {
+  border-left: 4px solid $accent;
+  border-bottom: 1px solid $divider;
+  background-color: $surface;
+}
+
+// A part the form hides stays hidden, whatever its own display.
+.column-register [hidden] {
+  display: none !important;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+  @include edge(padding-right);
+  @include edge(padding-left, -0.25rem);
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+}
+
+.register-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}
+
+.register-cancel {
+  margin-left: auto;
+}
+
+// The kinds of call and the types of alarm are radio buttons drawn as a
+// switch and as buttons; the browser's own circle is kept for the screen
+// readers and hidden from sight.
+.register-kind,
+.register-types .types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid $field-border;
+    border-radius: 0.375rem;
+    background-color: $surface;
+    color: $text;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  input:checked + label {
+    border-color: $accent;
+    background-color: $accent;
+    color: $on-accent;
+  }
+
+  input:focus-visible + label {
+    outline: 3px solid $accent;
+    outline-offset: 2px;
+  }
+}
+
+.register-kind label {
+  min-height: 2.25rem;
+}
+
+.register-types .types {
+  margin-top: 0.25rem;
+}
+
+.site-options {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+  border: 1px solid $field-border;
+  border-radius: 0.375rem;
+  list-style: none;
+}
+
+.site-option,
+.site-none {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  column-gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-top: 1px solid $divider;
+  cursor: pointer;
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.site-none {
+  display: block;
+  color: $text-muted;
+  cursor: default;
+}
+
+.site-option[aria-selected="true"] {
+  background-color: $ground;
+  box-shadow: inset 4px 0 0 $accent;
+}
+
+.site-number {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-address,
+.site-busy {
+  grid-column: 2;
+  font-size: 0.875rem;
+}
+
+.site-address {
+  color: $text-muted;
+}
+
+.site-busy {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.site-chosen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  background-color: $ground;
+}
+
+.site-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  span {
+    color: $text-muted;
+    font-size: 0.875rem;
+  }
+}
+
+.register-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .button {
+      margin-left: auto;
+    }
+  }
+
+  select,
+  input {
+    min-height: 2.75rem;
+    margin: 0.25rem 0 0.5rem;
+  }
+}
+
+.register-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-inline: -1.5rem;
+  padding: 0.5rem 1.5rem 1rem;
+  border-top: 1px solid $divider;
+  background-color: $surface;
+
+  @media #{$stacked} {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.register-why {
+  color: $text-muted;
+}
+
+.register-wait {
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  background-color: $mark-odd;
+  color: $mark-on-odd;
+
+  .register-form:not([data-chosen]) &,
+  .register-form[data-car="yes"] & {
+    display: none !important;
+  }
+}
+
+.register-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .button {
+    gap: 0.5rem;
+  }
+
+  [data-register-target="sign"] {
+    white-space: nowrap;
+  }
+
+  .when-car {
+    display: none;
+  }
+}
+
+// The main button: the dispatch of the car offered for an alarm; to register
+// alone for a client call or when no car is free. The others are second.
+.register-send,
+.register-plain {
+  flex: 999 1 auto;
+  min-height: 3.5rem;
+  font-size: 1.25rem;
+}
+
+.register-other {
+  flex: 1 0 auto;
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+}
+
+.register-form[data-car="none"] .register-send,
+.register-form[data-kind="client"] .register-other {
+  display: none;
+}
+
+.register-form[data-car="yes"] .register-other {
+  .when-car {
+    display: inline;
+  }
+
+  .when-none {
+    display: none;
+  }
+}
+
+.register-form[data-kind="alarm"][data-car="yes"] .register-plain {
+  flex: 1 0 100%;
+  min-height: 2.75rem;
+  border-color: $field-border;
+  background-color: $surface;
+  color: $text;
+  font-size: 1rem;
+  order: 3;
+
+  .when-car {
+    display: inline;
+  }
+
+  .when-none {
+    display: none;
+  }
+}
+
+.register-form[data-kind="client"] .register-send {
+  flex: 1 0 100%;
+  min-height: 2.75rem;
+  border-color: $field-border;
+  background-color: $surface;
+  color: $text;
+  font-size: 1rem;
+  order: 3;
+}
+
+.register-form[data-kind][data-car] .register-buttons .button:disabled {
+  border-color: $divider;
+  background-color: $divider;
+  color: $text-muted;
+  cursor: not-allowed;
+}
+
+// A field the keyboard reaches is scrolled clear of the buttons at the
+// bottom of the column (WCAG 2.4.11).
+.board-column:has(.column-register) {
+  scroll-padding-bottom: 11rem;
+}
+
+// On a phone the main button takes the width and the others share a line
+// under it, so that the form keeps most of the column.
+@media #{$stacked} {
+  .register-actions {
+    gap: 0.375rem;
+    padding-bottom: 0.75rem;
+
+    p {
+      font-size: 0.875rem;
+    }
+  }
+
+  .register-buttons {
+    .register-send,
+    .register-plain {
+      min-height: 3rem;
+      font-size: 1.125rem;
+    }
+
+    .register-other,
+    .register-form[data-kind="alarm"][data-car="yes"] & .register-plain,
+    .register-form[data-kind="client"] & .register-send {
+      flex: 1 1 0;
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+
+  .register-form[data-car="yes"] .register-send,
+  .register-form[data-car="none"] .register-plain,
+  .register-form[data-kind="client"] .register-plain {
+    flex-basis: 100%;
+  }
+}

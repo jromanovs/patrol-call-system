@@ -6,6 +6,9 @@
   = turbo_refreshes_with method: :morph, scroll: :preserve
 - content_for(:body_class, "main-screen")
 - first, *others = @waiting
+-# #174: Other car in the form of a new call opens the dialog of the cars for it.
+- if (asked = @waiting.find { |call| call.id.to_s == params[:dispatch] })
+  - content_for(:modal_source, new_call_dispatch_path(asked))
 = turbo_stream_from :board
 -# TRK-03: the cars move on the main screen only.
 = turbo_stream_from :cars
@@ -13,14 +16,16 @@
 .board{ data: { controller: "board", action: "map:picked@window->board#mark" } }
   %section.board-column#calls-column{ aria: { labelledby: "calls-title" }, data: { controller: "waiting" } }
     %h1.visually-hidden#calls-title= t(".active_calls")
-    .column-lead{ class: ("waits" if first) }
-      .column-head
-        %h2= t(".waiting", count: @waiting.size)
-        = link_to new_call_path, class: "button button-secondary" do
-          = outline_icon("plus", 20)
-          = t(".register")
-      - if first
-        = render "board/lead", call: first, map: @map, offer: @offer, setting: @setting
+    -# #174: Register call opens its form in this frame, in place of the calls that wait.
+    = turbo_frame_tag "register" do
+      .column-lead{ class: ("waits" if first) }
+        .column-head
+          %h2= t(".waiting", count: @waiting.size)
+          = link_to new_call_path, class: "button button-secondary", data: { turbo_frame: "register" } do
+            = outline_icon("plus", 20)
+            = t(".register")
+        - if first
+          = render "board/lead", call: first, map: @map, offer: @offer, setting: @setting
     .column-rows
       - if others.any?
         .calls-waiting

@@ -1,0 +1,26 @@
+-#
+  #174: the type of alarm as five visible choices, none chosen in advance,
+  each with the priority it gives; the zone with its range, told at the field
+  when it is outside it.
+%fieldset.register-alarm{ hidden: !alarm, disabled: !alarm, data: { register_target: "alarm" } }
+  %legend.visually-hidden= t("calls.kinds.alarm")
+  %fieldset.register-types
+    %legend= AlarmCall.human_attribute_name(:alarm_type)
+    = field_error(call, :alarm_type)
+    .types
+      - AlarmCall.alarm_types.each_key do |type|
+        = form.radio_button :alarm_type, type, checked: call.alarm_type == type,
+          data: { action: "register#typed", priority: enum_name(Call, :priority, AlarmCall::PRIORITIES[type]) }
+        = form.label :alarm_type, enum_name(AlarmCall, :alarm_type, type), value: type
+  .field
+    = form.label :sensor_zone do
+      = AlarmCall.human_attribute_name(:sensor_zone)
+      %span.optional= t("common.optional")
+    %span.hint#zone-hint= t("calls.register.zone_hint", least: AlarmCall::ZONES.min, most: AlarmCall::ZONES.max)
+    = form.text_field :sensor_zone, inputmode: "numeric", class: "short", autocomplete: "off",
+      aria: { describedby: "zone-hint zone-error" },
+      data: { register_target: "zone", action: "input->register#zoned", least: AlarmCall::ZONES.min,
+              most: AlarmCall::ZONES.max }
+    %span.field-error#zone-error{ hidden: true, data: { register_target: "zoneError",
+      words: t("calls.register.zone_error", zone: "%{zone}", least: AlarmCall::ZONES.min,
+                                            most: AlarmCall::ZONES.max) } }

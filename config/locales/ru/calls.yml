@@ -162,6 +162,27 @@ ru:
       registered:
         alarm_call: Тревога зарегистрирована
         client_call: Вызов клиента зарегистрирован
+      dispatched: "%{call}; машина %{car} отправлена на вызов: %{place}"
+      without_zone: "%{call} без зоны: зона %{zone} не принимается, зоны от %{least} до %{most}"
+    # #174: registering a call in the column of the board.
+    register:
+      title: Регистрация вызова
+      cancel: Отменить
+      site: Объект
+      site_hint: Номер, название или адрес
+      change: Изменить
+      zone_hint: "от %{least} до %{most}"
+      zone_error: "Зона %{zone} не принимается: зоны от %{least} до %{most}. Вызов будет сохранён без зоны."
+      by_type: по типу тревоги
+      opened: "%{time}, когда открыта форма"
+      why_site: Выберите объект, чтобы зарегистрировать
+      why_type: Выберите тип тревоги, чтобы зарегистрировать
+      no_car: "Свободных машин нет: вызов будет ждать машину."
+      send: Зарегистрировать и отправить
+      other_car: Другая машина
+      choose_car: Выбрать машину
+      without_car: Зарегистрировать без машины
+      register: Зарегистрировать
     update:
       updated: Вызов изменён
     destroy:

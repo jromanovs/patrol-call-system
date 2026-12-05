@@ -2,3 +2,9 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "altcha"
+
+// #174: a call registered in the column of the board opens the board anew,
+// by a visit, with its message.
+Turbo.StreamActions.visit = function () {
+  Turbo.visit(this.getAttribute("location"))
+}
