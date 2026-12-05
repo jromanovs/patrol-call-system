@@ -1,16 +1,20 @@
--# DSP-05, TRK-03: what the colours, the letters and the signs of the map mean.
+-# DSP-05, TRK-03, #168: what the squares, the arrowheads and the line of the map mean.
 %ul.map-legend
-  - MapsHelper::LEGEND.each do |priority|
+  - MapsHelper::SIGNS.each do |sign|
     %li
-      %span.map-marker{ data: { priority: } }= MapMarker.letter_of(priority) unless priority == "none"
-      = t(".priorities.#{priority}")
-  - MapsHelper::ARRIVALS.each do |arrival|
+      %span.map-marker{ data: { sign: } }
+        - unless sign == "idle"
+          %span.map-number C-00042
+      = t(".signs.#{sign}", minutes: Call::REMINDERS, metres: StepPosition::FAR)
+  - MapsHelper::CARS.each do |kind, status|
     %li
-      %span.map-marker{ data: { priority: "none", arrival: } }
-      = arrival_words(arrival)
+      %span.car-marker{ data: { status:, sos: ("true" if kind == "sos") } }
+        = car_arrow
+        %span.map-number P-12
+      = t(".cars.#{kind}")
   %li
-    %span.car-marker{ data: { status: "available" } } P-12
-    = t(".car_position")
+    %span.map-way
+    = t(".way")
   %li
     %span.map-marker{ data: { priority: "critical", kind: "sos" } } #{t("common.sos")} · P-12
     = t(".sos_place")

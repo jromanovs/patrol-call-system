@@ -18,7 +18,9 @@ RSpec.describe "css:build", type: :task do
     %w[status-on-scene surface 4.5], %w[status-accepted surface 4.5], %w[status-available surface 4.5], %w[status-out-of-service surface 4.5],
     %w[status-closed surface 4.5], %w[status-cancelled surface 4.5],
     %w[marker-text priority-critical-fill 4.5], %w[marker-text priority-high-fill 4.5],
-    %w[marker-text marker-normal 4.5], %w[marker-text marker-low 4.5],
+    # #168: the number beside a mark, and the signs inside the squares.
+    %w[mark-ink mark-paper 4.5], %w[mark-wait-text mark-paper 4.5], %w[mark-on-wait mark-wait 3.0],
+    %w[mark-paper mark-ink 3.0], %w[mark-on-odd mark-odd 3.0],
     %w[text-muted divider-light 4.5], %w[notice divider-light 4.5], %w[error critical-row 4.5],
     %w[error divider-light 4.5], %w[status-dispatched priority-normal-fill 4.5],
     %w[marker-text status-dispatched 4.5], %w[marker-text notice 4.5], %w[marker-text error 4.5],
@@ -321,14 +323,16 @@ RSpec.describe "css:build", type: :task do
     expect(Rails.root.join("app/assets/builds/application.css").read).to include(".photo-status:empty{position:absolute;")
   end
 
-  it "marks a car on the map by its call sign framed in the colour of its status (TRK-03)" do
+  # #168: an arrowhead, empty while free, filled on a call, red while its crew
+  # asks for help, grey out of service.
+  it "marks a car on the map by an arrowhead in the colour of its state (TRK-03)" do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
     Rake::Task["css:build"].invoke
 
     expect(Rails.root.join("app/assets/builds/application.css").read)
-      .to include(".car-marker{", ".car-marker[data-status=available]{", ".car-marker[data-status=dispatched]{",
-                  ".car-marker[data-status=on-scene]{", ".car-marker[data-status=out-of-service]{")
+      .to include(".car-marker{", ".car-arrow{", ".car-marker[data-status=dispatched] .car-arrow,.car-marker[data-status=on-scene] .car-arrow{",
+                  ".car-marker[data-status=out-of-service] .car-arrow{", ".car-marker[data-sos=true] .car-arrow{")
   end
 
   it "gives a page the light colours, and the dark ones where it is marked dark or follows a device that asks for dark (4.3)",
@@ -338,7 +342,8 @@ RSpec.describe "css:build", type: :task do
     Rake::Task["css:build"].invoke
 
     css = Rails.root.join("app/assets/builds/application.css").read
-    expect(sets[:light].size).to eq(47)
+    # #168: two colours of the old marks gone, eight of the new ones.
+    expect(sets[:light].size).to eq(53)
     expect(properties(declared(css, ":root"))).to eq(sets[:light])
     expect(properties(declared(css, ":root:has(body[data-theme=dark])"))).to eq(sets[:dark])
     device = css[/@media \(prefers-color-scheme:dark\)\{:root:has\(body\[data-theme=system\]\)\{([^}]*)\}\}/, 1].to_s.split(";")
@@ -357,7 +362,8 @@ RSpec.describe "css:build", type: :task do
     rules = Rails.root.join("app/assets/builds/application.css").read.gsub(/:root(:has\(body\[data-theme=[a-z]+\]\))?\{[^}]*\}/, "")
     # Shadows and the backdrop of a dialog: black or near black, mostly clear, the same in both sets.
     written = rules.scan(/#\h{3,8}\b|(?:rgb|hsl)a?\([^)]*\)/).uniq
-    expect(written).to contain_exactly("rgba(31,35,40,.18)", "rgba(0,0,0,.35)", "rgba(0,0,0,.4)")
+    # #168: the marks of the map have no shadow; they stand on a border of paper.
+    expect(written).to contain_exactly("rgba(31,35,40,.18)", "rgba(0,0,0,.4)")
     expect(rules.scan(/[:, ](?:white|black|red|green|blue|gr[ae]y|yellow|orange|purple)(?=[;}, !])/)).to be_empty
     # A name that stands for no listed colour would leave its rule without one, and no error.
     expect(rules.scan(/var\(--([a-z-]+)\)/).flatten.uniq - sets[:light].keys).to be_empty

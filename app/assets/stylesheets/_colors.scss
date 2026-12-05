@@ -37,11 +37,20 @@ $colours: (
   "priority-low-fill": (#dafbe1, #12261e),
   "priority-low-border": (#1a7f37, #2ea043),
 
-  // Map markers (DSP-05): filled with the colour of the priority, white with a
-  // grey letterless ring for a site without an active call.
+  // Text on a filled mark of a state.
   "marker-text": (#ffffff, #0d1117),
-  "marker-normal": (#0969da, #58a6ff),
-  "marker-low": (#1a7f37, #56d364),
+
+  // #168: the marks of the map: ink and paper of a square and a car, the
+  // blue of a call that waits, the amber of a state that is not normal, the
+  // grey of a site without a call. A number stands on the paper.
+  "mark-ink": (#1b2a3c, #e6edf3),
+  "mark-paper": (#ffffff, #161b22),
+  "mark-wait": (#0b57b0, #58a6ff),
+  "mark-wait-text": (#0b57b0, #79c0ff),
+  "mark-on-wait": (#ffffff, #0d1117),
+  "mark-odd": (#ffe9a8, #e3b341),
+  "mark-on-odd": (#1b2a3c, #0d1117),
+  "mark-idle": (#6b7280, #9198a1),
 
   // BR-21: a crew that asks for help.
   "sos-text": (#ffffff, #ffffff),
@@ -132,8 +141,14 @@ $priority-low-text: var(--priority-low-text);
 $priority-low-fill: var(--priority-low-fill);
 $priority-low-border: var(--priority-low-border);
 $marker-text: var(--marker-text);
-$marker-normal: var(--marker-normal);
-$marker-low: var(--marker-low);
+$mark-ink: var(--mark-ink);
+$mark-paper: var(--mark-paper);
+$mark-wait: var(--mark-wait);
+$mark-wait-text: var(--mark-wait-text);
+$mark-on-wait: var(--mark-on-wait);
+$mark-odd: var(--mark-odd);
+$mark-on-odd: var(--mark-on-odd);
+$mark-idle: var(--mark-idle);
 $sos-text: var(--sos-text);
 $sos-fill: var(--sos-fill);
 $status-pending-text: var(--status-pending-text);

@@ -101,9 +101,9 @@ RSpec.describe "The column of calls on the main screen" do
       expect(page).to have_no_css("#legend-panel")
 
       click_button "Legend"
-      expect(page).to have_css("#legend-panel", text: "Critical call").and have_css(".legend-button[aria-expanded=true]")
+      expect(page).to have_css("#legend-panel", text: "Waiting for a car").and have_css(".legend-button[aria-expanded=true]")
       visit root_path
-      expect(page).to have_css("#legend-panel", text: "Critical call")
+      expect(page).to have_css("#legend-panel", text: "Waiting for a car")
 
       click_button "Legend"
       expect(page).to have_no_css("#legend-panel").and have_css(".legend-button[aria-expanded=false]")
@@ -272,7 +272,7 @@ RSpec.describe "The column of calls on the main screen" do
 
     expect(page.find_button("Legend").rect.width).to eq(44)
     click_button "Legend"
-    expect(page).to have_css("#legend-panel", text: "Critical call")
+    expect(page).to have_css("#legend-panel", text: "Waiting for a car")
   end
 
   # BR-21: the strip stands over the screen, and the SOS is the first call.

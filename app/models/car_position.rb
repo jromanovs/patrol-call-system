@@ -6,6 +6,9 @@ class CarPosition < ApplicationRecord
   SHOWN = 30.days
   # A phone's clock may run ahead; beyond this its time is not believed.
   AHEAD = 5.minutes
+  # #168: a car that moved less than this, in metres, between its last two
+  # positions stood; a receiver puts a standing car a few metres off each time.
+  MOVED = 10
 
   belongs_to :patrol_car
 
@@ -26,6 +29,43 @@ class CarPosition < ApplicationRecord
       ORDER BY car_positions.recorded_at DESC LIMIT 1) newest
     SQL
     where("car_positions.id IN (#{newest})")
+  end
+
+  # #168: where each car went between its last two positions, in whole
+  # degrees clockwise from the north; 0, up on the map, for a car that stood.
+  # The two are found through the car's own index, as the newest one is.
+  def self.headings(cars)
+    lasts = sanitize_sql_array([ <<~SQL.squish, cars.map(&:id) ])
+      SELECT last.id FROM patrol_cars, LATERAL (SELECT id FROM car_positions
+      WHERE car_positions.patrol_car_id = patrol_cars.id ORDER BY car_positions.recorded_at DESC LIMIT 2) last
+      WHERE patrol_cars.id IN (?)
+    SQL
+    ways = where("car_positions.id IN (#{lasts})").order(:recorded_at).group_by(&:patrol_car_id)
+    cars.to_h { |car| [ car.id, heading(*ways.fetch(car.id, [])) ] }
+  end
+
+  def self.heading(from = nil, to = nil)
+    return 0 if to.nil? || StepPosition.distance(from.latitude, from.longitude, to.latitude, to.longitude) < MOVED
+
+    bearing(from, to)
+  end
+
+  # The initial bearing of the great circle from one place to another.
+  def self.bearing(from, to)
+    start, rise = [ from, to ].map { |place| StepPosition.radians(place.latitude) }
+    run = StepPosition.radians(to.longitude - from.longitude)
+    across = Math.cos(rise)
+    north = (Math.cos(start) * Math.sin(rise)) - (Math.sin(start) * across * Math.cos(run))
+    (Math.atan2(Math.sin(run) * across, north) * 180 / Math::PI).round % 360
+  end
+  private_class_method :heading, :bearing
+
+  # #168: the free car nearest to a place in a straight line, with its
+  # distance in metres; none when no car is free.
+  def self.nearest_free(positions, latitude, longitude)
+    positions.select { |position| position.patrol_car.available? }
+             .map { |position| [ position, StepPosition.distance(position.latitude, position.longitude, latitude, longitude) ] }
+             .min_by(&:last)
   end
 
   # TRK-03, BR-20: the newest position of each tracked car.

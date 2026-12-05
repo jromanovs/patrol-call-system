@@ -17,6 +17,8 @@
           map_zoom_value: focus ? 15 : 11,
           map_fit_value: (local_assigns[:fill] && !focus).to_s,
           map_open_value: (dom_id(focus.subject, :map) if focus && !small),
+          map_places_value: local_assigns[:places], map_sites_value: guarded_sites_path,
+          map_arrow_value: MapsHelper::ARROW,
           map_interactive_value: (!small).to_s,
           map_zoom_in_text_value: t(".zoom_in"), map_zoom_out_text_value: t(".zoom_out"),
           map_attribution_text_value: t(".attribution"), map_title_text_value: t(".title"),
@@ -25,10 +27,19 @@
   %ul.map-sites{ hidden: true }
     - markers.each do |marker|
       = render "maps/marker", marker:
-  -# TRK-03: each tracked car at its newest position.
+  -#
+    TRK-03: each tracked car at its newest position; #168: turned where it
+    went, red while its crew asks for help.
   %ul.map-cars{ hidden: true }
+    - headings = local_assigns.fetch(:headings, {})
+    - asking = local_assigns.fetch(:sos, []).map { |marker| marker.call.raised_by_id }
     - local_assigns.fetch(:positions, []).each do |position|
       - car = position.patrol_car
       %li{ id: dom_id(car, :map), data: { map_target: "car", latitude: position.latitude.to_f,
         longitude: position.longitude.to_f, sign: car.call_sign, status: car.status.dasherize,
-        label: car_label(car, position) } }
+        label: car_label(car, position), heading: headings[car.id], sos: ("true" if asking.include?(car.id)) } }
+  -# #168: each waiting call joined to the free car nearest to it.
+  %ul.map-ways{ hidden: true }
+    - local_assigns.fetch(:ways, []).each do |way|
+      %li{ data: { map_target: "way", from: way.from.to_json, to: way.to.to_json,
+        car: dom_id(way.position.patrol_car, :map), distance: distance_words(way.metres) } }

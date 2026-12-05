@@ -18,10 +18,18 @@ module MapsHelper
 
   # Longitude and latitude of the centre of Riga, where the map opens.
   RIGA = [ 24.1052, 56.9496 ].freeze
-  # DSP-05: what the legend explains, in its order: the priorities of a call,
-  # and where the car of a call is.
-  LEGEND = %w[ critical high normal low none ].freeze
+  # DSP-05: where the car of a call is, in the words of the rows and the marks.
   ARRIVALS = %w[ waiting sent unanswered on-the-way on-site far no-position ].freeze
+  # #168: what the legend explains, in its order: the signs of a site, and
+  # the cars by what their arrowheads show, with the status each stands for.
+  SIGNS = %w[ waiting going there odd idle ].freeze
+  CARS = { "free" => "available", "busy" => "dispatched", "sos" => "dispatched", "off" => "out-of-service" }.freeze
+  # The arrowhead of a car, pointing up; map_controller.js draws the same one.
+  ARROW = "M10 2 17 18 10 14 3 18Z".freeze
+
+  def car_arrow
+    tag.svg(tag.path(d: ARROW), class: "car-arrow", viewBox: "0 0 20 20", aria: { hidden: true })
+  end
 
   # Where the car of a call is, in the words of the legend.
   def arrival_words(arrival) = t("maps.arrivals.#{arrival}", minutes: Call::REMINDERS, metres: StepPosition::FAR)
