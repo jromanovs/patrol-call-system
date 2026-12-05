@@ -421,6 +421,15 @@ RSpec.describe "css:build", type: :task do
 
   # DYN-09: a field the page has taken the server's message from keeps its
   # place in the column of label, hint and field.
+  # #177: the bar of the crew's step and SOS stays on top of a map that passes
+  # under it, its credit and its buttons too.
+  it "stands the bar of the crew above the controls of a map" do
+    css = Rails.root.join("app/assets/builds/application.css").read
+    level = ->(selector) { declared(css, selector).grep(/\Az-index:/).first.to_s.delete_prefix("z-index:").to_i }
+
+    expect(level.(".crew-bar")).to be > level.(".map-canvas .maplibregl-ctrl-bottom-right")
+  end
+
   it "leaves the wrapper of a mended field out of the layout, as that of a wrong one" do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
     Rake::Task["css:build"].reenable
