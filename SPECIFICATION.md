@@ -643,6 +643,9 @@ Rows marked _(neg)_ or _(boundary)_ describe invalid or boundary input.
 - **DSP-06** Strip of a crew's SOS
   - Input data: Any page opened by a dispatcher, a supervisor or an administrator while a crew's SOS is active and not acknowledged
   - Expected result: A red strip under the header for each such call, the oldest first: "SOS from P-12" and the time of the call, read out when the strip comes, the minutes since, the accuracy of the place, the number of signals and the time of the last when there are several, and the call the asking car has, if any. _Show on map_ opens the main screen on the place of the signal; _Acknowledge_ records who saw it (UPD-13); _Dispatch a car_, until a car is sent, opens the dialog of UPD-06. The crew sees no strip. For a call without a place the strip says "Place unknown" and has no _Show on map_; a place taken from the car's last kept position is told with its time. Each page shows the strip in its own language (USR-10)
+- **DSP-07** A call that waits too long for a car
+  - Input data: A call in status `pending` on the main screen; the two minutes of the settings page, opened from the account menu of the administrator only: _Warn after_, 1 unless changed, and _Call a wait overdue after_, 3 unless changed, whole minutes from 1 to 240, counted from the time the call was received, and _Save_
+  - Expected result: Under the first value the call shows its minutes only. From the first value on, the minutes of the first call that waits stand on amber with a clock, and a line says "Waits longer than 1 min"; any other call that waits has that line on amber in its row. From the second value on, the minutes stand on red with a warning sign, the line says "Overdue: waits longer than 3 min" in red, on red in a row, and the edge of the block of the first call turns red. The level is told by words and a sign, not by colour alone, and moves on in the browser as the minutes pass (DYN-03); a call that has its car has none. No sound. The two minutes are saved and told by "A call that waits is marked after N min and overdue after M min"; less than 1, more than 240 or no whole number is refused beside its field, and so is a second value not greater than the first, with "Call a wait overdue later than the warning, after more than N min"; what was typed stays. The database holds the same rule
 
 ### 3.7 Calculations
 
@@ -780,8 +783,8 @@ A dynamic element is a part of the page that changes in the browser in response 
   - Event → change on the page: A car changes status → the colour and the name of its mark change on every open main screen (TRK-03)
   - Related requirement: DSP-03, UPD-06
 - **DYN-03** Waiting-time counters
-  - Event → change on the page: Once a minute → the waiting time of every active call on the board, the minutes of its state and its handling time in the call list are recalculated in the browser, without a request to the server; a phone clock a little ahead counts as 0 min
-  - Related requirement: DSP-01, DSP-03
+  - Event → change on the page: Once a minute → the waiting time of every active call on the board, the minutes of its state and its handling time in the call list are recalculated in the browser, without a request to the server; a phone clock a little ahead counts as 0 min. A call that waits for a car moves on to the level its minutes reach (DSP-07)
+  - Related requirement: DSP-01, DSP-03, DSP-07
 - **DYN-04** Call form that follows the call type
   - Event → change on the page: Choosing _alarm_ or _client_ → only the fields of that type are shown. Choosing an alarm type → the priority field takes the BR-2 default
   - Related requirement: ADD-05, ADD-07, BR-2
