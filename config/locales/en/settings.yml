@@ -14,6 +14,13 @@ en:
       hint: >-
         Not less than %{count} months. Nothing is deleted by itself: the period only allows a deletion by hand, on
         the page Delete old calls or on a call's page.
+    waits:
+      title: When a call waits too long
+      warn_minutes: Warn after
+      overdue_minutes: Call a wait overdue after
+      minutes: min
+      warn_minutes_hint: Whole minutes from %{least} to %{most}, counted from the time the call was received. The board marks the call with a sign and words.
+      overdue_minutes_hint: Later than the warning. The board marks the call in red.
     shorter:
       title: Keep positions for %{count} months only?
       deleted_tonight: Positions older than %{count} months will be deleted tonight at 03:30 and cannot be restored.
@@ -23,3 +30,5 @@ en:
       kept: Car positions are kept for %{count} months
     keep_calls:
       kept: Calls are kept for %{count} months
+    keep_waits:
+      kept: A call that waits is marked after %{warn} min and overdue after %{overdue} min

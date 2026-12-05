@@ -449,6 +449,72 @@ html:not([data-legend="open"]) #legend-panel {
   font-size: 1.5rem;
 }
 
+// #199: a call that waits for a car longer than the administrator's minutes.
+// The words and the sign of every level are written; the level of the card
+// shows its own and keeps the others hidden.
+.level-warning,
+.level-overdue {
+  display: none;
+}
+
+[data-wait-level="warning"] .level-warning,
+[data-wait-level="overdue"] .level-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.wait-words {
+  display: flex;
+  font-weight: 700;
+
+  [data-wait-level="none"] & {
+    display: none;
+  }
+
+  [data-wait-level="overdue"] & {
+    color: $error;
+  }
+
+  .icon {
+    flex: none;
+  }
+}
+
+// In a row the words stand on a plate of their level, as the minutes of the
+// first call do.
+.call-row .wait-words > *,
+.call-lead .waiting .primary {
+  width: fit-content;
+  padding-inline: 0.375rem;
+  border-radius: 0.25rem;
+
+  [data-wait-level="warning"] & {
+    background-color: $mark-odd;
+    color: $mark-on-odd;
+  }
+
+  [data-wait-level="overdue"] & {
+    background-color: $sos-fill;
+    color: $sos-text;
+  }
+}
+
+.call-lead .waiting .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  [data-wait-level="none"] & {
+    padding-inline: 0;
+  }
+}
+
+// The edge of the first call that waits turns red once its wait is overdue.
+.column-lead.waits:has([data-wait-level="overdue"]) {
+  border-left-color: $error;
+}
+
 // #166: the offered car is sent by the large button; another car is chosen
 // beside it, or under it where the two do not fit on one line.
 .offer-actions {

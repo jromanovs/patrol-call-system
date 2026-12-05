@@ -1,5 +1,5 @@
-# TRK-05, DEL-09: what the administrator sets for the whole system — for how
-# long car positions and calls are kept.
+# TRK-05, DEL-09, #199: what the administrator sets for the whole system — for
+# how long car positions and calls are kept, and when a call waits too long.
 class SettingsController < ApplicationController
   # Who may not set the settings does not open their page either.
   before_action -> { authorize :setting, :update? }
@@ -27,6 +27,16 @@ class SettingsController < ApplicationController
 
     @setting.save!
     redirect_to settings_path, notice: t(".kept", count: @setting.call_months), status: :see_other
+  end
+
+  # #199: the minutes of a long wait delete nothing, so they ask nothing.
+  def keep_waits
+    @setting.assign_attributes(warn_minutes: params[:warn_minutes], overdue_minutes: params[:overdue_minutes])
+    return refuse unless @setting.valid?
+
+    @setting.save!
+    redirect_to settings_path, notice: t(".kept", warn: @setting.warn_minutes, overdue: @setting.overdue_minutes),
+                               status: :see_other
   end
 
   private

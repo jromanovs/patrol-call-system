@@ -33,6 +33,17 @@ module BoardHelper
     site ? "#{site.contract_number} · #{site.address.full_address}" : call.place_detail
   end
 
+  # #199: the level of a call that waits for a car, and what the browser
+  # needs to move it on as the minutes pass (DYN-03); nothing for a call that
+  # has its car.
+  def wait_data(call, setting)
+    level = call.wait_level(setting)
+    return {} if level.nil?
+
+    { waiting_target: "level", wait_level: level, warn_after: setting.warn_minutes,
+      overdue_after: setting.overdue_minutes, received_at: call.received_at.iso8601 }
+  end
+
   # #166: the free car a call that waits is offered, with its distance in a
   # straight line when its place is known.
   def offer_words(offer)

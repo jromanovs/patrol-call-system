@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120838) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_132502) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -200,9 +200,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120838) do
     t.datetime "created_at", null: false
     t.integer "position_months", default: 24, null: false
     t.datetime "updated_at", null: false
+    t.integer "warn_minutes", default: 1, null: false
+    t.integer "overdue_minutes", default: 3, null: false
     t.index "(true)", name: "settings_one_row", unique: true
     t.check_constraint "call_months >= 3 AND call_months <= 1200", name: "settings_call_months"
     t.check_constraint "position_months >= 3 AND position_months <= 1200", name: "settings_position_months"
+    t.check_constraint "warn_minutes >= 1 AND overdue_minutes > warn_minutes AND overdue_minutes <= 240", name: "settings_wait_minutes"
   end
 
   create_table "solid_errors", force: :cascade do |t|

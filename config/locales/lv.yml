@@ -149,6 +149,13 @@ lv:
             position_months:
               below_least: "Atrašanās vietas jāglabā vismaz %{months} mēn."
               above_most: "Atrašanās vietas jāglabā ne ilgāk par %{months} mēn."
+            warn_minutes:
+              below_least: "Brīdināt ne agrāk kā pēc %{minutes} min"
+              above_most: "Brīdināt ne vēlāk kā pēc %{minutes} min"
+            overdue_minutes:
+              below_least: "Gaidīšanu uzskatīt par nokavētu ne agrāk kā pēc %{minutes} min"
+              above_most: "Gaidīšanu uzskatīt par nokavētu ne vēlāk kā pēc %{minutes} min"
+              not_after_warning: "Gaidīšanu uzskatīt par nokavētu vēlāk nekā brīdinājumu, pēc vairāk nekā %{minutes} min"
         sos_call:
           half_place: "Ģeogrāfiskais platums un garums jānorāda kopā"
           own_car: "Automašīna %{car} pati lūdza palīdzību, un to nevar nosūtīt uz šo izsaukumu"

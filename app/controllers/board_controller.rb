@@ -5,6 +5,8 @@ class BoardController < ApplicationController
     @calls = Call.on_board.includes(:patrol_car, :step_positions, :raised_by, :acknowledged_by, guarded_site: :address,
                                     backups: :patrol_car).to_a
     @waiting, @in_progress = @calls.partition(&:pending?)
+    # #199: the minutes after which a call that waits is marked.
+    @setting = Setting.current
     @positions = CarPosition.of_tracked.to_a
     # #166: the car the first call that waits is offered.
     @offer = OfferedCar.for(@waiting.first, @positions) if @waiting.any?

@@ -22,6 +22,10 @@ en:
       other_car: Other car
       nearest_html: "Nearest free car: %{car}, %{distance} in a straight line"
       unplaced_html: "Free car: %{car}, its place is not known"
+    # #199: a call that waits for a car longer than the administrator's minutes.
+    wait:
+      warning: "Waits longer than %{minutes} min"
+      overdue: "Overdue: waits longer than %{minutes} min"
     row:
       reminders_stopped: Reminders stopped
     # Where the car of a call is, in the few words of a row of the column. The

@@ -21,6 +21,9 @@ RSpec.describe "css:build", type: :task do
     # #168: the number beside a mark, and the signs inside the squares.
     %w[mark-ink mark-paper 4.5], %w[mark-wait-text mark-paper 4.5], %w[mark-on-wait mark-wait 3.0],
     %w[mark-paper mark-ink 3.0], %w[mark-on-odd mark-odd 3.0],
+    # #199: the words and minutes of a long wait on the amber plate; on the red
+    # plate and as red words they take the pairs of SOS and of errors.
+    %w[mark-on-odd mark-odd 4.5],
     %w[text-muted divider-light 4.5], %w[notice divider-light 4.5], %w[error critical-row 4.5],
     %w[error divider-light 4.5], %w[status-dispatched priority-normal-fill 4.5],
     %w[marker-text status-dispatched 4.5], %w[marker-text notice 4.5], %w[marker-text error 4.5],

@@ -149,6 +149,13 @@ en:
             position_months:
               below_least: "Keep positions for at least %{months} months"
               above_most: "Keep positions for at most %{months} months"
+            warn_minutes:
+              below_least: "Warn after at least %{minutes} min"
+              above_most: "Warn after at most %{minutes} min"
+            overdue_minutes:
+              below_least: "Call a wait overdue after at least %{minutes} min"
+              above_most: "Call a wait overdue after at most %{minutes} min"
+              not_after_warning: "Call a wait overdue later than the warning, after more than %{minutes} min"
         sos_call:
           half_place: "Latitude and longitude come together"
           own_car: "%{car} raised this call and cannot be sent to it"
