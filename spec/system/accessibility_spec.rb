@@ -24,6 +24,8 @@ RSpec.describe "Accessibility of the main screens" do
       .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
     waiting
     sent
+    # #166: the call that waits is offered this car.
+    create(:car_position, patrol_car: create(:patrol_car, call_sign: "P-03", position_source: :traccar))
   end
 
   %w[ light dark ].each do |theme|
