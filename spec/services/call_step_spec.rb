@@ -120,6 +120,8 @@ RSpec.describe CallStep do
     end
 
     it "keeps where the phone was at the closing" do
+      # #178: the crew closes, as before the setting of who closes.
+      Setting.current.update!(closer: "crew")
       crew_step.arrive(position: {})
       crew_step.close("other", "", position: { latitude: "56.9512", longitude: "24.104642", accuracy: "5" })
 
@@ -135,6 +137,8 @@ RSpec.describe CallStep do
     end
 
     it "keeps the accuracy unknown when the phone sent one beyond the earth, and the steps go", :aggregate_failures do
+      # #178: the crew closes, as before the setting of who closes.
+      Setting.current.update!(closer: "crew")
       crew_step.arrive(position: { latitude: "56.9522", longitude: "24.104642", accuracy: "1e10" })
       crew_step.close("other", "", position: { latitude: "56.9522", longitude: "24.104642", accuracy: "1e400" })
 

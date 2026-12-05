@@ -95,6 +95,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
     end
 
     it "offers Close once the car is on site", :aggregate_failures do
+      # #178: the crew closes, as before the setting of who closes.
+      Setting.current.update!(closer: "crew")
       CallStep.new(dispatched, dispatcher).arrive
       get crew_path
 
@@ -248,6 +250,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
     end
 
     it "closes its car's call with an outcome", :aggregate_failures do
+      # #178: the crew closes, as before the setting of who closes.
+      Setting.current.update!(closer: "crew")
       CallStep.new(dispatched, dispatcher).arrive
       post call_closing_path(call), params: { outcome: "false_alarm", note: "Window closed" }
 
@@ -319,6 +323,8 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
     end
 
     it "may accept its own car's call, record its arrival and closing, and nothing else", :aggregate_failures do
+      # #178: the crew closes, as before the setting of who closes.
+      Setting.current.update!(closer: "crew")
       expect(api_send(:post, api_v1_call_accept_path(dispatched), user: crew)).to include("status" => "accepted")
       expect(api_send(:post, api_v1_call_arrival_path(call), user: crew)).to include("status" => "on_scene")
       expect(api_send(:post, api_v1_call_close_path(call), user: crew, body: { outcome: "other" }))

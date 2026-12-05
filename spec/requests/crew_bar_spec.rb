@@ -44,7 +44,8 @@ RSpec.describe "The bar of the crew screen" do
 
     CallStep.new(call.reload, create(:user)).arrive
     get crew_path
-    expect(bar.at_css("[data-step]")["data-step"]).to eq("close")
+    # #178: the dispatcher closes unless the administrator says otherwise; the crew reports.
+    expect(bar.at_css("[data-step]")["data-step"]).to eq("report")
   end
 
   it "keeps SOS in the bar without a call, and no step" do

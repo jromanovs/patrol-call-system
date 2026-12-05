@@ -61,6 +61,8 @@ RSpec.describe "The bar of the crew screen" do
   end
 
   it "lets SOS be pressed while the dialog of the closing is open" do
+    # #178: the crew closes, as before the setting of who closes.
+    Setting.current.update!(closer: "crew")
     CallStep.new(call.reload, create(:user)).accept
     CallStep.new(call.reload, create(:user)).arrive
     visit crew_path

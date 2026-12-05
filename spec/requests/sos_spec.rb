@@ -267,6 +267,8 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
 
     it "takes its steps as for any call, measured from the place of the signal, and closes with an outcome of its own",
        :aggregate_failures do
+      # #178: the crew closes, as before the setting of who closes.
+      Setting.current.update!(closer: "crew")
       post call_acceptance_path(call)
       post call_arrival_path(call), params: { latitude: "56.9501", longitude: "24.1", accuracy: "8" }
       get crew_path
