@@ -28,7 +28,7 @@ RSpec.describe "Registering a call in the column of the board" do
 
     get new_call_path, headers: frame
     form = page.at_css("turbo-frame#register form[action='#{calls_path}']")
-    expect(form.ancestors("turbo-frame").first.css("[data-turbo-permanent]#register-form")).to be_present
+    expect(page.at_css("turbo-frame#register #register-form[data-controller=register]")).to be_present
     expect(form.at_css("input[role=combobox][aria-autocomplete=list][autofocus]")["aria-controls"]).to eq("site-options")
     expect(form.css("input[name='call[alarm_type]'][type=radio]").map { |type| [ type["value"], type["checked"] ] })
       .to eq(AlarmCall.alarm_types.keys.map { |type| [ type, nil ] })

@@ -71,6 +71,18 @@ RSpec.describe "Accessibility of the main screens" do
         expect(page).to have_current_path(crew_path).and have_css("body[data-theme='#{theme}']")
         expect(page).to be_axe_clean.according_to(*rules)
       end
+
+      # #174: the form of a new call in the column of the board, a site chosen.
+      it "keeps the form of a new call in the column of the board clean" do
+        sign_in_as(create(:user, locale: "en", theme:))
+        visit root_path
+        click_link "Register call"
+        page.find("#calls-column [role=combobox]").send_keys(site.contract_number)
+        page.find("[role=option]", text: site.contract_number).click
+
+        expect(page).to have_css(".site-chosen").and have_css("body[data-theme='#{theme}']")
+        expect(page).to be_axe_clean.according_to(*rules)
+      end
     end
   end
 end
