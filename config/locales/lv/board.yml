@@ -25,8 +25,8 @@ lv:
       unplaced_html: "Brīva grupa: %{car}, tās atrašanās vieta nav zināma"
     # #199: a call that waits for a car longer than the administrator's minutes.
     wait:
-      warning: "Gaida ilgāk par %{minutes} min"
-      overdue: "Nokavēts: gaida ilgāk par %{minutes} min"
+      warning_html: "Gaida ilgāk par %{minutes}&nbsp;min"
+      overdue_html: "Nokavēts: gaida ilgāk par %{minutes}&nbsp;min"
     row:
       reminders_stopped: Atgādinājumi beigušies
     # Where the car of a call is, in the few words of a row of the column.

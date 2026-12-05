@@ -482,21 +482,32 @@ html:not([data-legend="open"]) #legend-panel {
 }
 
 // In a row the words stand on a plate of their level, as the minutes of the
-// first call do.
+// first call do. The level is held by the card itself.
 .call-row .wait-words > *,
 .call-lead .waiting .primary {
   width: fit-content;
   padding-inline: 0.375rem;
   border-radius: 0.25rem;
+}
 
-  [data-wait-level="warning"] & {
-    background-color: $mark-odd;
-    color: $mark-on-odd;
-  }
+.call-row[data-wait-level="warning"] .wait-words > *,
+.call-lead[data-wait-level="warning"] .waiting .primary {
+  background-color: $mark-odd;
+  color: $mark-on-odd;
+}
 
-  [data-wait-level="overdue"] & {
-    background-color: $sos-fill;
-    color: $sos-text;
+.call-row[data-wait-level="overdue"] .wait-words > *,
+.call-lead[data-wait-level="overdue"] .waiting .primary {
+  background-color: $sos-fill;
+  color: $sos-text;
+}
+
+.call-row .wait-words {
+  align-items: flex-start;
+  font-size: 0.875rem;
+
+  .icon {
+    margin-top: 0.125rem;
   }
 }
 
@@ -504,10 +515,10 @@ html:not([data-legend="open"]) #legend-panel {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+}
 
-  [data-wait-level="none"] & {
-    padding-inline: 0;
-  }
+.call-lead[data-wait-level="none"] .waiting .primary {
+  padding-inline: 0;
 }
 
 // The edge of the first call that waits turns red once its wait is overdue.
