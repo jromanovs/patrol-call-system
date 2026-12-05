@@ -58,6 +58,7 @@ lv:
         description: "Apraksts"
         guarded_site: "Objekts"
         outcome: "Rezultāts"
+        reported_outcome: "Ziņotais rezultāts"
         priority: "Prioritāte"
         received_at: "Saņemšanas laiks"
         sensor_zone: "Sensora zona"
@@ -115,6 +116,8 @@ lv:
           attributes:
             outcome:
               only_for_sos: "ir paredzēts tikai mobilās grupas SOS"
+            reported_outcome:
+              only_for_sos: "ir paredzēts tikai mobilās grupas SOS"
             received_at:
               in_future: "nevar būt nākotnē"
         call_photo:
@@ -161,6 +164,8 @@ lv:
           own_car: "Automašīna %{car} pati lūdza palīdzību, un to nevar nosūtīt uz šo izsaukumu"
           attributes:
             outcome:
+              not_for_sos: "nav paredzēts mobilās grupas SOS"
+            reported_outcome:
               not_for_sos: "nav paredzēts mobilās grupas SOS"
         step_position:
           half_place: "Ģeogrāfiskais platums un garums jānorāda kopā"

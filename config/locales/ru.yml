@@ -58,6 +58,7 @@ ru:
         description: "Описание"
         guarded_site: "Объект"
         outcome: "Результат"
+        reported_outcome: "Результат в отчёте"
         priority: "Приоритет"
         received_at: "Время поступления"
         sensor_zone: "Зона датчика"
@@ -115,6 +116,8 @@ ru:
           attributes:
             outcome:
               only_for_sos: "допустим только для SOS экипажа"
+            reported_outcome:
+              only_for_sos: "допустим только для SOS экипажа"
             received_at:
               in_future: "не может быть в будущем"
         call_photo:
@@ -161,6 +164,8 @@ ru:
           own_car: "Этот вызов подан с машины %{car}; отправить её на него нельзя"
           attributes:
             outcome:
+              not_for_sos: "недопустим для SOS экипажа"
+            reported_outcome:
               not_for_sos: "недопустим для SOS экипажа"
         step_position:
           half_place: "Широта и долгота указываются только вместе"

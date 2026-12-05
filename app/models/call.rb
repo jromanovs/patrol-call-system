@@ -57,6 +57,7 @@ class Call < ApplicationRecord
   validates :description, :closing_note, :cancellation_reason, length: { maximum: 1000 }
   validate :received_at_not_in_future
   validate :outcome_of_its_kind
+  validate :reported_outcome_of_its_kind
   validate :contract_active, on: :create
   validate :still_active, on: :update
   # Before the records of the call go: a refusal must not have deleted them,
@@ -170,6 +171,13 @@ class Call < ApplicationRecord
     return if outcome.nil? || outcome_choices.include?(outcome) || !self.class.outcomes.key?(outcome)
 
     errors.add(:outcome, outcome_refusal)
+  end
+
+  # #178: the outcome a crew reports follows the same rule.
+  def reported_outcome_of_its_kind
+    return if reported_outcome.nil? || outcome_choices.include?(reported_outcome)
+
+    errors.add(:reported_outcome, outcome_refusal)
   end
 
   def outcome_refusal = :only_for_sos

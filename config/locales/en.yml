@@ -58,6 +58,7 @@ en:
         description: "Description"
         guarded_site: "Site"
         outcome: "Outcome"
+        reported_outcome: "Reported outcome"
         priority: "Priority"
         received_at: "Time received"
         sensor_zone: "Sensor zone"
@@ -115,6 +116,8 @@ en:
           attributes:
             outcome:
               only_for_sos: "is only for a crew's SOS"
+            reported_outcome:
+              only_for_sos: "is only for a crew's SOS"
             received_at:
               in_future: "cannot be in the future"
         call_photo:
@@ -161,6 +164,8 @@ en:
           own_car: "%{car} raised this call and cannot be sent to it"
           attributes:
             outcome:
+              not_for_sos: "is not one of a crew's SOS"
+            reported_outcome:
               not_for_sos: "is not one of a crew's SOS"
         step_position:
           half_place: "Latitude and longitude come together"
