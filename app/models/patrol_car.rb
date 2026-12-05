@@ -37,6 +37,12 @@ class PatrolCar < ApplicationRecord
   validates :crew_size, numericality: { only_integer: true, in: 1..4, message: :out_of_range }
   validate :without_active_call, if: -> { will_save_change_to_status?(to: "out_of_service") }
 
+  # UPD-06, #166: the free cars a call may be sent, the cars of its district
+  # first; the car that asks for help is not sent to itself (BR-21).
+  scope :free_for, lambda { |call|
+    available.where.not(id: call.raised_by_id).in_order_of(:district, [ call.district ], filter: false).order(:call_sign)
+  }
+
   # FLT-06, SRT-03: the car list for a text, filters and an order.
   def self.list(text: nil, filters: {}, sort: nil, direction: nil)
     cars = where(filters.to_h.compact_blank.slice(*NAMED))

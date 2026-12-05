@@ -5,6 +5,9 @@ class BoardController < ApplicationController
     @calls = Call.on_board.includes(:patrol_car, :step_positions, :raised_by, :acknowledged_by, guarded_site: :address,
                                     backups: :patrol_car).to_a
     @waiting, @in_progress = @calls.partition(&:pending?)
+    @positions = CarPosition.of_tracked.to_a
+    # #166: the car the first call that waits is offered.
+    @offer = OfferedCar.for(@waiting.first, @positions) if @waiting.any?
     build = MapBuild.new
     @map = build.current
     return start_first_build(build) if @map.nil?
@@ -27,9 +30,8 @@ class BoardController < ApplicationController
   end
 
   # TRK-03, #168: the tracked cars, turned where they went, and the way of
-  # the nearest free one to each waiting call.
+  # the car offered to each waiting call (#166).
   def mark_cars
-    @positions = CarPosition.of_tracked.to_a
     @headings = CarPosition.headings(@positions.map(&:patrol_car))
     @ways = MapWay.for(@markers + @sos, @positions)
   end

@@ -22,7 +22,8 @@ RSpec.describe "Call steps" do
   describe "the board" do
     it "offers the next steps of each status (2.10)", :aggregate_failures do
       call
-      expect(actions).to eq(%w[Dispatch Edit Cancel])
+      # #166: the free car of the site's district is sent in one press.
+      expect(actions).to eq([ "Dispatch P-2", "Other car", "Edit", "Cancel" ])
 
       CallStep.new(call, call.registered_by).dispatch(north_car)
       expect(actions).to eq([ "Accepted", "Arrived", "Send another car", "Edit", "Cancel" ])

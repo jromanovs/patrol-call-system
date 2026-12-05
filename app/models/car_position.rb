@@ -68,6 +68,9 @@ class CarPosition < ApplicationRecord
              .min_by(&:last)
   end
 
+  # #166: how far a place is from this position in a straight line, in metres.
+  def metres_to(place) = StepPosition.distance(latitude, longitude, place.latitude, place.longitude)
+
   # TRK-03, BR-20: the newest position of each tracked car.
   def self.of_tracked
     latest.includes(:patrol_car).merge(PatrolCar.where.not(position_source: :not_tracked)).references(:patrol_cars)

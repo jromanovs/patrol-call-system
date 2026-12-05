@@ -1,6 +1,8 @@
 -#
   DSP-03: the first call that waits for a car, in full, with the step it
   waits for. A crew's SOS has no site: it is named by its car (BR-21).
+  #166: the free car it is offered is sent in one press; any other car is
+  chosen in the dialog.
 - sos = call.is_a?(SosCall)
 %article.call-card.call-lead{ id: dom_id(call), class: call_classes(call),
   data: { site: call_mark(call), board_target: "card" } }
@@ -18,8 +20,18 @@
     %span{ data: { label: t("board.facts.call") } } #{call.summary} #{call.detail}
   - if sos
     = render "board/signal", call: call
+  %p.call-offer= offer_words(offer)
   .row-actions{ data: { label: t("common.actions") } }
-    = link_to new_call_dispatch_path(call), class: "button button-dispatch", data: { turbo_frame: "modal" } do
-      = outline_icon("paper-airplane", 24)
-      = t("calls.steps.dispatch")
+    - if offer
+      .offer-actions
+        = button_to call_dispatch_path(call), params: { patrol_car_id: offer.car.id }, class: "button button-dispatch",
+          form: { class: "offered-car", data: { turbo_frame: "_top" } } do
+          = outline_icon("paper-airplane", 24)
+          = t(".dispatch", car: offer.car.call_sign)
+        = link_to t(".other_car"), new_call_dispatch_path(call), class: "button button-secondary button-other",
+          data: { turbo_frame: "modal" }
+    - else
+      = link_to new_call_dispatch_path(call), class: "button button-dispatch", data: { turbo_frame: "modal" } do
+        = outline_icon("paper-airplane", 24)
+        = t("calls.steps.dispatch")
     = render "board/changes", call: call

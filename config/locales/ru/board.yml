@@ -19,6 +19,11 @@ ru:
         other: "%{count} объекта"
       with_call: "%{count} с активным вызовом"
     priority: "%{priority}."
+    lead:
+      dispatch: Отправить %{car}
+      other_car: Другая машина
+      nearest_html: "Ближайшая свободная машина: %{car}, %{distance} по прямой"
+      unplaced_html: "Свободная машина: %{car}, её место неизвестно"
     row:
       reminders_stopped: Напоминания прекращены
     # Where the car of a call is, in the few words of a row of the column.

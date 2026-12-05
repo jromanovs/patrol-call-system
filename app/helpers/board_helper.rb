@@ -32,4 +32,15 @@ module BoardHelper
     site = call.guarded_site
     site ? "#{site.contract_number} · #{site.address.full_address}" : call.place_detail
   end
+
+  # #166: the free car a call that waits is offered, with its distance in a
+  # straight line when its place is known.
+  def offer_words(offer)
+    return t("dispatches.new.no_cars") if offer.nil?
+
+    car = tag.strong(offer.car.call_sign)
+    return t("board.lead.unplaced_html", car:) if offer.metres.nil?
+
+    t("board.lead.nearest_html", car:, distance: distance_words(offer.metres))
+  end
 end

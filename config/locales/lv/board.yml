@@ -18,6 +18,11 @@ lv:
         other: "%{count} objekti"
       with_call: "%{count} ar aktīvu izsaukumu"
     priority: "%{priority}."
+    lead:
+      dispatch: Nosūtīt %{car}
+      other_car: Cita grupa
+      nearest_html: "Tuvākā brīvā grupa: %{car}, %{distance} taisnā līnijā"
+      unplaced_html: "Brīva grupa: %{car}, tās atrašanās vieta nav zināma"
     row:
       reminders_stopped: Atgādinājumi beigušies
     # Where the car of a call is, in the few words of a row of the column.
