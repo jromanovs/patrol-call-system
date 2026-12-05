@@ -3,6 +3,16 @@
 # of the form stand in en.yml.
 lv:
   guarded_sites:
+    # #174: the sites that match what is typed in the form of a new call.
+    search:
+      none: "Neviens objekts neatbilst \"%{text}\". Meklējiet pēc numura, nosaukuma vai ielas."
+      busy: "Ir aktīvs izsaukums: %{state}"
+      contract: "Līgums %{number}, atslēgu turētājs %{phone}"
+      states:
+        pending: gaida grupu
+        dispatched: "%{car} nosūtīta"
+        accepted: "%{car} ceļā"
+        on_scene: "%{car} uz vietas"
     index:
       title: Apsargājamie objekti
       new: Jauns objekts

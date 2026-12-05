@@ -39,7 +39,10 @@ Rails.application.routes.draw do
     resource :acknowledgement, only: :create
     resources :photos, only: %i[ create show ], controller: "call_photos"
   end
-  resources :guarded_sites, path: "sites"
+  resources :guarded_sites, path: "sites" do
+    # #174: the sites that match what is typed in the form of a new call.
+    get :search, on: :collection
+  end
   resources :addresses, only: :index
   resources :patrol_cars, path: "cars"
   resource :map, only: :show do

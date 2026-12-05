@@ -41,6 +41,7 @@ export default class extends Controller {
     this.cars = new Map()
     this.sync = this.sync.bind(this)
     this.show = this.show.bind(this)
+    this.pick = this.pick.bind(this)
     const [ maplibregl, { style, themeOf }, pmtiles ] =
       await Promise.all([ import("maplibre-gl"), import("map/style"), this.loadPmtiles() ])
     if (this.visit !== visit) return
@@ -93,6 +94,7 @@ export default class extends Controller {
     document.addEventListener("turbo:morph", this.sync)
     document.addEventListener("turbo:morph", this.recolour)
     window.addEventListener("board:show", this.show)
+    window.addEventListener("board:pick", this.pick)
     this.device.addEventListener("change", this.recolour)
   }
 
@@ -101,6 +103,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:morph", this.sync)
     document.removeEventListener("turbo:morph", this.recolour)
     window.removeEventListener("board:show", this.show)
+    window.removeEventListener("board:pick", this.pick)
     this.device?.removeEventListener("change", this.recolour)
     this.map?.remove()
     this.map = null
@@ -160,7 +163,25 @@ export default class extends Controller {
       this.map.addLayer({ id: "idle-sites", type: "symbol", source: "idle-sites", minzoom: BLOCK,
                           layout: { "icon-image": "idle-site", "icon-allow-overlap": true, "icon-ignore-placement": true } })
     }
+    // #174: the site chosen in the form of a new call, joined to its car.
+    this.map.addSource("pick", { type: "geojson", data: this.picked ?? NOTHING })
+    this.map.addLayer({ id: "pick-way", type: "line", source: "pick", filter: [ "==", "$type", "LineString" ],
+                        paint: { "line-color": colour("--mark-wait"), "line-width": 3, "line-dasharray": [ 2, 2 ] } })
+    this.map.addLayer({ id: "pick-site", type: "circle", source: "pick", filter: [ "==", "$type", "Point" ],
+                        paint: { "circle-radius": 10, "circle-color": colour("--mark-wait"),
+                                 "circle-stroke-width": 3, "circle-stroke-color": colour("--mark-paper") } })
     this.drawWays()
+  }
+
+  // #174: the site chosen in the form of a new call, brought into view and
+  // joined to the car it is offered; nothing once the form is closed.
+  pick({ detail: { place, from } = {} }) {
+    const features = []
+    if (place) features.push({ type: "Feature", geometry: { type: "Point", coordinates: place }, properties: {} })
+    if (place && from) features.push({ type: "Feature", geometry: { type: "LineString", coordinates: [ from, place ] }, properties: {} })
+    this.picked = { type: "FeatureCollection", features }
+    this.map?.getSource("pick")?.setData(this.picked)
+    if (place) this.map?.flyTo({ center: place, zoom: Math.max(this.map.getZoom(), 14) })
   }
 
   // A grey square of 12 px with a border of 2, drawn at twice its size.

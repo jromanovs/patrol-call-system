@@ -6,7 +6,11 @@ class AlarmCall < Call
 
   enum :alarm_type, { intrusion: 0, fire: 1, panic: 2, tamper: 3, power_failure: 4 }, validate: true
 
-  validates :sensor_zone, numericality: { only_integer: true, in: 1..99, message: :out_of_range }
+  # The zones a site can report.
+  ZONES = 1..99
+
+  # #174: a call may come without a zone; one outside them is refused.
+  validates :sensor_zone, numericality: { only_integer: true, in: ZONES, message: :out_of_range }, allow_nil: true
 
   before_validation { self.priority = PRIORITIES[alarm_type] if priority.blank? }
 
@@ -16,5 +20,5 @@ class AlarmCall < Call
     I18n.t("models.alarm_call.summary", type:)
   end
 
-  def detail = I18n.t("models.alarm_call.detail", zone: sensor_zone)
+  def detail = (I18n.t("models.alarm_call.detail", zone: sensor_zone) if sensor_zone)
 end

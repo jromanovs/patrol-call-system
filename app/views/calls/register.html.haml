@@ -1,0 +1,69 @@
+-#
+  #174: a call registered in the column of the board, in place of the calls
+  that wait; the calls in progress and the map stay. The site is found by
+  what is typed. The buttons wait for a site and, for an alarm, for its type;
+  the main one sends the car the site is offered with the call. The browser
+  keeps the form over a refresh of the board (register controller).
+- alarm = @call.is_a?(AlarmCall)
+= turbo_frame_tag "register" do
+  .column-register#register-form{ data: { controller: "register", register_search_value: search_guarded_sites_path,
+    action: "turbo:submit-start->register#release" } }
+    = form_with model: @call, scope: :call, url: calls_path, class: "register-form",
+      data: { register_target: "form", kind: alarm ? "alarm" : "client", car: "none" } do |form|
+      = hidden_field_tag :column, "1", id: nil
+      = form.hidden_field :guarded_site_id, data: { register_target: "site" }
+      .register-head
+        %h2= t(".title")
+        %fieldset.register-kind{ hidden: @call.guarded_site_id.blank?, data: { register_target: "kinds" } }
+          %legend.visually-hidden= t("calls.form.kind")
+          - call_kinds(CallsController::KINDS.keys).each do |label, value|
+            = form.radio_button :kind, value, checked: (value == "alarm") == alarm, data: { action: "register#kind" }
+            = form.label :kind, label, value: value
+        = link_to t(".cancel"), root_path, class: "button button-secondary button-small register-cancel",
+          data: { turbo_frame: "_top", action: "register#release" }
+      = render "error_summary", form: form, record: @call
+      .field.register-search{ hidden: @call.guarded_site_id.present?, data: { register_target: "search" } }
+        = label_tag :site_query, t(".site")
+        %span.hint#site-query-hint= t(".site_hint")
+        = text_field_tag :site_query, nil, autofocus: true, autocomplete: "off", role: "combobox",
+          aria: { autocomplete: "list", controls: "site-options", expanded: "false", describedby: "site-query-hint" },
+          data: { register_target: "query", action: "input->register#search keydown->register#move" }
+        %ul.site-options#site-options{ role: "listbox", hidden: true, aria: { label: t(".site") },
+          data: { register_target: "options", action: "click->register#pick" } }
+      .site-chosen{ hidden: @call.guarded_site_id.blank?, data: { register_target: "chosen" } }
+        .site-card{ data: { register_target: "card" } }
+          - if (site = @call.guarded_site)
+            %strong.site-title #{site.contract_number} #{site.name}
+            %span= site.address.full_address
+        %button.button.button-secondary.button-small{ type: "button", data: { action: "register#change" } }
+          = t(".change")
+      = render "register_alarm", form: form, call: @call, alarm: alarm
+      %fieldset.register-client{ hidden: alarm, disabled: alarm, data: { register_target: "client" } }
+        %legend.visually-hidden= t("calls.kinds.client")
+        .field
+          = form.label :caller_name
+          = field_error(@call, :caller_name)
+          = form.text_field :caller_name, autocomplete: "off"
+        .field
+          = form.label :caller_phone
+          = field_error(@call, :caller_phone)
+          = form.telephone_field :caller_phone, autocomplete: "off"
+      .register-facts
+        %details
+          %summary
+            %span
+              %strong #{Call.human_attribute_name(:priority)}:
+              %span{ data: { register_target: "priority" } }
+                = alarm ? t(".by_type") : enum_name(Call, :priority, "normal")
+            %span.button.button-secondary.button-small= t("common.edit")
+          = form.select :priority, enum_options(Call, :priority).reverse,
+            { include_blank: t("calls.form.default_priority") }, aria: { label: Call.human_attribute_name(:priority) }
+        %details
+          %summary
+            %span
+              %strong #{Call.human_attribute_name(:received_at)}:
+              = t(".opened", time: l(@call.received_at, format: "%H:%M"))
+            %span.button.button-secondary.button-small= t("common.edit")
+          = form.datetime_field :received_at, value: @call.received_at&.strftime("%Y-%m-%dT%H:%M"),
+            aria: { label: Call.human_attribute_name(:received_at) }
+      = render "register_actions"

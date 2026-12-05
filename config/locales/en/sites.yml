@@ -3,6 +3,16 @@
 # of the form stand in en.yml.
 en:
   guarded_sites:
+    # #174: the sites that match what is typed in the form of a new call.
+    search:
+      none: "No site matches \"%{text}\". Look for a number, a name or a street."
+      busy: "Has an active call: %{state}"
+      contract: "Contract %{number}, keyholder %{phone}"
+      states:
+        pending: waiting for a car
+        dispatched: "%{car} sent"
+        accepted: "%{car} on the way"
+        on_scene: "%{car} on site"
     index:
       title: Guarded sites
       new: New site

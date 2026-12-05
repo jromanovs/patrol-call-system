@@ -41,7 +41,9 @@
     = render "flash"
     %main
       = yield
-    -# DYN-07: dialogs (dispatch, close, cancel) load into this frame.
-    = turbo_frame_tag "modal"
+    -#
+      DYN-07: dialogs (dispatch, close, cancel) load into this frame; a page
+      may name the one to open with it (#174).
+    = turbo_frame_tag "modal", src: content_for(:modal_source).presence
     -# USR-10: the strips come worded, so a page listens for those of its language.
     = turbo_stream_from :sos, I18n.locale if staff

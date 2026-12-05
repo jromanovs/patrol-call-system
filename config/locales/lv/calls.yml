@@ -160,6 +160,27 @@ lv:
       registered:
         alarm_call: Trauksme reģistrēta
         client_call: Klienta izsaukums reģistrēts
+      dispatched: "%{call}; %{car} nosūtīta uz izsaukumu: %{place}"
+      without_zone: "%{call} bez zonas: zona %{zone} netiek pieņemta, zonas ir no %{least} līdz %{most}"
+    # #174: registering a call in the column of the board.
+    register:
+      title: Izsaukuma reģistrēšana
+      cancel: Atcelt
+      site: Objekts
+      site_hint: Numurs, nosaukums vai adrese
+      change: Mainīt
+      zone_hint: "no %{least} līdz %{most}"
+      zone_error: "Zona %{zone} netiek pieņemta: zonas ir no %{least} līdz %{most}. Izsaukums tiks saglabāts bez zonas."
+      by_type: pēc trauksmes veida
+      opened: "%{time}, kad forma tika atvērta"
+      why_site: Izvēlieties objektu, lai reģistrētu
+      why_type: Izvēlieties trauksmes veidu, lai reģistrētu
+      no_car: "Nav brīvu automašīnu: izsaukums gaidīs grupu."
+      send: Reģistrēt un nosūtīt
+      other_car: Cita grupa
+      choose_car: Izvēlēties grupu
+      without_car: Reģistrēt bez grupas
+      register: Reģistrēt
     update:
       updated: Izsaukums atjaunināts
     destroy:

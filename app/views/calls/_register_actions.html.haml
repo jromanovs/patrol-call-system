@@ -1,0 +1,26 @@
+-#
+  #174: the buttons of the form of a new call, at the bottom of the column.
+  The form shows those of its kind and of whether a car is free; they wait
+  for a site and, for an alarm, its type, and say what they wait for.
+.register-actions
+  %p.register-why{ data: { register_target: "why", site: t("calls.register.why_site"),
+    type: t("calls.register.why_type") } }
+    = outline_icon("information-circle", 18)
+    %span= t("calls.register.why_site")
+  %p.register-wait{ data: { register_target: "wait" } }
+    = outline_icon("clock", 18)
+    = t("calls.register.no_car")
+  .register-buttons
+    = button_tag type: "submit", name: "dispatch_car_id", value: "", disabled: true,
+      class: "button register-send", data: { register_target: "send" } do
+      = outline_icon("paper-airplane", 20)
+      %span= t("calls.register.send")
+      %span{ data: { register_target: "sign" } }
+    = button_tag type: "submit", name: "then", value: "choose", disabled: true,
+      class: "button button-secondary register-other", data: { register_target: "other" } do
+      %span.when-car= t("calls.register.other_car")
+      %span.when-none= t("calls.register.choose_car")
+    = button_tag type: "submit", disabled: true, class: "button register-plain",
+    data: { register_target: "plain" } do
+      %span.when-car= t("calls.register.without_car")
+      %span.when-none= t("calls.register.register")

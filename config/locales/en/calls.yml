@@ -158,6 +158,27 @@ en:
       registered:
         alarm_call: Alarm call registered
         client_call: Client call registered
+      dispatched: "%{call}; %{car} dispatched to %{place}"
+      without_zone: "%{call} without a zone: zone %{zone} is not accepted, zones are %{least} to %{most}"
+    # #174: registering a call in the column of the board.
+    register:
+      title: Register a call
+      cancel: Cancel
+      site: Site
+      site_hint: A number, a name or an address
+      change: Change
+      zone_hint: "%{least} to %{most}"
+      zone_error: "Zone %{zone} is not accepted: zones are %{least} to %{most}. The call will be saved without a zone."
+      by_type: by the type of alarm
+      opened: "%{time}, when the form opened"
+      why_site: Choose a site to register
+      why_type: Choose the type of alarm to register
+      no_car: "No free cars: the call will wait for a car."
+      send: Register and dispatch
+      other_car: Other car
+      choose_car: Choose a car
+      without_car: Register without a car
+      register: Register
     update:
       updated: Call updated
     destroy:

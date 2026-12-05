@@ -3,6 +3,16 @@
 # of the form stand in en.yml.
 ru:
   guarded_sites:
+    # #174: the sites that match what is typed in the form of a new call.
+    search:
+      none: "Ни один объект не подходит под \"%{text}\". Ищите по номеру, названию или улице."
+      busy: "Есть активный вызов: %{state}"
+      contract: "Договор %{number}, ответственный %{phone}"
+      states:
+        pending: ждёт машину
+        dispatched: "%{car} отправлена"
+        accepted: "%{car} в пути"
+        on_scene: "%{car} на месте"
     index:
       title: Охраняемые объекты
       new: Добавить объект

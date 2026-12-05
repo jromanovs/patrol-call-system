@@ -54,4 +54,13 @@ module BoardHelper
 
     t("board.lead.nearest_html", car:, distance: distance_words(offer.metres))
   end
+
+  # #174: what a site offered in the form of a new call carries: the car it
+  # would be offered, and its place and that car's for the map, longitude first.
+  def site_option(site, positions)
+    offer = OfferedCar.for(AlarmCall.new(guarded_site: site), positions)
+    place = ->(at) { [ at.longitude.to_f, at.latitude.to_f ].to_json }
+    { site: site.id, car: offer&.car&.id, car_sign: offer&.car&.call_sign, place: place.(site.address),
+      from: (place.(offer.position) if offer&.position) }
+  end
 end
