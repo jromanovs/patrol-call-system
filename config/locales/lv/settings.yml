@@ -16,6 +16,13 @@ lv:
       hint: >-
         Ne mazāk par %{count} mēn. Nekas netiek dzēsts automātiski: termiņš tikai atļauj dzēst manuāli — lapā
         „Veco izsaukumu dzēšana” vai izsaukuma lapā.
+    waits:
+      title: Kad izsaukums gaida pārāk ilgi
+      warn_minutes: Brīdināt pēc
+      overdue_minutes: Gaidīšanu uzskatīt par nokavētu pēc
+      minutes: min
+      warn_minutes_hint: Veselas minūtes no %{least} līdz %{most}, skaitot no izsaukuma saņemšanas brīža. Galvenajā ekrānā izsaukums tiek atzīmēts ar zīmi un vārdiem.
+      overdue_minutes_hint: Vēlāk nekā brīdinājums. Galvenajā ekrānā izsaukums tiek atzīmēts sarkanā krāsā.
     shorter:
       title: Glabāt atrašanās vietas tikai %{count} mēn.?
       deleted_tonight: >-
@@ -26,3 +33,5 @@ lv:
       kept: Automašīnu atrašanās vietas tiek glabātas %{count} mēn.
     keep_calls:
       kept: Izsaukumi tiek glabāti %{count} mēn.
+    keep_waits:
+      kept: Gaidošs izsaukums tiek atzīmēts pēc %{warn} min, nokavēts pēc %{overdue} min

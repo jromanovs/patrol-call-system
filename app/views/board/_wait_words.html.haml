@@ -1,0 +1,10 @@
+-#
+  #199: how long is too long for a call that waits for a car, by words and a
+  sign. Both levels are written; the level the card holds, which the browser
+  moves on as the minutes pass (DYN-03), shows one of them.
+%span.level-warning
+  = outline_icon("clock", 18)
+  %span= t("board.wait.warning", minutes: setting.warn_minutes)
+%span.level-overdue
+  = outline_icon("exclamation-triangle", 18)
+  %span= t("board.wait.overdue", minutes: setting.overdue_minutes)

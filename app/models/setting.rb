@@ -1,13 +1,19 @@
-# TRK-05: what the administrator sets for the whole system; one row.
+# TRK-05, #199: what the administrator sets for the whole system; one row.
 class Setting < ApplicationRecord
   # BR-20, BR-23: a period runs this many months at least and at most; the
   # upper end is only what a date can still count.
   MONTHS = 3..1200
   # The columns that hold the months of a period.
   PERIODS = %i[ position_months call_months ].freeze
+  # #199: after how many minutes a call that waits for a car is marked, at
+  # least and at most; the columns of the warning and of the overdue.
+  MINUTES = 1..240
+  WAITS = %i[ warn_minutes overdue_minutes ].freeze
 
   # A refusal is whole as it stands and is shown beside its own field.
-  validate :months_within_reach
+  validate { within(PERIODS, MONTHS, :months) }
+  validate { within(WAITS, MINUTES, :minutes) }
+  validate :overdue_after_warning
 
   # One row, by the index settings_one_row: a request that lost the race to
   # create it takes the winner's. The attempt has a transaction of its own, so
@@ -29,12 +35,19 @@ class Setting < ApplicationRecord
 
   private
 
-  def months_within_reach
-    PERIODS.each do |column|
+  # Whole numbers only: a fraction or a word is refused, not rounded.
+  def within(columns, range, unit)
+    columns.each do |column|
       whole = Integer(public_send(:"#{column}_before_type_cast").to_s, 10, exception: false)
-      if whole.nil? || whole < MONTHS.min then errors.add(column, :below_least, months: MONTHS.min)
-      elsif whole > MONTHS.max then errors.add(column, :above_most, months: MONTHS.max)
+      if whole.nil? || whole < range.min then errors.add(column, :below_least, unit => range.min)
+      elsif whole > range.max then errors.add(column, :above_most, unit => range.max)
       end
     end
+  end
+
+  def overdue_after_warning
+    return if WAITS.any? { |column| errors.include?(column) } || overdue_minutes > warn_minutes
+
+    errors.add(:overdue_minutes, :not_after_warning, minutes: warn_minutes)
   end
 end

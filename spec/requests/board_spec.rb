@@ -226,7 +226,7 @@ RSpec.describe "The main screen: the calls beside the map (DSP-03, DYN-01)" do
       expect(names(".call-lead")).to eq([ "Demo Warehouse 9" ])
       expect([ card(overdue)["data-wait-level"], shown(overdue, "overdue") ]).to eq([ "overdue", "Overdue: waits longer than 3 min" ])
       expect([ card(warned)["data-wait-level"], shown(warned, "warning") ]).to eq([ "warning", "Waits longer than 1 min" ])
-      expect(row(warned).at_css(".call-row-state .wait-words .level-warning svg")).to be_present
+      expect(row(warned).at_css(".call-row-button .wait-words .level-warning svg")).to be_present
     end
 
     it "follows the minutes the administrator set" do

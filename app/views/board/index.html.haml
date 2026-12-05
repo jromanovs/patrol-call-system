@@ -20,15 +20,15 @@
           = outline_icon("plus", 20)
           = t(".register")
       - if first
-        = render "board/lead", call: first, map: @map, offer: @offer
+        = render "board/lead", call: first, map: @map, offer: @offer, setting: @setting
     .column-rows
       - if others.any?
         .calls-waiting
-          = render partial: "board/row", collection: others, as: :call, locals: { map: @map }
+          = render partial: "board/row", collection: others, as: :call, locals: { map: @map, setting: @setting }
       - if @in_progress.any?
         %h2.column-part= t(".in_progress", count: @in_progress.size)
         .calls-in-progress
-          = render partial: "board/row", collection: @in_progress, as: :call, locals: { map: @map }
+          = render partial: "board/row", collection: @in_progress, as: :call, locals: { map: @map, setting: @setting }
       - if @waiting.empty? && @in_progress.empty?
         %p.panel-empty= t(".no_calls")
 

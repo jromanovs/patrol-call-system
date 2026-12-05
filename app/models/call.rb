@@ -87,6 +87,18 @@ class Call < ApplicationRecord
 
   def waiting_minutes(now = Time.current) = ((now - received_at) / 60).floor
 
+  # #199: how long a call has waited for a car against the administrator's
+  # minutes; a call that has its car has no level.
+  def wait_level(setting, now = Time.current)
+    return unless pending?
+
+    minutes = waiting_minutes(now)
+    if minutes >= setting.overdue_minutes then "overdue"
+    elsif minutes >= setting.warn_minutes then "warning"
+    else "none"
+    end
+  end
+
   # DYN-10: counted from the moment the call was registered, not from the
   # time it is said to have been received, which may lie earlier.
   def fresh? = created_at.present? && created_at > FRESH.ago

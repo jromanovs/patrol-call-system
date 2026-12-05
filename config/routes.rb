@@ -62,6 +62,8 @@ Rails.application.routes.draw do
   resource :settings, only: :show
   patch "settings/positions" => "settings#keep_positions", as: :settings_positions
   patch "settings/calls" => "settings#keep_calls", as: :settings_calls
+  # #199: after how many minutes the board marks a call that waits for a car.
+  patch "settings/waits" => "settings#keep_waits", as: :settings_waits
   # STO-06, BR-13: the published map files, to signed-in users only, in the
   # pieces a browser asks for, as binary data (no compression of ranges); a
   # name never reused lets browsers keep each file.

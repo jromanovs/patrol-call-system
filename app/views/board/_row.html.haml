@@ -4,7 +4,7 @@
   press opens the row to the facts and the actions of the call.
 - sos = call.is_a?(SosCall)
 %article.call-card.call-row{ id: dom_id(call), class: call_classes(call),
-  data: { site: call_mark(call), board_target: "card" } }
+  data: { site: call_mark(call), board_target: "card", **wait_data(call, setting) } }
   .call-row-head
     %h3
       %button.call-row-button{ type: "button",
@@ -19,6 +19,8 @@
           - else
             = priority_words(call)
           = render "board/state", call: call
+        - if call.pending?
+          %span.wait-words= render "board/wait_words", setting: setting
         - if call.arrival == "far"
           %span.call-row-warning
             = outline_icon("exclamation-triangle", 18)

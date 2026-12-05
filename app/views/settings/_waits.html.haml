@@ -1,0 +1,22 @@
+-#
+  #199: after how many minutes the board marks a call that waits for a car,
+  first by a warning, later as overdue. A refusal stands beside its own field.
+%section.setting-card{ aria: { labelledby: "waits-title" } }
+  %h2#waits-title= t(".title")
+  = form_with url: settings_waits_path, method: :patch, class: "form" do |form|
+    - Setting::WAITS.each do |column|
+      - name = column.to_s.dasherize
+      - refusal = setting.errors[column].first
+      .field
+        = form.label column, t(".#{column}")
+        - if refusal
+          %span.field-error{ id: "#{name}-error" }= refusal
+        .field-unit
+          = form.number_field column, value: setting.public_send(:"#{column}_before_type_cast"),
+            min: Setting::MINUTES.min, max: Setting::MINUTES.max, required: true, class: "short",
+            aria: { describedby: [ "#{name}-hint", ("#{name}-error" if refusal) ].compact.join(" "),
+                    invalid: ("true" if refusal) }
+          %span= t(".minutes")
+        %span.hint{ id: "#{name}-hint" }= t(".#{column}_hint", least: Setting::MINUTES.min, most: Setting::MINUTES.max)
+    %div
+      = form.submit t("common.save"), class: "button"
