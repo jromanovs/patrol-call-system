@@ -464,14 +464,14 @@ Rows marked _(neg)_ or _(boundary)_ describe invalid or boundary input.
   - Input data: `crew_size` = 0 / 1 / 4 / 5
   - Expected result: 1 and 4 are accepted. 0 and 5 are rejected with the message "must be between 1 and 4"
 - **ADD-05** Register an alarm call
-  - Input data: Site (active contract), `alarm_type`, `sensor_zone`, `received_at` (default: now), `description` (optional)
-  - Expected result: The call is saved with status `pending` and a priority set by BR-2 (e.g. panic → critical). It appears on the active-calls board of every open dispatcher screen without a page reload
+  - Input data: Site (active contract), `alarm_type`, `sensor_zone` (optional), `received_at` (default: now), `description` (optional)
+  - Expected result: The call is saved with status `pending` and a priority set by BR-2 (e.g. panic → critical). It appears on the active-calls board of every open dispatcher screen without a page reload. _Register call_ on the main screen opens the form in the column, in place of the calls that wait; the calls in progress and the map stay, and a refresh of the board keeps the form and what was typed. The site field lists, while one types, at most 8 sites under an active contract whose number, name or address has a word that starts with the text, each with its address and, when it has an active call, "Has an active call: P-07 sent"; the arrow keys move, Enter takes, and nothing found says "No site matches "Kalnciema 999". Look for a number, a name or a street.". The chosen site shows its number, name, address, contract and keyholder, with _Change_, and the map shows it joined to the nearest free car (DSP-03). The type of alarm is five visible choices, none chosen in advance; until a site and a type are chosen the buttons do not register and say what they wait for. The priority and the time received are told as facts with _Edit_. _Register and dispatch P-03_ saves the call and sends that car in one request; a car taken meanwhile leaves the call saved and waiting, with "Car P-03 is not available" (UPD-07). _Other car_ registers and opens the dialog of UPD-06; _Register without a car_ only registers. With no free car the main button is _Register_ and the form says that the call will wait. _Cancel_ closes the form and saves nothing. In a window not wider than 48 rem the buttons stay at the bottom of the column while the form scrolls
 - **ADD-06** Register an alarm call _(boundary)_
   - Input data: `sensor_zone` = 0 / 1 / 99 / 100; `received_at` = now + 1 minute
-  - Expected result: Zones 1 and 99 are accepted. Zones 0 and 100 and a time in the future are rejected with a message
+  - Expected result: Zones 1 and 99 are accepted, and so is no zone. Zones 0 and 100 and a time in the future are rejected with a message; in the form in the column of the main screen a zone outside 1 to 99 is told at the field and the call is saved without it, with "Alarm call registered without a zone: zone 120 is not accepted, zones are 1 to 99"
 - **ADD-07** Register a client call
   - Input data: Site (active contract), `caller_name`, `caller_phone`, `priority` (default normal), `description`
-  - Expected result: The call is saved with status `pending` and the chosen priority, and it appears on the board
+  - Expected result: The call is saved with status `pending` and the chosen priority, and it appears on the board. In the form in the column of the main screen (ADD-05) the main button only registers, and _Register and dispatch P-03_ is the second
 - **ADD-08** Register a call for a suspended site _(neg)_
   - Input data: A site whose contract is `suspended`
   - Expected result: Rejected with the message "Contract C-00042 is suspended — call cannot be registered". Nothing is saved (BR-1)
