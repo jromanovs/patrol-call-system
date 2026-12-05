@@ -65,6 +65,20 @@ RSpec.describe "The marks of the map on the main screen" do
     expect(drawn("idle-sites")).to eq(4)
   end
 
+  # WCAG 2.5.8: the square of 12 px is pressed within 24 px.
+  it "tells the name and the number of a site without a call pressed 10 px beside its square" do
+    shop = site("Demo Shop 1", 56.9500, 24.1060)
+    call_at(site("Demo Office 1", 56.9496, 24.1052))
+    visit root_path
+    expect(page).to have_css(".map-canvas .map-marker[data-sign=waiting]")
+    zoom_to(16, [ 24.1060, 56.9500 ])
+    x, y, width, height = on_map("const { x, y } = map.project([ 24.1060, 56.9500 ]); const box = map.getCanvas(); return [ x, y, box.clientWidth, box.clientHeight ]")
+    page.driver.browser.action.move_to(find(".maplibregl-canvas").native, (x + 10 - (width / 2)).round, (y - (height / 2)).round).click.perform
+
+    expect(page).to have_css(".maplibregl-popup", text: "Demo Shop 1")
+    expect(page).to have_css(".maplibregl-popup", text: shop.contract_number)
+  end
+
   it "opens in the column the call of a square pressed on the map" do
     call_at(site("Demo Office 1", 56.9496, 24.1052), :dispatched)
     call_at(site("Demo Office 2", 56.9600, 24.1300), :on_scene)
