@@ -4,10 +4,8 @@
 en:
   application:
     # #200: while the browser holds the sound of an SOS back.
-    sound:
-      "off": "Sound is off: press here"
     sound_line:
-      "off": "Sound is off: tap the page"
+      "off": "Sound is off: press here or anywhere on the page"
       "on": "Sound is on"
     menu_button:
       menu: Menu
