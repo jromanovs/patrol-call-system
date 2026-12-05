@@ -28,7 +28,13 @@ ru:
     wait:
       warning_html: "Ждёт дольше %{minutes}&nbsp;мин"
       overdue_html: "Просрочен: ждёт дольше %{minutes}&nbsp;мин"
+    # #178: the closing of a call on the report of its crew.
+    steps:
+      close_reported: "Закрыть: %{outcome}"
+      other_outcome: Другой результат
     row:
+      reported: "%{car} сообщила в %{time}: %{outcome}"
+      car_now: "%{car} теперь отправлена на вызов: %{place}"
       reminders_stopped: Напоминания прекращены
     # Where the car of a call is, in the few words of a row of the column.
     state:

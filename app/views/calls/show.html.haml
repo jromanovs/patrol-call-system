@@ -76,6 +76,17 @@
   %div
     %dt= t(".dispatched_by")
     %dd= @call.dispatched_by&.name || "—"
+  -# #178: the report of the crew and who closed the call.
+  - if @call.reported?
+    %div
+      %dt= t(".reported_by")
+      %dd
+        = t(".report", name: @call.reported_by&.name, time: l(@call.reported_at),
+          outcome: enum_name(Call, :outcome, @call.reported_outcome))
+        = @call.reported_note
+  %div
+    %dt= t(".closed_by")
+    %dd= @call.closed_by&.name || "—"
   %div
     %dt= t(".outcome")
     %dd= @call.outcome ? enum_name(Call, :outcome, @call.outcome) : "—"

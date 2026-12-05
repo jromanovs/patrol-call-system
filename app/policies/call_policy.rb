@@ -11,6 +11,9 @@ class CallPolicy < ApplicationPolicy
   alias accept? arrive?
   alias close? arrive?
 
+  # #178: the crew of the call's own car reports its result.
+  def report? = own_car?
+
   # CRW-10, BR-19: the crew of the call's car adds photos while on site; the
   # staff sees them, that crew while the call is active.
   def add_photo? = own_car? && record.on_scene?

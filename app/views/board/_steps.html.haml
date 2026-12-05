@@ -1,7 +1,14 @@
 -#
   2.10: the steps of a call that has its car; Close and Send another car open
   a dialog (DYN-07). The steps of each car stand beside its line.
-- if call.on_scene?
+- if call.on_scene? && call.reported?
+  -# #178: the outcome the crew reported closes the call in one press.
+  = button_to t("board.steps.close_reported", outcome: enum_name(Call, :outcome, call.reported_outcome)),
+    call_closing_path(call), params: { outcome: call.reported_outcome }, class: "button button-small",
+    form: { data: { turbo_frame: "_top" } }
+  = link_to t("board.steps.other_outcome"), new_call_closing_path(call), class: "button button-secondary button-small",
+    data: { turbo_frame: "modal" }
+- elsif call.on_scene?
   = link_to t("calls.steps.close"), new_call_closing_path(call), class: "button button-small",
     data: { turbo_frame: "modal" }
 -# UPD-14: a call that has its car can take further ones.

@@ -3,6 +3,7 @@
 lv:
   services:
     call_step:
+      dispatcher_closes: "Šo izsaukumu slēdz dispečers: ziņojiet rezultātu"
       unavailable: Automašīna %{car} nav pieejama
       accepted: Izsaukumu pieņēma %{car}
       arrived: Ierašanās reģistrēta; reaģēšanas laiks %{minutes} min

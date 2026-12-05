@@ -21,6 +21,9 @@ class Call < ApplicationRecord
   # BR-21: the car that asks for help, and who saw its signal.
   belongs_to :raised_by, class_name: "PatrolCar", optional: true
   belongs_to :acknowledged_by, class_name: "User", optional: true
+  # #178: who reported the result of the crew, and who closed the call.
+  belongs_to :reported_by, class_name: "User", optional: true
+  belongs_to :closed_by, class_name: "User", optional: true
   # CRW-07, BR-18: where the crew's phone was at its steps, gone with the call.
   has_many :step_positions, dependent: :delete_all
   # BR-22: the further cars sent to the call, gone with it.
@@ -35,6 +38,8 @@ class Call < ApplicationRecord
   enum :status, { pending: 0, dispatched: 1, accepted: 5, on_scene: 2, closed: 3, cancelled: 4 }, validate: true
   enum :outcome, { false_alarm: 0, intrusion_confirmed: 1, fire_confirmed: 2, technical_fault: 3, other: 4,
                    help_given: 5 }, validate: { allow_nil: true }
+  # #178: the outcome the crew reports, of the same names, until the call is closed.
+  enum :reported_outcome, outcomes, prefix: :reported, validate: { allow_nil: true }
 
   transitions pending: %i[ dispatched cancelled ], dispatched: %i[ accepted on_scene cancelled ],
               accepted: %i[ on_scene cancelled ], on_scene: :closed
@@ -86,6 +91,9 @@ class Call < ApplicationRecord
   def outcome_choices = self.class.outcomes.keys - %w[ help_given ]
 
   def waiting_minutes(now = Time.current) = ((now - received_at) / 60).floor
+
+  # #178: the crew has reported its result; the dispatcher closes the call.
+  def reported? = reported_at.present?
 
   # #199: how long a call has waited for a car against the administrator's
   # minutes; a call that has its car has no level.

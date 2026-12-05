@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_132502) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_161247) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -113,13 +113,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_132502) do
     t.integer "status", default: 0, null: false
     t.string "type", null: false
     t.datetime "updated_at", null: false
+    t.integer "reported_outcome"
+    t.text "reported_note"
+    t.datetime "reported_at"
+    t.bigint "reported_by_id"
+    t.bigint "closed_by_id"
     t.index ["acknowledged_by_id"], name: "index_calls_on_acknowledged_by_id"
+    t.index ["closed_by_id"], name: "index_calls_on_closed_by_id"
     t.index ["dispatched_by_id"], name: "index_calls_on_dispatched_by_id"
     t.index ["guarded_site_id"], name: "index_calls_on_guarded_site_id"
-    t.index ["patrol_car_id"], name: "index_calls_on_active_patrol_car", unique: true, where: "(status = ANY (ARRAY[1, 2, 5]))"
+    t.index ["patrol_car_id"], name: "index_calls_on_active_patrol_car", unique: true, where: "((status = ANY (ARRAY[1, 2, 5])) AND (reported_at IS NULL))"
     t.index ["patrol_car_id"], name: "index_calls_on_patrol_car_id"
     t.index ["raised_by_id"], name: "index_calls_on_active_raised_by", unique: true, where: "(status = ANY (ARRAY[0, 1, 2, 5]))"
     t.index ["registered_by_id"], name: "index_calls_on_registered_by_id"
+    t.index ["reported_by_id"], name: "index_calls_on_reported_by_id"
     t.index ["status"], name: "index_calls_on_status"
     t.check_constraint "type::text <> 'SosCall'::text OR raised_by_id IS NOT NULL AND signals IS NOT NULL AND signalled_at IS NOT NULL AND (latitude IS NULL) = (longitude IS NULL)", name: "calls_sos_place"
     t.check_constraint "type::text = 'SosCall'::text OR guarded_site_id IS NOT NULL AND registered_by_id IS NOT NULL", name: "calls_site"
@@ -202,6 +209,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_132502) do
     t.datetime "updated_at", null: false
     t.integer "warn_minutes", default: 1, null: false
     t.integer "overdue_minutes", default: 3, null: false
+    t.integer "closer", default: 0, null: false
     t.index "(true)", name: "settings_one_row", unique: true
     t.check_constraint "call_months >= 3 AND call_months <= 1200", name: "settings_call_months"
     t.check_constraint "position_months >= 3 AND position_months <= 1200", name: "settings_position_months"
@@ -281,8 +289,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_132502) do
   add_foreign_key "calls", "patrol_cars"
   add_foreign_key "calls", "patrol_cars", column: "raised_by_id"
   add_foreign_key "calls", "users", column: "acknowledged_by_id"
+  add_foreign_key "calls", "users", column: "closed_by_id"
   add_foreign_key "calls", "users", column: "dispatched_by_id"
   add_foreign_key "calls", "users", column: "registered_by_id"
+  add_foreign_key "calls", "users", column: "reported_by_id"
   add_foreign_key "car_positions", "patrol_cars"
   add_foreign_key "guarded_sites", "addresses"
   add_foreign_key "push_subscriptions", "sessions"

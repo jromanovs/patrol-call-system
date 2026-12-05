@@ -54,15 +54,35 @@ class CallStep
     I18n.t("services.call_step.arrived", minutes:)
   end
 
+  # #178: while the dispatcher closes, the crew reports instead. A car that
+  # reported is free already, and may serve another call by now.
   def close(outcome, note, position: nil)
     change(:closed, @call.patrol_car) do |car|
       raise Refused, I18n.t("services.call_step.no_outcome") if outcome.blank?
+      raise Refused, I18n.t("services.call_step.dispatcher_closes") if @user&.crew? && Setting.current.closed_by_dispatcher?
 
-      @call.update!(status: :closed, closed_at: Time.current, outcome:, closing_note: note.presence)
-      car.update!(status: :available)
+      @call.update!(status: :closed, closed_at: Time.current, outcome:, closing_note: note.presence, closed_by: @user)
+      car.update!(status: :available) unless @call.reported?
       record(:closing, position)
       free_backups
     end
+  end
+
+  # #178: the crew reports the result of a call on site while the dispatcher
+  # closes it. The call stays on site with the report, which the crew may
+  # change until the closing; the car is free for a new call from the first.
+  def report(outcome, note)
+    Call.transaction do
+      @call.lock!
+      raise Refused, I18n.t("services.call_step.not_possible.#{@call.status}") unless @call.on_scene?
+      raise Refused, I18n.t("services.call_step.no_outcome") if outcome.blank?
+
+      car = @call.patrol_car.lock!
+      @call.update!(reported_outcome: outcome, reported_note: note.presence, reported_at: Time.current, reported_by: @user)
+      car.update!(status: :available) if car.on_scene?
+    end
+  rescue ActiveRecord::RecordInvalid => error
+    raise Refused, error.record.errors.full_messages.to_sentence
   end
 
   def cancel(reason)

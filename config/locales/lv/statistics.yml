@@ -3,6 +3,12 @@
 # call list.
 lv:
   statistics:
+    reports:
+      title: Grupas ziņojums
+      closing: Slēgšana
+      calls: Izsaukumi
+      on_report: Slēgti pēc grupas ziņojuma
+      changed: Ar citu rezultātu nekā ziņots
     show:
       title: Statistika
       top: Objekti ar viltus trauksmēm

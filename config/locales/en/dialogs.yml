@@ -3,6 +3,16 @@
 # for its words by their full keys: a short key would be looked up among the
 # words of the dialog itself.
 en:
+  # #178: the crew reports the result of its call.
+  reports:
+    new:
+      title: Report the result
+      outcome: Outcome
+      note: Note
+      note_hint: e.g. Sensor fault in zone 7
+      submit: Send the report
+    create:
+      reported: "Report sent; the dispatcher closes the call"
   dispatches:
     new:
       title: Dispatch a car

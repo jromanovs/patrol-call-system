@@ -91,6 +91,9 @@ ru:
       registered_by: Кем зарегистрирован
       traccar_of: Traccar Client машины %{car}
       dispatched_by: Кем отправлена машина
+      reported_by: Отчёт
+      report: "%{name}, %{time}: %{outcome}."
+      closed_by: Закрыл
       outcome: Результат
       description: Описание
       # What the closing or the cancellation of the call said, after the description.

@@ -641,3 +641,27 @@
   background-color: $arrival-sent-fill;
   color: $arrival-sent-text;
 }
+
+// #178: what the crew reported, to change until the dispatcher closes the call.
+.crew-reported {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.5rem;
+  background-color: $notice-tint;
+  color: $notice;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}

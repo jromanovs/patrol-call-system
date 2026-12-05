@@ -44,6 +44,17 @@ module BoardHelper
       overdue_after: setting.overdue_minutes, received_at: call.received_at.iso8601 }
   end
 
+  # #178: who reported what and when, the note, and where the car is now when
+  # it serves another call.
+  def report_words(call)
+    car = call.patrol_car
+    words = t("board.row.reported", car: car.call_sign, time: l(call.reported_at, format: "%H:%M"),
+                                    outcome: enum_name(Call, :outcome, call.reported_outcome))
+    words += ". #{call.reported_note}" if call.reported_note
+    serves = car.active_call
+    serves && serves != call ? "#{words} #{t('board.row.car_now', car: car.call_sign, place: serves.place)}" : words
+  end
+
   # #166: the free car a call that waits is offered, with its distance in a
   # straight line when its place is known.
   def offer_words(offer)

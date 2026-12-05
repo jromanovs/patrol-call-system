@@ -2,6 +2,16 @@
 # are kept, and the question before a shorter period for positions.
 en:
   settings:
+    closer:
+      title: Who closes a call
+      dispatcher: The dispatcher
+      dispatcher_hint: "The crew reports the result; the dispatcher closes the call with it or with another outcome."
+      crew: The crew
+      crew_hint: The crew closes its call itself.
+    keep_closer:
+      kept:
+        dispatcher: The dispatcher closes the calls on a report of the crew
+        crew: The crew closes its calls
     show:
       title: Settings
     positions:

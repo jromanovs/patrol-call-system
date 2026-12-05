@@ -32,6 +32,7 @@
   %p.crew-pending{ hidden: true, role: "status", data: { crew_steps_target: "pending", words: t(".pending") } }
   - if @call
     - site = @call.guarded_site
+    = render "crews/reported", call: @call if @call.reported?
     - waits = @backup ? @backup.accepted_at.nil? : @call.dispatched?
     %section.crew-call{ class: [ ("critical" if @call.critical?), ("unaccepted" if waits) ],
       aria: { labelledby: "crew-call-title" },
@@ -88,5 +89,6 @@
     the same place in every state; the step comes first for the keyboard.
   %section.crew-bar{ aria: { label: t(".bar") } }
     - if @call
-      = render (@backup ? "crews/backup_steps" : "crews/steps"), call: @call, backup: @backup
+      = render (@backup ? "crews/backup_steps" : "crews/steps"), call: @call, backup: @backup,
+        dispatcher_closes: @dispatcher_closes
     = render "crews/sos", sos: @sos

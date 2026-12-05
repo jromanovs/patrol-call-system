@@ -26,7 +26,13 @@ en:
     wait:
       warning_html: "Waits longer than %{minutes}&nbsp;min"
       overdue_html: "Overdue: waits longer than %{minutes}&nbsp;min"
+    # #178: the closing of a call on the report of its crew.
+    steps:
+      close_reported: "Close: %{outcome}"
+      other_outcome: Other outcome
     row:
+      reported: "%{car} reported %{time}: %{outcome}"
+      car_now: "%{car} is now sent to %{place}"
       reminders_stopped: Reminders stopped
     # Where the car of a call is, in the few words of a row of the column. The
     # word of a waiting call stays on the line of its minutes.

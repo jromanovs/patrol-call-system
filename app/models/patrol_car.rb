@@ -62,8 +62,11 @@ class PatrolCar < ApplicationRecord
     in_order_of(column.to_sym, direction == :desc ? names.reverse : names)
   end
 
-  # The call it serves now, as the call's own car or as a further car.
-  def active_call = calls.where(status: Call::ACTIVE).order(:received_at).first || backups.active.first&.call
+  # The call it serves now, as the call's own car or as a further car; a call
+  # it has reported waits for the dispatcher and is served no more (#178).
+  def active_call
+    calls.where(status: Call::ACTIVE, reported_at: nil).order(:received_at).first || backups.active.first&.call
+  end
 
   def tracked? = !not_tracked?
 

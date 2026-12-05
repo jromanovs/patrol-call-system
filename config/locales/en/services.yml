@@ -3,6 +3,7 @@
 en:
   services:
     call_step:
+      dispatcher_closes: "The dispatcher closes this call: report the result"
       unavailable: Car %{car} is not available
       accepted: Call accepted by %{car}
       arrived: Arrival recorded; response time %{minutes} min

@@ -13,6 +13,13 @@
     = form.button class: "button button-step", data: { step: "arrive" } do
       = outline_icon("flag", 24)
       = t("calls.steps.arrived")
+- elsif call.on_scene? && dispatcher_closes
+  -# #178: the dispatcher closes; the crew reports the result, once.
+  - unless call.reported?
+    = link_to new_call_report_path(call), class: "button button-step",
+      data: { turbo_frame: "modal", step: "report" } do
+      = outline_icon("check-circle", 24)
+      = t("crews.steps.report")
 - elsif call.on_scene?
   = link_to new_call_closing_path(call), class: "button button-step", data: { turbo_frame: "modal", step: "close" } do
     = outline_icon("check-circle", 24)
