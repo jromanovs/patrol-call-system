@@ -112,6 +112,19 @@ RSpec.describe "The column of calls on the main screen" do
     end
   end
 
+  # #166: the nearest free car is sent by one press of the button that names it.
+  it "sends the nearest free car of the call that waits in one press", :aggregate_failures do
+    waiting("Demo Office 5", priority: :low)
+    create(:car_position, patrol_car: create(:patrol_car, call_sign: "P-03", position_source: :traccar))
+    visit root_path
+
+    expect(page.find(".call-lead")).to have_text("Nearest free car: P-03").and have_link("Other car")
+    page.find(".call-lead").click_button("Dispatch P-03")
+
+    expect(page).to have_text("P-03 dispatched to Demo Office 5").and have_css("h2", text: "Waiting for a car: 0")
+    expect(page.find(".call-row", text: "Demo Office 5")).to have_text("Low. P-03 sent, not accepted yet, 0 min")
+  end
+
   context "with a call that waits and fifteen in progress" do
     before do
       15.times { |number| sent("Demo Office #{number + 10}", priority: :normal) }

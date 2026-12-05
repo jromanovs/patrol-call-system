@@ -135,6 +135,57 @@ RSpec.describe "The main screen: the calls beside the map (DSP-03, DYN-01)" do
     end
   end
 
+  # #166: the first call that waits names the free car to send, and sends it
+  # in one press.
+  describe "the car offered to the call that waits" do
+    let!(:call) do
+      create(:alarm_call, guarded_site: create(:guarded_site, name: "Demo Office 5",
+                                                              address: create(:address, latitude: 56.9496, longitude: 24.1052)))
+    end
+    let(:car) { create(:patrol_car, call_sign: "P-03", position_source: :traccar) }
+
+    def lead = page.at_css(".call-lead")
+
+    def offered = lead.at_css("form[action='#{call_dispatch_path(call)}']")
+
+    it "names the nearest free car with its distance, sends it in one press, and opens the dialog for another", :aggregate_failures do
+      create(:car_position, patrol_car: car, latitude: 56.9496, longitude: 24.1482)
+      get root_path
+
+      expect(lead.at_css(".call-offer").text.squish).to eq("Nearest free car: P-03, 2.6 km in a straight line")
+      expect([ offered.at_css("button").text.squish, offered.at_css("input[name=patrol_car_id]")["value"], offered["data-turbo-frame"] ])
+        .to eq([ "Dispatch P-03", car.id.to_s, "_top" ])
+      expect(lead.at_css("a[href='#{new_call_dispatch_path(call)}']").then { |other| [ other.text.squish, other["data-turbo-frame"] ] })
+        .to eq([ "Other car", "modal" ])
+    end
+
+    it "names a free car without a position without a distance" do
+      car
+      get root_path
+
+      expect(lead.at_css(".call-offer").text.squish).to eq("Free car: P-03, its place is not known")
+    end
+
+    it "says that no car is free and offers only the dialog", :aggregate_failures do
+      get root_path
+
+      expect(lead.at_css(".call-offer").text.squish).to eq("No free cars.")
+      expect(offered).to be_nil
+      expect(lead.at_css("a[href='#{new_call_dispatch_path(call)}']").text.squish).to eq("Dispatch")
+    end
+
+    it "says what it says today, and keeps the call waiting, when the car was sent elsewhere meanwhile", :aggregate_failures do
+      car
+      get root_path
+      form = offered
+      CallStep.new(create(:alarm_call), create(:user)).dispatch(car)
+      post form["action"], params: { patrol_car_id: form.at_css("input[name=patrol_car_id]")["value"] }
+
+      expect(flash[:alert]).to eq("Car P-03 is not available")
+      expect(call.reload).to be_pending
+    end
+  end
+
   describe "the rows of the calls in progress" do
     let(:call) { create(:alarm_call, guarded_site: site("Demo Shop 6"), priority: :high) }
     let(:car) { create(:patrol_car, call_sign: "P-12") }
