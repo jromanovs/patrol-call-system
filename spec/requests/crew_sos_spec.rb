@@ -217,7 +217,8 @@ RSpec.describe "The crew's SOS from its screen (CRW-11, ADD-12, BR-21)" do
 
       expect(state).to start_with("SOS sent at 19:47")
       expect(page.at_css(".crew-call").text).to include("Demo Shop 10")
-      expect(page.at_css(".crew-sos a").text.squish).to eq("Send SOS again")
+      # #177: the button says that the SOS was sent; a press asks again.
+      expect(page.at_css(".crew-sos a").text.squish).to eq("SOS sent")
     end
 
     it "goes when the call ends, and the plain button returns", :aggregate_failures do
@@ -290,7 +291,7 @@ RSpec.describe "The crew's SOS from its screen (CRW-11, ADD-12, BR-21)" do
       sign_in_as(create(:user, :crew, patrol_car: helper))
       get crew_path
       expect(page.at_css(".crew-call").text.squish).to include("Crew of P-07", "Place unknown")
-      expect([ page.at_css(".crew-actions a.route"), page.at_css(".map-view") ]).to eq([ nil, nil ])
+      expect([ page.at_css(".crew-map a.route"), page.at_css(".map-view") ]).to eq([ nil, nil ])
 
       post call_arrival_path(call), params: place
       expect(call.reload.arrival_position).to have_attributes(latitude: 56.95, distance: nil)
