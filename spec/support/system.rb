@@ -60,13 +60,15 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetOfCookies)
 # rendezvous client, terminating process (parent died?)", and macOS keeps no
 # report of the end. Every later example of the run failed. The browser is
 # quit after every 40 examples, and at once when it is lost; the next example
-# starts a new one.
+# starts a new one, with the window Rails gave the first when it registered
+# the driver.
 module FreshBrowser
   EVERY = 40
 
   def reset!
     super
     @examples = @examples.to_i + 1
+    @window ||= @browser&.manage&.window&.size
     quit if @examples >= EVERY
   rescue Selenium::WebDriver::Error::InvalidSessionIdError
     quit
@@ -76,6 +78,12 @@ module FreshBrowser
   def quit
     @examples = 0
     super
+  end
+
+  def browser
+    return super if @browser || @window.nil?
+
+    super.tap { |fresh| fresh.manage.window.size = @window }
   end
 end
 
