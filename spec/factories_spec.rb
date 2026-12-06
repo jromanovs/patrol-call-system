@@ -4,10 +4,11 @@ RSpec.describe "Factories" do
   # UPD-09: Help given is for a crew's SOS only, and an SOS has outcomes of
   # its own; the traits made from the outcomes cannot all fit every call.
   # #178: the outcome a crew reports has the same names and the same rule, so
-  # each of those traits comes twice.
+  # each of those traits comes twice. #143: a crew's SOS is critical at any
+  # time, so the traits of the other priorities do not fit it.
   let(:of_another_kind) do
-    %w[ alarm_call+help_given client_call+help_given sos_call+intrusion_confirmed sos_call+fire_confirmed
-        sos_call+technical_fault ] * 2
+    (%w[ alarm_call+help_given client_call+help_given sos_call+intrusion_confirmed sos_call+fire_confirmed
+         sos_call+technical_fault ] * 2) + %w[ sos_call+low sos_call+normal sos_call+high ]
   end
 
   it "builds every factory and trait into a valid record, but an outcome of another kind of call" do
