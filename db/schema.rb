@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_161247) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -158,7 +158,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_161247) do
     t.string "name", null: false
     t.integer "site_type", null: false
     t.datetime "updated_at", null: false
+    t.string "number", limit: 20, null: false
     t.index "lower((contract_number)::text)", name: "index_guarded_sites_on_lower_contract_number", unique: true
+    t.index "lower((number)::text)", name: "index_guarded_sites_on_lower_number", unique: true
     t.index ["address_id"], name: "index_guarded_sites_on_address_id"
   end
 
@@ -210,9 +212,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_161247) do
     t.integer "warn_minutes", default: 1, null: false
     t.integer "overdue_minutes", default: 3, null: false
     t.integer "closer", default: 0, null: false
+    t.string "site_number_mask", limit: 20, default: "99999999", null: false
+    t.string "site_number_hint", limit: 100
     t.index "(true)", name: "settings_one_row", unique: true
     t.check_constraint "call_months >= 3 AND call_months <= 1200", name: "settings_call_months"
     t.check_constraint "position_months >= 3 AND position_months <= 1200", name: "settings_position_months"
+    t.check_constraint "site_number_mask::text ~ '^[9A./ -]{1,20}$'::text", name: "settings_site_number_mask"
     t.check_constraint "warn_minutes >= 1 AND overdue_minutes > warn_minutes AND overdue_minutes <= 240", name: "settings_wait_minutes"
   end
 
