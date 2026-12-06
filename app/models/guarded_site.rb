@@ -10,6 +10,11 @@ class GuardedSite < ApplicationRecord
   enum :contract_status, { active: 0, suspended: 1 }, validate: true
 
   validates :contract_number, presence: true, uniqueness: { case_sensitive: false }, format: { with: /\AC-\d{5}\z/ }
+  # #167: a number of its own; a new or changed number follows the format of
+  # the settings, a number given before stays as it is.
+  normalizes :number, with: ->(number) { number.strip }
+  validates :number, length: { maximum: 20 }, uniqueness: { case_sensitive: false, allow_blank: true, message: :in_use }
+  validate :number_in_format, if: -> { new_record? || will_save_change_to_number? }
   validates :name, :client_name, presence: true, length: { in: 2..100 }
   phone_number :keyholder_phone
   validates :contract_start_date, presence: true
@@ -19,7 +24,7 @@ class GuardedSite < ApplicationRecord
   validate :address_existing, if: -> { new_record? || will_save_change_to_address_id? }
 
   NAMED = %w[ site_type district contract_status ].freeze
-  SORTS = %w[ contract_number name client_name address contract_start_date ] + NAMED
+  SORTS = %w[ number contract_number name client_name address contract_start_date ] + NAMED
 
   # FLT-04, FLT-05, SRT-02: the site list for a text, filters and an order.
   def self.list(text: nil, filters: {}, sort: nil, direction: nil)
@@ -40,12 +45,12 @@ class GuardedSite < ApplicationRecord
     end
   end
 
-  # FLT-04: contract number, name, client or address contain the text,
+  # FLT-04, #167: number, contract number, name, client or address contain the text,
   # regardless of letter case and Latvian diacritics.
   def self.matching(text)
     pattern = "%#{sanitize_sql_like(text.strip)}%"
     joins(:address).where(<<~SQL.squish, pattern:)
-      lower(unaccent(guarded_sites.contract_number || ' ' || guarded_sites.name || ' ' ||
+      lower(unaccent(guarded_sites.number || ' ' || guarded_sites.contract_number || ' ' || guarded_sites.name || ' ' ||
         guarded_sites.client_name || ' ' || addresses.full_address)) LIKE lower(unaccent(:pattern))
     SQL
   end
@@ -55,18 +60,26 @@ class GuardedSite < ApplicationRecord
   # digits alone.
   def self.starting(text)
     pattern = "% #{sanitize_sql_like(text.strip)}%"
-    joins(:address).where(<<~SQL.squish, pattern:).order(:contract_number)
-      lower(unaccent(' ' || guarded_sites.contract_number || ' ' || split_part(guarded_sites.contract_number, '-', 2) ||
+    joins(:address).where(<<~SQL.squish, pattern:).order(:number)
+      lower(unaccent(' ' || guarded_sites.number || ' ' || guarded_sites.contract_number || ' ' ||
+        split_part(guarded_sites.contract_number, '-', 2) ||
         ' ' || guarded_sites.name || ' ' || replace(addresses.full_address, ',', ' '))) LIKE lower(unaccent(:pattern))
     SQL
   end
 
-  def label = "#{name} · #{contract_number}"
+  def label = "#{number} #{name}"
 
   # DEL-02: why a site with calls stays (BR-9).
   def kept_reason = I18n.t("models.guarded_site.kept_by_calls", count: calls.count)
 
   private
+
+  def number_in_format
+    setting = Setting.current
+    if number.blank? then errors.add(:number, :required, rule: setting.site_number_words)
+    elsif !setting.site_number_pattern.match?(number) then errors.add(:number, :not_fitting, rule: setting.site_number_words)
+    end
+  end
 
   def address_existing
     errors.add(:address, :not_existing) if address && !address.existing?

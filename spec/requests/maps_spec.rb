@@ -54,7 +54,7 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     suspended.suspended!
   end
 
-  def contract(name) = GuardedSite.find_by!(name:).contract_number
+  def contract(name) = GuardedSite.find_by!(name:).number
 
   # #168: at the scale of the city only a site with an active call is a mark
   # of the page; the others come from map_places and are drawn from zoom 15.
@@ -97,7 +97,7 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
         longitude: 24.1, register_updated_on: now.to_date, created_at: now, updated_at: now }
     end, returning: :id).rows.flatten
     GuardedSite.insert_all(codes.each_with_index.map do |address_id, index|
-      { address_id:, contract_number: format("C-%05d", 50_000 + index), name: "Demo Site #{index}", client_name: "Demo Client",
+      { address_id:, number: format("%08d", 50_000 + index), contract_number: format("C-%05d", 50_000 + index), name: "Demo Site #{index}", client_name: "Demo Client",
         keyholder_phone: "+37100000001", site_type: 0, district: 0, contract_start_date: now.to_date, created_at: now, updated_at: now }
     end)
   end

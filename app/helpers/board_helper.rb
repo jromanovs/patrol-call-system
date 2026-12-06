@@ -24,6 +24,9 @@ module BoardHelper
     { critical: call.critical?, fresh: call.critical? && call.fresh?, sos: call.is_a?(SosCall) }.select { |_, held| held }.keys
   end
 
+  # #167: the number of a site before its name; a crew's SOS has none.
+  def site_number(site) = (tag.span(site.number, class: "site-number") if site)
+
   # The priority as the first words of a line.
   def priority_words(call) = t("board.priority", priority: enum_name(Call, :priority, call.priority))
 

@@ -48,6 +48,18 @@ class SettingsController < ApplicationController
     redirect_to settings_path, notice: t(".kept.#{@setting.closer}"), status: :see_other
   end
 
+  # #167: the format holds for numbers given from now on; the numbers given
+  # stay, so it asks nothing.
+  def keep_site_numbers
+    @setting.assign_attributes(site_number_mask: params[:site_number_mask].to_s.strip,
+                               site_number_hint: params[:site_number_hint].to_s.strip.presence)
+    return refuse unless @setting.valid?
+
+    @setting.save!
+    redirect_to settings_path, notice: t(".kept", count: @setting.site_number_mask.length, mask: @setting.site_number_mask),
+                               status: :see_other
+  end
+
   private
 
   def load_page

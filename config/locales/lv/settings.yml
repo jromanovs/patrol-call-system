@@ -2,6 +2,24 @@
 # are kept, and the question before a shorter period for positions.
 lv:
   settings:
+    # #167: the format of the number of a site.
+    site_number:
+      told:
+        zero: "%{count} zīmes kā %{mask}, 9 cipars, A burts"
+        one: "%{count} zīme kā %{mask}, 9 cipars, A burts"
+        other: "%{count} zīmes kā %{mask}, 9 cipars, A burts"
+    site_numbers:
+      title: Objekta numurs
+      site_number_mask: Maska
+      site_number_mask_hint: 9 cipars, A burts; defise, punkts, slīpsvītra un atstarpe nozīmē sevi; līdz 20 zīmēm, piem., 99999999
+      site_number_hint: Paskaidrojums vārdiem
+      site_number_hint_hint: "Rāda pie numura objekta formā, līdz 100 rakstzīmēm; tukšs: tiek nosaukta maska"
+      now: "Objekta numurs ir %{rule}. Jau piešķirtie numuri paliek kā ir."
+    keep_site_numbers:
+      kept:
+        zero: "Objekta numurs tagad ir %{count} zīmes kā %{mask}"
+        one: "Objekta numurs tagad ir %{count} zīme kā %{mask}"
+        other: "Objekta numurs tagad ir %{count} zīmes kā %{mask}"
     closer:
       title: Kas slēdz izsaukumu
       dispatcher: Dispečers

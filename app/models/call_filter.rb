@@ -76,13 +76,14 @@ class CallFilter
 
   def statuses = status == OPEN ? Call::ACTIVE : status
 
-  # A call at a site is found by the site, its contract or the caller; a
-  # crew's SOS, which has no site, by the car that raised it (BR-21).
+  # A call at a site is found by the site, its number (#167), its contract
+  # or the caller; a crew's SOS, which has no site, by the car that raised it
+  # (BR-21).
   def matching(calls)
     pattern = "%#{Call.sanitize_sql_like(q.strip)}%"
     calls.left_joins(:guarded_site).joins("LEFT JOIN patrol_cars raisers ON raisers.id = calls.raised_by_id")
          .where(<<~SQL.squish, pattern:)
-           lower(unaccent(concat_ws(' ', guarded_sites.name, guarded_sites.contract_number, calls.caller_name,
+           lower(unaccent(concat_ws(' ', guarded_sites.number, guarded_sites.name, guarded_sites.contract_number, calls.caller_name,
              raisers.call_sign))) LIKE lower(unaccent(:pattern))
          SQL
   end

@@ -25,7 +25,7 @@ RSpec.describe "The screen of calls" do
     field.send_keys("wareh")
 
     expect(page).to have_css("tr.call-line", count: 1)
-    expect(sites).to eq([ "#{warehouse.contract_number} Warehouse No. 3" ])
+    expect(sites).to eq([ "#{warehouse.number} Warehouse No. 3" ])
     expect(page.evaluate_script("document.activeElement.name")).to eq("q")
     expect(field.value).to eq("wareh")
     expect(Rack::Utils.parse_query(URI(current_url).query)).to eq("q" => "wareh", "period" => "30")
@@ -37,10 +37,10 @@ RSpec.describe "The screen of calls" do
 
     expect(page).to have_css(".chosen a.tag", text: "Priority: Low")
     expect(page).to have_css("#filter-sheet:popover-open")
-    expect(sites).to eq([ "#{shop.contract_number} Demo Shop Brivibas 146" ])
+    expect(sites).to eq([ "#{shop.number} Demo Shop Brivibas 146" ])
 
     visit current_url
-    expect(sites).to eq([ "#{shop.contract_number} Demo Shop Brivibas 146" ])
+    expect(sites).to eq([ "#{shop.number} Demo Shop Brivibas 146" ])
     click_on "Summary"
     expect(page).to have_css("#figure-calls .figure-value", text: "1")
   end

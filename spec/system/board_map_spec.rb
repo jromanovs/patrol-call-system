@@ -76,7 +76,7 @@ RSpec.describe "The marks of the map on the main screen" do
     page.driver.browser.action.move_to(find(".maplibregl-canvas").native, (x + 10 - (width / 2)).round, (y - (height / 2)).round).click.perform
 
     expect(page).to have_css(".maplibregl-popup", text: "Demo Shop 1")
-    expect(page).to have_css(".maplibregl-popup", text: shop.contract_number)
+    expect(page).to have_css(".maplibregl-popup", text: shop.number)
   end
 
   it "opens in the column the call of a square pressed on the map" do
@@ -95,9 +95,9 @@ RSpec.describe "The marks of the map on the main screen" do
     far = call_at(site("Demo Office 2", 56.5110, 21.0136)).guarded_site
     visit root_path(site: near.id)
 
-    expect(page).to have_css(".map-edge", text: far.contract_number)
-    find(".map-edge", text: far.contract_number).click
-    expect(page).to have_no_css(".map-edge", text: far.contract_number)
+    expect(page).to have_css(".map-edge", text: far.number)
+    find(".map-edge", text: far.number).click
+    expect(page).to have_no_css(".map-edge", text: far.number)
   end
 
   it "turns a car along its last two positions, and joins the waiting call to the nearest free car", :aggregate_failures do

@@ -12,7 +12,7 @@ RSpec.describe "API writing (API-03, API-04, API-05, API-08)" do
 
   describe "sites" do
     let(:fields) do
-      { contract_number: "C-00500", name: "API Office", client_name: "Example Api Ltd", address_id: create(:address).id,
+      { number: "00000500", contract_number: "C-00500", name: "API Office", client_name: "Example Api Ltd", address_id: create(:address).id,
         site_type: "office", district: "centre", keyholder_phone: "+37100000500", contract_start_date: "2026-10-01",
         access_notes: "Key at the guard post" }
     end

@@ -8,8 +8,7 @@
     - if call.is_a?(SosCall)
       %span.sos-label= t("common.sos")
     = link_to row_path(call), class: "call-link", data: { call: call.id, turbo_action: "replace" } do
-      - if call.guarded_site
-        %span.contract= call.guarded_site.contract_number
+      = site_number(call.guarded_site)
       = call.place
   %td.call
     = [ call.summary, call.detail ].compact_blank.join(", ")

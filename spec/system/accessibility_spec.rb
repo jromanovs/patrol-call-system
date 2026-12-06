@@ -78,7 +78,7 @@ RSpec.describe "Accessibility of the main screens" do
         visit root_path
         click_link "Register call"
         page.find("#calls-column [role=combobox]").send_keys(site.contract_number)
-        page.find("[role=option]", text: site.contract_number).click
+        page.find("[role=option]", text: site.number).click
 
         expect(page).to have_css(".site-chosen").and have_css("body[data-theme='#{theme}']")
         expect(page).to be_axe_clean.according_to(*rules)

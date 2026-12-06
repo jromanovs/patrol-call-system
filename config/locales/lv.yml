@@ -65,6 +65,7 @@ lv:
         status: "Statuss"
       guarded_site:
         access_notes: "Piekļuves piezīmes"
+        number: "Numurs"
         address: "Adrese"
         client_name: "Klients"
         contract_number: "Līguma numurs"
@@ -124,6 +125,10 @@ lv:
           not_a_photo: "Fotoattēlam jābūt JPEG, PNG vai WebP attēlam, ne lielākam par 5 MB"
         guarded_site:
           attributes:
+            number:
+              required: "ir obligāts: %{rule}"
+              not_fitting: "neatbilst: %{rule}"
+              in_use: "%{value} jau ir aizņemts"
             address:
               not_existing: "reģistrā nav atzīmēta kā eksistējoša"
         patrol_car:
@@ -146,6 +151,8 @@ lv:
         # beside its field without the name of the field.
         setting:
           attributes:
+            site_number_mask:
+              mask: "Izmantojiet 9 ciparam, A burtam un defisi, punktu, slīpsvītru un atstarpi, 1 līdz 20 zīmes"
             call_months:
               below_least: "Izsaukumi jāglabā vismaz %{months} mēn."
               above_most: "Izsaukumi jāglabā ne ilgāk par %{months} mēn."

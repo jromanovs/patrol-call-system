@@ -24,10 +24,9 @@ MapMarker = Data.define(:site, :call) do
 
   def priority = call&.priority || "none"
 
-  # What stands beside the mark: the number of the site (its contract
-  # number until a site has a number of its own, #167), or the crew that
-  # asks for help.
-  def number = site ? site.contract_number : "#{I18n.t('common.sos')} · #{call.raised_by.call_sign}"
+  # What stands beside the mark: the number of the site (#167), or the crew
+  # that asks for help.
+  def number = site ? site.number : "#{I18n.t('common.sos')} \u00b7 #{call.raised_by.call_sign}"
 
   def sign = SIGNS[arrival]
 

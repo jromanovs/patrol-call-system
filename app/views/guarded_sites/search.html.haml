@@ -8,7 +8,7 @@
   - busy = @busy[site.id]
   %li.site-option{ id: "site-option-#{site.id}", role: "option", aria: { selected: "false" },
     data: site_option(site, @positions) }
-    %span.site-number= site.contract_number
+    %span.site-number= site.number
     %span.site-name= site.name
     %span.site-address= site.address.full_address
     - if busy
@@ -16,6 +16,6 @@
         = outline_icon("exclamation-triangle", 14)
         = t(".busy", state: t(".states.#{busy.status}", car: busy.patrol_car&.call_sign))
     %template
-      %strong.site-title #{site.contract_number} #{site.name}
+      %strong.site-title #{site.number} #{site.name}
       %span= site.address.full_address
       %span= t(".contract", number: site.contract_number, phone: site.keyholder_phone)

@@ -6,7 +6,7 @@ RSpec.describe "Registering a call in the column of the board" do
   include_context "without the seeded records"
 
   let(:site) do
-    create(:guarded_site, name: "Kekava Logistics Centre 12", contract_number: "C-90021", district: :north,
+    create(:guarded_site, name: "Kekava Logistics Centre 12", number: "00090021", contract_number: "C-90021", district: :north,
                           address: create(:address, full_address: "Rīgas iela 22, Ķekava, LV-2123", latitude: 56.9496, longitude: 24.1052))
   end
   let(:car) { create(:patrol_car, call_sign: "P-103", district: :north) }
@@ -43,13 +43,13 @@ RSpec.describe "Registering a call in the column of the board" do
 
     it "matches a number, a name or an address from the start of a word, and names what it found", :aggregate_failures do
       site
-      create(:guarded_site, name: "Demo Pharmacy", contract_number: "C-90031", address: create(:address, full_address: "Kekavas iela 3, Rīga"))
+      create(:guarded_site, name: "Demo Pharmacy", number: "00090031", contract_number: "C-90031", address: create(:address, full_address: "Kekavas iela 3, Rīga"))
       create(:guarded_site, :suspended, name: "Kekava Closed Shop")
 
-      expect(options("kek").map { |option| option.at_css(".site-number").text }).to eq(%w[ C-90021 C-90031 ])
+      expect(options("kek").map { |option| option.at_css(".site-number").text }).to eq(%w[ 00090021 00090031 ])
       expect(options("90021").map { |option| option["data-site"] }).to eq([ site.id.to_s ])
       expect(options("ava").size).to eq(0)
-      expect(options("Kekava Log").first.text.squish).to include("C-90021", "Kekava Logistics Centre 12", "Rīgas iela 22, Ķekava, LV-2123")
+      expect(options("Kekava Log").first.text.squish).to include("00090021", "Kekava Logistics Centre 12", "Rīgas iela 22, Ķekava, LV-2123")
     end
 
     it "says in its row that a site has an active call" do

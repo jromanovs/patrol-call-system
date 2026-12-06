@@ -67,7 +67,7 @@ RSpec.describe "The first view of the map on the main screen" do
       visit root_path
 
       expect(page).to have_css(".map-canvas .car-marker", count: 2)
-      expect(page).to have_css(".map-canvas .map-marker", text: /\AC-\d{5}/, count: 3)
+      expect(page).to have_css(".map-canvas .map-marker", text: /\A\d{8}/, count: 3)
       expect(hidden_marks).to be_empty
       expect(camera.first).to be > 9
     end
@@ -94,7 +94,7 @@ RSpec.describe "The first view of the map on the main screen" do
     site = call("Demo Shop Brivibas 146", near_riga(40, 20), priority: :high).guarded_site
     visit root_path(site: site.id)
 
-    expect(page).to have_css(".map-canvas .map-marker", text: site.contract_number)
+    expect(page).to have_css(".map-canvas .map-marker", text: site.number)
     expect(camera).to eq([ 15, *site.address.then { |address| [ address.longitude, address.latitude ] } ].map { |number| number.to_f.round(4) })
   end
 end

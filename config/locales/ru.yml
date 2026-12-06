@@ -65,6 +65,7 @@ ru:
         status: "Статус"
       guarded_site:
         access_notes: "Описание доступа"
+        number: "Номер"
         address: "Адрес"
         client_name: "Клиент"
         contract_number: "Номер договора"
@@ -124,6 +125,10 @@ ru:
           not_a_photo: "Фотография должна быть изображением JPEG, PNG или WebP размером не более 5 МБ"
         guarded_site:
           attributes:
+            number:
+              required: "обязателен: %{rule}"
+              not_fitting: "не подходит: %{rule}"
+              in_use: "%{value} уже занят"
             address:
               not_existing: "не значится в адресном регистре как существующий"
         patrol_car:
@@ -146,6 +151,8 @@ ru:
         # beside its field without the name of the field.
         setting:
           attributes:
+            site_number_mask:
+              mask: "Используйте 9 для цифры, A для буквы, а также дефис, точку, косую черту и пробел, от 1 до 20 знаков"
             call_months:
               below_least: "Срок хранения вызовов — не менее %{months} мес."
               above_most: "Срок хранения вызовов — не более %{months} мес."

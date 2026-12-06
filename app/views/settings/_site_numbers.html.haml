@@ -1,0 +1,21 @@
+-#
+  #167: the format of the number of a site: a mask of signs and, if the
+  administrator gives one, a hint in their own words. A refusal stands beside
+  its own field.
+%section.setting-card{ aria: { labelledby: "site-numbers-title" } }
+  %h2#site-numbers-title= t(".title")
+  = form_with url: settings_site_numbers_path, method: :patch, class: "form" do |form|
+    - { site_number_mask: "site-number-mask", site_number_hint: "site-number-hint" }.each do |column, name|
+      - refusal = setting.errors[column].first
+      .field
+        = form.label column, t(".#{column}")
+        %span.hint{ id: "#{name}-hint" }= t(".#{column}_hint")
+        - if refusal
+          %span.field-error{ id: "#{name}-error" }= refusal
+        = form.text_field column, value: setting.public_send(column), maxlength: column == :site_number_mask ? 20 : 100,
+          class: ("code" if column == :site_number_mask), required: column == :site_number_mask,
+          aria: { describedby: [ "#{name}-hint", ("#{name}-error" if refusal) ].compact.join(" "),
+                  invalid: ("true" if refusal) }
+    %div
+      = form.submit t("common.save"), class: "button"
+  %p.note.kept-now= t(".now", rule: in_force.site_number_words)

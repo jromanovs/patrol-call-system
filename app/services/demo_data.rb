@@ -89,8 +89,10 @@ class DemoData
     true
   end
 
+  # #167: a demo site is numbered by the figures of its contract, eight in all.
   def create_site(number, address, name, client, type, district, start)
-    GuardedSite.create!(contract_number: number, name:, client_name: client, address:, site_type: type, district:,
+    GuardedSite.create!(number: format("%08d", number.delete_prefix("C-").to_i), contract_number: number, name:,
+                        client_name: client, address:, site_type: type, district:,
                         keyholder_phone: "+37100000#{number[-3..]}", contract_start_date: start)
   end
 

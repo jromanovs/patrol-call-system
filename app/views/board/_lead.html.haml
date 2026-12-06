@@ -10,6 +10,7 @@
     %h3
       - if sos
         %span.sos-label= t("common.sos")
+      = site_number(call.guarded_site)
       = render "board/place", call: call, map: map
     %span.waiting{ data: { label: t("board.facts.waiting") } }
       %span.primary

@@ -12,6 +12,7 @@
         %span.call-row-title
           - if sos
             %span.sos-label= t("common.sos")
+          = site_number(call.guarded_site)
           %span.call-place= call.place
         %span.call-row-state
           - if call.critical?

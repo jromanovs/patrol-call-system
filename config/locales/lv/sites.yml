@@ -14,6 +14,7 @@ lv:
         accepted: "%{car} ceļā"
         on_scene: "%{car} uz vietas"
     index:
+      number: Numurs
       panel: Objekts
       title: Apsargājamie objekti
       new: Jauns objekts

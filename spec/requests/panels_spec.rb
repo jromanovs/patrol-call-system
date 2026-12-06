@@ -35,10 +35,10 @@ RSpec.describe "Panels of sites, cars and users" do
       expect([ row["href"], row["data-turbo-action"] ]).to eq([ guarded_sites_path(site: site.id), "replace" ])
 
       page = body(guarded_sites_path(site: site.id))
-      expect(page.at_css("#thing-panel h2").text.squish).to eq("Warehouse No. 3")
+      expect(page.at_css("#thing-panel h2").text.squish).to eq("#{site.number} Warehouse No. 3")
       expect(page.at_css("table.data-table")).to be_present
       expect(page.at_css("tr[aria-current=true] a.thing-link")["data-thing"]).to eq(site.id.to_s)
-      expect(body(guarded_site_path(site)).at_css("#thing-panel h2").text.squish).to eq("Warehouse No. 3")
+      expect(body(guarded_site_path(site)).at_css("#thing-panel h2").text.squish).to eq("#{site.number} Warehouse No. 3")
     end
 
     it "offers Suspend the contract in place of Delete for a site with calls, and suspends it", :aggregate_failures do
