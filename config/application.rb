@@ -38,6 +38,11 @@ module PatrolCallSystem
     # BR-10: times are shown in Riga local time; the database keeps UTC.
     config.time_zone = "Riga"
 
+    # #173: photos and pictures are sent as they are kept (4.4); no variant of
+    # an image is made, so Rails does not ask at every start for the gem of
+    # variants.
+    config.active_storage.variant_processor = :disabled
+
     # USR-10: the languages of the system; English is the one every text
     # exists in. Only these are loaded from the standard texts of Rails.
     config.i18n.available_locales = %i[ en lv ru ]
