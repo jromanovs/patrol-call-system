@@ -43,9 +43,9 @@
           %span.primary{ data: { waiting_target: "minutes", received_at: @call.received_at.iso8601 } }
             = t("common.minutes", count: @call.waiting_minutes)
           %span.secondary= t(".since_call")
-      %h1#crew-call-title
-        = site_number(site)
-        = @call.place
+      -# #167: the number on a line of its own, so that the name keeps its two lines.
+      = site_number(site)
+      %h1#crew-call-title= @call.place
       - if site
         %p.crew-address= site.address.full_address
         %p.secondary #{site.contract_number} · #{@call.summary}, #{@call.detail}
