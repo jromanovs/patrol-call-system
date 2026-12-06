@@ -3,6 +3,7 @@
 en:
   users:
     index:
+      panel: User
       title: Users
       new: New user
       name: Name
@@ -12,12 +13,16 @@ en:
       last_sign_in: Last sign-in
       is_active: "yes"
       is_inactive: "no"
-      confirm_delete: Delete %{name}?
-    new:
-      title: New user
+    panel:
+      role: Role
+      active: Active
+      last_sign_in: Last sign-in
+      ask: Delete the user %{name}?
+      removed: The account is removed. This cannot be undone.
+      keep: Keep the user
+      delete: Delete the user
+      make_inactive: Make inactive
     edit:
-      title: Edit user
-      heading: Edit %{name}
       password: Password
       own_html: Change your own password on %{link}, where the current one is asked for.
       own_link: your profile
@@ -25,6 +30,11 @@ en:
       set_for_user: Set by an administrator here; the user changes their own on their profile.
       set_password: Set a new password
     form:
+      edit_title: "Edit %{name}"
+      new_title: New user
+      cancel: Cancel
+      save: Save user
+      create: Create user
       email_address: E-mail address
       car: Car
       no_car: None

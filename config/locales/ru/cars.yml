@@ -3,6 +3,7 @@
 ru:
   patrol_cars:
     index:
+      panel: Машина
       title: Патрульные машины
       new: Добавить машину
       search_hint: Позывной, номерной знак или модель, не менее 2 символов
@@ -17,25 +18,30 @@ ru:
       crew: Экипаж
       district: Район
       status: Статус
-    show:
-      confirm_delete: Удалить машину %{call_sign}?
-      plate_number: Номерной знак
-      model: Модель
-      crew: Экипаж
-      district: Район
+    panel:
       status: Статус
+      district: Район
+      crew: Экипаж
       current_call: Текущий вызов
-      current_call_html: "%{place}, поступил %{time}"
-      recent_calls: Последние вызовы
-      received: Поступил
-      site: Объект
-      priority: Приоритет
-      none: Вызовов пока нет.
-    new:
-      title: Новая машина
-    edit:
-      title: Изменение машины %{call_sign}
+      calls:
+        one: "%{count} вызов"
+        few: "%{count} вызова"
+        many: "%{count} вызовов"
+        other: "%{count} вызова"
+      all_calls:
+        one: "Все вызовы машины (%{count})"
+        few: "Все вызовы машины (%{count})"
+        many: "Все вызовы машины (%{count})"
+        other: "Все вызовы машины (%{count})"
+      ask: Удалить машину %{call_sign}?
+      removed: Удаляется её запись. Это действие необратимо.
+      keep: Оставить машину
+      delete: Удалить машину
+      out_of_service: Вывести из работы
     form:
+      edit_title: Изменить машину
+      new_title: Новая машина
+      cancel: Отмена
       crew: Экипаж
       status: Статус
       status_follows: Определяется вызовом, пока он не закрыт и не отменён

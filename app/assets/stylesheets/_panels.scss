@@ -1,0 +1,205 @@
+@use "colors" as *;
+
+// #182: a list of sites, cars or users with the panel of one of them beside
+// it. With a panel the screen takes the window under the header: the list
+// scrolls in its column, the panel in its body, and the bar of the panel
+// stays at its foot, so that its commands are always in view.
+
+.panel-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.panel-heading .add {
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+.button.add[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+body:has(.panel-screen .thing-panel) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .panel-screen {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    min-height: 0;
+  }
+
+  .panel-list {
+    min-height: 0;
+    padding-bottom: 1.5rem;
+    overflow: auto;
+  }
+}
+
+#thing-panel {
+  display: flex;
+  min-height: 0;
+}
+
+.thing-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border-left: 2px solid $field-border;
+  background-color: $surface;
+}
+
+.panel-body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow: auto;
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  .details {
+    margin: 0;
+
+    div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+
+  .form-card {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.panel-place {
+  color: $text-muted;
+}
+
+.panel-calls {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  time {
+    color: $text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// The question stands right above the bar and says what is removed.
+.panel-ask {
+  display: grid;
+  flex: none;
+  gap: 0.25rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid $divider;
+  background-color: $alert-tint;
+
+  strong {
+    color: $error;
+  }
+}
+
+.panel-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid $divider;
+  background-color: $surface;
+
+  form {
+    margin: 0;
+  }
+
+  // The destructive command, or the one a refusal names, stands alone at the far end.
+  .panel-bar-end {
+    margin-left: auto;
+  }
+
+  .button-danger {
+    border-color: $error;
+    background-color: $error;
+    color: $marker-text;
+  }
+}
+
+.thing-link {
+  color: inherit;
+  font-weight: 600;
+}
+
+.data-table tr[aria-current="true"] td {
+  background-color: $divider-light;
+}
+
+.data-table tr[aria-current="true"] td:first-child {
+  box-shadow: inset 4px 0 0 $accent;
+}
+
+// Below 48 rem the panel is the screen; Close brings the list back.
+@media (max-width: $narrow) {
+  body:has(.panel-screen .thing-panel) {
+    main {
+      padding: 0;
+    }
+
+    .panel-screen {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel-list {
+      display: none;
+    }
+  }
+
+  .thing-panel {
+    border-left: 0;
+  }
+
+  .panel-body .details div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

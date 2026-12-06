@@ -1,0 +1,22 @@
+-# SRT-03, #182: the cars; a row pressed opens its car in the panel.
+%table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
+  %thead
+    %tr
+      %th= sort_link t("patrol_cars.index.call_sign"), "call_sign"
+      %th= sort_link t("patrol_cars.index.plate_number"), "plate_number"
+      %th= sort_link t("patrol_cars.index.model"), "model"
+      %th= sort_link t("patrol_cars.index.crew"), "crew_size"
+      %th= sort_link t("patrol_cars.index.district"), "district"
+      %th= sort_link t("patrol_cars.index.status"), "status"
+  %tbody
+    - cars.each do |car|
+      %tr{ aria: { current: ("true" if car == shown) } }
+        %td{ data: { label: t("patrol_cars.index.call_sign") } }
+          = link_to car.call_sign, patrol_cars_path(request.query_parameters.except("car", "ask").merge(car: car.id)),
+            class: "thing-link", data: { thing: car.id, turbo_frame: "_top", turbo_action: "replace" }
+        %td{ data: { label: t("patrol_cars.index.plate_number") } }= car.plate_number
+        %td{ data: { label: t("patrol_cars.index.model") } }= car.model
+        %td.numeric{ data: { label: t("patrol_cars.index.crew") } }= car.crew_size
+        %td{ data: { label: t("patrol_cars.index.district") } }= enum_name(PatrolCar, :district, car.district)
+        %td{ data: { label: t("patrol_cars.index.status") } }
+          %span{ class: "status-label status-#{car.status.dasherize}" }= enum_name(PatrolCar, :status, car.status)

@@ -14,6 +14,7 @@ en:
         accepted: "%{car} on the way"
         on_scene: "%{car} on site"
     index:
+      panel: Site
       title: Guarded sites
       new: New site
       search_hint: Contract number, name, client or address, 2 characters or more
@@ -28,33 +29,32 @@ en:
       district: District
       contract_status: Contract status
       start: Start
-    show:
-      confirm_delete: Delete %{name}?
+    panel:
       address_marked: The address register marks this address %{status}; check the address with the client.
-      contract_number: Contract number
-      client: Client
-      address: Address
-      type: Type
-      district: District
-      keyholder_phone: Keyholder phone
-      contract: Contract
-      contract_start: Contract start
-      access_notes: Access notes
       location: Location
       on_big_map: Show on the big map
-      calls: Calls
-      count:
+      client: Client
+      type: Type
+      keyholder_phone: Keyholder phone
+      access_notes: Access notes
+      contract: Contract
+      contract_since: "%{status} since %{day}"
+      position: Position
+      calls:
         one: "%{count} call"
         other: "%{count} calls"
-      received: Received
-      call: Call
-      priority: Priority
-      status: Status
-    new:
-      title: New site
-    edit:
-      title: Edit %{name}
+      all_calls:
+        one: "All %{count} call of the site"
+        other: "All %{count} calls of the site"
+      ask: Delete the site %{name}?
+      removed: Its record and its contract %{contract} are removed. This cannot be undone.
+      keep: Keep the site
+      delete: Delete the site
+      suspend: Suspend the contract
     form:
+      edit_title: Edit site
+      new_title: New site
+      cancel: Cancel
       client: Client
       access_notes: Access notes
       create: Create site

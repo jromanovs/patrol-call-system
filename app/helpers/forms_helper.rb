@@ -13,6 +13,15 @@ module FormsHelper
     ids.join(" ")
   end
 
+  # #182: what a field of a form says of itself: its hint and its message, that
+  # it is wrong, and the focus for the first wrong field in the order of the
+  # form, so that a refused form opens at what is to be mended.
+  def field_marks(record, field, order)
+    wrong = field_messages(record, field).any?
+    first = order.find { |each| field_messages(record, each).any? }
+    { aria: { describedby: field_description(record, field), invalid: ("true" if wrong) }, autofocus: field == first || nil }
+  end
+
   # An error on an association (guarded_site) belongs to the field of its key
   # (guarded_site_id).
   def error_field(record, attribute)

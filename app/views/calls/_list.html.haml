@@ -2,7 +2,7 @@
   DSP-01, #179: a page of the list; in the order of their time the calls of
   each day stand under its heading with the number of its calls in the
   filter. A press anywhere on a row opens its call (DSP-02).
-%table.calls-table{ data: { controller: "waiting call-rows", action: "click->call-rows#open" } }
+%table.calls-table{ data: { controller: "waiting row-link", action: "click->row-link#open" } }
   %thead
     %tr
       %th.time= column_link t(".time"), "received_at"

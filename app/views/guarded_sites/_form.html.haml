@@ -1,48 +1,54 @@
-= form_with model: site, class: "form",
+-#
+  #182: the form of a site in the panel; the bar at its foot finishes it,
+  always in view. A refused form opens at its first wrong field.
+- marks = ->(field) { field_marks(site, field, GuardedSitesController::FIELDS) }
+= form_with model: site, class: "thing-panel form",
   data: { controller: "check", action: "focusout->check#leave input->check#mend" } do |form|
-  = render "error_summary", form: form, record: site
-  .form-card.form
+  .panel-body
+    = render "panel_head", title: site.persisted? ? t(".edit_title") : t(".new_title")
+    = render "error_summary", form: form, record: site
     .field
       = form.label :contract_number
       %span.hint{ id: form.field_id(:contract_number, :hint) }= t(".hints.contract_number")
       = field_error(site, :contract_number)
       = form.text_field :contract_number, class: "code", data: field_check(GuardedSite, :contract_number),
-        aria: { describedby: field_description(site, :contract_number) }
+        **marks.call(:contract_number)
     .field
       = form.label :name
       %span.hint{ id: form.field_id(:name, :hint) }= t(".hints.name")
       = field_error(site, :name)
-      = form.text_field :name, aria: { describedby: field_description(site, :name) }
+      = form.text_field :name, **marks.call(:name)
     .field
       = form.label :client_name, t(".client")
       %span.hint{ id: form.field_id(:client_name, :hint) }= t(".hints.client_name")
       = field_error(site, :client_name)
-      = form.text_field :client_name, aria: { describedby: field_description(site, :client_name) }
+      = form.text_field :client_name, **marks.call(:client_name)
     = render "address_picker", form: form, site: site
     - %i[ site_type district contract_status ].each do |attribute|
       .field
         = form.label attribute
         %span.hint{ id: form.field_id(attribute, :hint) }= t(".hints.#{attribute}")
         = field_error(site, attribute)
-        = form.select attribute, enum_options(GuardedSite, attribute), {},
-          aria: { describedby: field_description(site, attribute) }
+        = form.select attribute, enum_options(GuardedSite, attribute), {}, **marks.call(attribute)
     .field
       = form.label :keyholder_phone
       %span.hint{ id: form.field_id(:keyholder_phone, :hint) }= t(".hints.keyholder_phone")
       = field_error(site, :keyholder_phone)
       = form.telephone_field :keyholder_phone, class: "phone", data: field_check(GuardedSite, :keyholder_phone),
-        aria: { describedby: field_description(site, :keyholder_phone) }
+        **marks.call(:keyholder_phone)
     .field
       = form.label :contract_start_date
       %span.hint{ id: form.field_id(:contract_start_date, :hint) }= t(".hints.contract_start_date")
       = field_error(site, :contract_start_date)
-      = form.date_field :contract_start_date, aria: { describedby: field_description(site, :contract_start_date) }
+      = form.date_field :contract_start_date, **marks.call(:contract_start_date)
     .field
       = form.label :access_notes do
         = t(".access_notes")
         %span.optional= t("common.optional")
       %span.hint{ id: form.field_id(:access_notes, :hint) }= t(".hints.access_notes")
       = field_error(site, :access_notes)
-      = form.text_area :access_notes, rows: 3, aria: { describedby: field_description(site, :access_notes) }
-    %div
-      = form.submit t(site.persisted? ? ".save" : ".create"), class: "button"
+      = form.text_area :access_notes, rows: 3, **marks.call(:access_notes)
+  .panel-bar
+    = form.submit t(site.persisted? ? ".save" : ".create"), class: "button"
+    = link_to t(".cancel"), site.persisted? ? guarded_sites_path(site: site.id) : guarded_sites_path,
+      class: "button button-secondary"

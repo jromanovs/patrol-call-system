@@ -14,6 +14,7 @@ ru:
         accepted: "%{car} в пути"
         on_scene: "%{car} на месте"
     index:
+      panel: Объект
       title: Охраняемые объекты
       new: Добавить объект
       search_hint: Номер договора, название, клиент или адрес, не менее 2 символов
@@ -30,35 +31,36 @@ ru:
       district: Район
       contract_status: Статус договора
       start: Начало
-    show:
-      confirm_delete: Удалить объект %{name}?
+    panel:
       address_marked: В адресном регистре этот адрес имеет статус «%{status}»; уточните адрес у клиента.
-      contract_number: Номер договора
-      client: Клиент
-      address: Адрес
-      type: Тип
-      district: Район
-      keyholder_phone: Телефон ответственного лица
-      contract: Договор
-      contract_start: Начало договора
-      access_notes: Описание доступа
       location: Расположение
       on_big_map: Показать на главной карте
-      calls: Вызовы
-      count:
+      client: Клиент
+      type: Тип
+      keyholder_phone: Телефон ответственного лица
+      access_notes: Описание доступа
+      contract: Договор
+      contract_since: "%{status} с %{day}"
+      position: Координаты
+      calls:
         one: "%{count} вызов"
         few: "%{count} вызова"
         many: "%{count} вызовов"
         other: "%{count} вызова"
-      received: Поступил
-      call: Вызов
-      priority: Приоритет
-      status: Статус
-    new:
-      title: Новый объект
-    edit:
-      title: Изменение объекта %{name}
+      all_calls:
+        one: "Все вызовы объекта (%{count})"
+        few: "Все вызовы объекта (%{count})"
+        many: "Все вызовы объекта (%{count})"
+        other: "Все вызовы объекта (%{count})"
+      ask: Удалить объект %{name}?
+      removed: Удаляются его запись и договор %{contract}. Это действие необратимо.
+      keep: Оставить объект
+      delete: Удалить объект
+      suspend: Приостановить договор
     form:
+      edit_title: Изменить объект
+      new_title: Новый объект
+      cancel: Отмена
       client: Клиент
       access_notes: Описание доступа
       create: Создать объект

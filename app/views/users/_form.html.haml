@@ -1,28 +1,34 @@
-= form_with model: user, class: "form" do |form|
-  = render "error_summary", form: form, record: user
-  .form-card.form
+-#
+  #182: the form of a user in the panel; the bar at its foot finishes it,
+  always in view. A refused form opens at its first wrong field.
+- order = %i[ name email_address role patrol_car_id password active ]
+- marks = ->(field) { field_marks(user, field, order) }
+= form_with model: user, class: "thing-panel form" do |form|
+  .panel-body
+    = render "panel_head", title: user.persisted? ? t(".edit_title", name: user.name) : t(".new_title")
+    = render "error_summary", form: form, record: user
     .field
       = form.label :name
       %span.hint{ id: form.field_id(:name, :hint) }= t(".hints.name")
       = field_error(user, :name)
-      = form.text_field :name, required: true, maxlength: 100, aria: { describedby: field_description(user, :name) }
+      = form.text_field :name, required: true, maxlength: 100, **marks.call(:name)
     .field
       = form.label :email_address, t(".email_address")
       %span.hint{ id: form.field_id(:email_address, :hint) }= t(".hints.email_address")
       = field_error(user, :email_address)
       = form.email_field :email_address, required: true,
-        aria: { describedby: field_description(user, :email_address) }
+        **marks.call(:email_address)
     .field
       = form.label :role
       %span.hint{ id: form.field_id(:role, :hint) }= t(".hints.role")
       = field_error(user, :role)
-      = form.select :role, enum_options(User, :role), {}, aria: { describedby: field_description(user, :role) }
+      = form.select :role, enum_options(User, :role), {}, **marks.call(:role)
     .field
       = form.label :patrol_car_id, t(".car")
       %span.hint{ id: form.field_id(:patrol_car_id, :hint) }= t(".hints.patrol_car_id")
       = field_error(user, :patrol_car_id)
       = form.collection_select :patrol_car_id, PatrolCar.order(:call_sign), :id, :call_sign,
-        { include_blank: t(".no_car") }, aria: { describedby: field_description(user, :patrol_car_id) }
+        { include_blank: t(".no_car") }, **marks.call(:patrol_car_id)
     -# USR-08: an existing user's password has a dialog of its own.
     - unless user.persisted?
       .field
@@ -30,12 +36,15 @@
         %span.hint{ id: form.field_id(:password, :hint) }= t(".hints.password")
         = field_error(user, :password)
         = form.password_field :password, autocomplete: "new-password", maxlength: 72,
-          aria: { describedby: field_description(user, :password) }
+          **marks.call(:password)
     - if user.persisted?
       .field.field-checkbox
-        = form.check_box :active, aria: { describedby: field_description(user, :active) }
+        = form.check_box :active, **marks.call(:active)
         %span.field-text
           = form.label :active
           %span.hint{ id: form.field_id(:active, :hint) }= t(".hints.active")
-    %div
-      = form.submit class: "button"
+    - if user.persisted?
+      = render "users/password", user: user
+  .panel-bar
+    = form.submit t(user.persisted? ? ".save" : ".create"), class: "button"
+    = link_to t(".cancel"), user.persisted? ? users_path(user: user.id) : users_path, class: "button button-secondary"

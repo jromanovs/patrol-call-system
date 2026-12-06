@@ -1,31 +1,37 @@
 - content_for(:title, "#{t('.title')} — Patrol Call System")
-.page-heading
-  %h1= t(".title")
-  = link_to t(".new"), new_user_path, class: "button"
-
-%table.data-table
-  %thead
-    %tr
-      %th= t(".name")
-      %th= t(".email_address")
-      %th= t(".role")
-      %th= t(".active")
-      %th= t(".last_sign_in")
-      %th
-        %span.visually-hidden= t("common.actions")
-  %tbody
-    - @users.each do |user|
-      %tr
-        %td.user-cell{ data: { label: t(".name") } }
-          = avatar(user, aria: { hidden: "true" })
-          = link_to user.name, edit_user_path(user)
-        %td{ data: { label: t(".email_address") } }= user.email_address
-        %td{ data: { label: t(".role") } }
-          = [ enum_name(User, :role, user.role), user.patrol_car&.call_sign ].compact.join(" · ")
-        %td{ data: { label: t(".active") } }= user.active? ? t(".is_active") : t(".is_inactive")
-        %td.numeric{ data: { label: t(".last_sign_in") } }
-          = user.last_signed_in_at ? l(user.last_signed_in_at) : "—"
-        %td{ data: { label: t("common.actions") } }
-          = button_to t("common.delete"), user_path(user), method: :delete,
-            class: "button button-secondary button-small",
-            form: { data: { turbo_confirm: t(".confirm_delete", name: user.name) } }
+-# #182: the list of users, with a user or its form in the panel beside it.
+- content_for :head do
+  = turbo_refreshes_with method: :morph, scroll: :preserve
+- forming = action_name.in?(%w[ new edit create update ])
+.panel-screen
+  .panel-list
+    .page-heading.panel-heading
+      %h1= t(".title")
+      = render "add_command", label: t(".new"), path: new_user_path, open: forming
+    %table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
+      %thead
+        %tr
+          %th= t(".name")
+          %th= t(".email_address")
+          %th= t(".role")
+          %th= t(".active")
+          %th= t(".last_sign_in")
+      %tbody
+        - @users.each do |user|
+          %tr{ aria: { current: ("true" if user == @shown) } }
+            %td.user-cell{ data: { label: t(".name") } }
+              = avatar(user, aria: { hidden: "true" })
+              = link_to user.name, users_path(user: user.id), class: "thing-link",
+                data: { thing: user.id, turbo_action: "replace" }
+            %td{ data: { label: t(".email_address") } }= user.email_address
+            %td{ data: { label: t(".role") } }
+              = [ enum_name(User, :role, user.role), user.patrol_car&.call_sign ].compact.join(" · ")
+            %td{ data: { label: t(".active") } }= user.active? ? t(".is_active") : t(".is_inactive")
+            %td.numeric{ data: { label: t(".last_sign_in") } }
+              = user.last_signed_in_at ? l(user.last_signed_in_at) : "-"
+  %aside#thing-panel{ aria: { label: t(".panel") },
+    data: { controller: "thing-panel", thing_panel_thing_value: (forming ? "form" : @shown&.id) } }
+    - if forming
+      = render "form", user: @user
+    - elsif @shown
+      = render "users/panel", user: @shown, asked: @asked

@@ -1,0 +1,39 @@
+-#
+  USR-01 ... USR-03, #182: a user beside the list; the bar offers Edit, and at
+  its far end Delete, or Make inactive for a user tied to calls or records.
+  The signed-in user has neither.
+- role = [ enum_name(User, :role, user.role), user.patrol_car&.call_sign ].compact.join(" · ")
+%section.thing-panel{ aria: { labelledby: "thing-panel-title" } }
+  .panel-body
+    = render "panel_head", title: user.name, close: users_path
+    %p.panel-place= user.email_address
+    %dl.details
+      %div
+        %dt= t(".role")
+        %dd= role
+      %div
+        %dt= t(".active")
+        %dd= user.active? ? t("users.index.is_active") : t("users.index.is_inactive")
+      %div
+        %dt= t(".last_sign_in")
+        %dd= user.last_signed_in_at ? l(user.last_signed_in_at) : "-"
+    - unless user.deletable?
+      %p.note= user.kept_reason
+  - if asked
+    .panel-ask{ role: "alert" }
+      %strong= t(".ask", name: user.name)
+      %span= t(".removed")
+    .panel-bar
+      = link_to t(".keep"), users_path(user: user.id), class: "button", data: { turbo_action: "replace" }
+      = button_to t(".delete"), user_path(user), method: :delete,
+        class: "button button-danger", form: { class: "panel-bar-end" }
+  - else
+    .panel-bar
+      = link_to t("common.edit"), edit_user_path(user), class: "button"
+      - unless user == Current.user
+        - if user.deletable?
+          = link_to t("common.delete"), users_path(user: user.id, ask: "delete"),
+            class: "button button-secondary panel-bar-end", data: { turbo_action: "replace" }
+        - elsif user.active?
+          = button_to t(".make_inactive"), user_path(user), method: :patch, params: { user: { active: "0" } },
+            class: "button button-secondary", form: { class: "panel-bar-end" }
