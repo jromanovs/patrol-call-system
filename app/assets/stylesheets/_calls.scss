@@ -55,11 +55,11 @@
     pointer-events: none;
   }
 
-  input {
-    box-sizing: border-box;
+  // Before the rule of every field, which pads both sides alike.
+  input[type="search"] {
     width: 100%;
-    min-height: 2.75rem;
-    padding-left: 2.25rem;
+    max-width: none;
+    padding-left: 2.5rem;
   }
 }
 
@@ -112,8 +112,8 @@
 }
 
 .filters-button {
+  gap: 0.375rem;
   anchor-name: --filters;
-  min-height: 2.75rem;
 }
 
 .day-field {
@@ -135,11 +135,11 @@
   box-shadow: 0 0.75rem 1.75rem rgb(31 35 40 / 18%);
 
   @supports (position-anchor: --filters) {
+    inset: auto;
     margin: 0.25rem 0 0;
     position-anchor: --filters;
-    top: anchor(bottom);
-    left: anchor(left);
-    position-try-fallbacks: flip-inline;
+    position-area: bottom span-left;
+    position-try-fallbacks: bottom span-right, flip-block;
   }
 
   fieldset {
@@ -231,7 +231,15 @@
   }
 
   // With the panel open, the handling time waits in the panel.
-  &:has(.call-panel) .calls-table :is(th, td):nth-child(8) {
+  &:has(.call-panel) .calls-table :is(th, td).handling {
+    display: none;
+  }
+}
+
+// Below 64 rem the handling time stays in the panel of the call, so that
+// the other columns keep the width of the window.
+@media (max-width: $folded) {
+  .calls-table :is(th, td).handling {
     display: none;
   }
 }
@@ -666,20 +674,30 @@ a.figure:hover {
       text-align: left;
     }
 
+    // The time, the site and the priority; the call; the rest.
     .call-line td.site {
       flex: 1 1 0;
       min-width: 0;
     }
 
+    .call-line td.priority {
+      order: 1;
+    }
+
     .call-line td.call {
       flex-basis: 100%;
+      order: 2;
+    }
+
+    .call-line :is(td.state, td.car, td.outcome, td.to-arrival) {
+      order: 3;
     }
 
     .call-line td.handling {
       display: none;
     }
 
-    .call-line td.arrival[data-unit]::after {
+    .call-line td.to-arrival[data-unit]::after {
       content: " " attr(data-unit);
     }
 

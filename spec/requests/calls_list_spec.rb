@@ -189,7 +189,7 @@ RSpec.describe "Calls list" do
       received(now - 25.minutes)
 
       row = rows(body).first
-      expect(row.css("td.car, td.outcome, td.arrival").map(&:text).map(&:squish)).to eq(%w[ - - - ])
+      expect(row.css("td.car, td.outcome, td.to-arrival").map(&:text).map(&:squish)).to eq(%w[ - - - ])
       expect(row.at_css("td.handling [data-waiting-target=minutes]").text.squish).to eq("25")
       expect(body.at_css("table.calls-table")["data-controller"].split).to include("waiting")
     end
