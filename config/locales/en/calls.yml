@@ -3,6 +3,37 @@
 # The labels of the filters stand in en.yml.
 en:
   calls:
+    # #183: what is going on now, the step between periods and the calls past their keeping.
+    now:
+      label: "Now:"
+      open:
+        one: "%{count} open call"
+        other: "%{count} open calls"
+      waiting:
+        one: "%{count} waits for a car"
+        other: "%{count} wait for a car"
+      free:
+        one: "%{count} of %{serving} cars in service free"
+        other: "%{count} of %{serving} cars in service free"
+      out:
+        one: "%{count} car out of service"
+        other: "%{count} cars out of service"
+      reports:
+        one: "%{count} report waits for closing"
+        other: "%{count} reports wait for closing"
+    period_step:
+      label: Periods
+      before:
+        one: "The day before"
+        other: "%{count} days before"
+      after:
+        one: "The day after"
+        other: "%{count} days after"
+    keep_old:
+      past:
+        one: "%{count} call is older than the %{months} months it is kept for."
+        other: "%{count} calls are older than the %{months} months they are kept for."
+      delete: Delete old calls
     # FLT-01, DEL-07: the kinds of calls by their names.
     kinds:
       alarm: Alarm

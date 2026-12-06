@@ -1,0 +1,5 @@
+-# #183: the line Now: what is going on at this moment, each part opening its list.
+%p.now
+  %strong= t(".label")
+  - now_parts.each do |words, path|
+    = link_to words, path

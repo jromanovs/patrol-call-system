@@ -1,0 +1,7 @@
+-# #183: a step to the period as long just before, and after it up to today.
+%nav.period-step{ aria: { label: t(".label") } }
+  - period_steps.each do |words, path|
+    - if path
+      = link_to words, path, class: "button button-secondary button-small"
+    - else
+      %span.button.button-secondary.button-small{ aria: { disabled: "true" } }= words
