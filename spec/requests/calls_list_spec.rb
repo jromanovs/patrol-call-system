@@ -293,6 +293,19 @@ RSpec.describe "Calls list" do
       expect(panel.at_css(".call-panel-actions a[href='#{new_call_closing_path(call)}']")["data-turbo-frame"]).to eq("modal")
     end
 
+    it "comes back to the screen of calls after a step taken in it, and to the board after one taken there",
+       :aggregate_failures do
+      step(call, 5) { |steps| steps.dispatch(car) }
+      panel = "http://www.example.com#{calls_path(status: 'open', call: call.id)}"
+
+      post call_arrival_path(call), headers: { "Referer" => panel }
+      expect(response).to redirect_to(panel)
+      post call_closing_path(call), params: { outcome: "other", note: "" }, headers: { "Referer" => panel }
+      expect(response).to redirect_to(panel)
+      post call_closing_path(call), params: { outcome: "other", note: "" }
+      expect([ response.location, flash[:alert] ]).to eq([ "http://www.example.com/", "The call is closed; no further steps" ])
+    end
+
     it "tells a closed call kept until its day and has no Delete then (DEL-06)", :aggregate_failures do
       step(call, 5) { |steps| steps.cancel("Client called back") }
       sign_in_as(create(:user, :supervisor))
