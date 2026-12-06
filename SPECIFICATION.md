@@ -656,7 +656,7 @@ Rows marked _(neg)_ or _(boundary)_ describe invalid or boundary input.
 
 ### 3.7 Calculations
 
-The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its filter (FLT-01); the old address of the statistics leads there with its filter. Four figures stand first, each beside the same figure for as many days just before the period: the number of calls, the average time to arrival, the share of false alarms among the closed calls and the calls accepted only after the last reminder (CRW-06). The values then stand as bars of their share of the largest. A press on the figure of the calls or of the false alarms, on a bar or on a day opens the list with that choice
+The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its filter (FLT-01); the old address of the statistics leads there with its filter. Four figures stand first, each beside the same figure for as many days just before the period: the number of calls, the average time to arrival, the share of false alarms among the closed calls and the calls accepted only after the last reminder (CRW-06). The values then stand as bars of their share of the largest. A press on the figure of the calls or of the false alarms, on a bar or on a day opens the list with that choice. Above the filter, whatever it is, the line _Now_ tells the open calls and how many of them wait for a car, the free cars of those in service, the cars out of service and the reports of crews that wait for closing, each opening its list; it follows the board without a reload (#183). Beside the count a step goes to the period as long just before, and just after up to today. Under the summary, for a supervisor and an administrator, a line tells how many calls are older than the period they are kept for, with _Delete old calls_ (BR-23, DEL-07); without such calls there is no line
 
 - **CALC-01** Calls by state and by outcome
   - Input data: Period (default: the last 30 days) and optionally the FLT-01 filters
@@ -675,7 +675,7 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 
 - **AUTH-01** Sign in with a password
   - Input data: `email_address`, `password`, the solved ALTCHA check
-  - Expected result: The board opens, or the crew screen for a crew user. `last_signed_in_at` is set
+  - Expected result: The board opens, or the crew screen for a crew user, or for a supervisor the view _Summary_ of the screen _Calls_ for the last 7 days (#183); every screen stays open to every role of the staff. `last_signed_in_at` is set
 - **AUTH-02** Sign in with a password _(neg)_
   - Input data: A wrong password, an unknown address, an inactive user, or no ALTCHA solution
   - Expected result: A wrong password, an unknown address and an inactive user all get the same message "Try another email address or password." A missing or wrong ALTCHA solution gets "Verification failed. Try again." Nobody is signed in
