@@ -1,215 +1,321 @@
 require "rails_helper"
 
+# #179: the screen Calls with its view List, the panel of a call and the
+# filter line shared with the view Summary (statistics_spec.rb).
 RSpec.describe "Calls list" do
   include_context "without the seeded records"
 
-  let(:site) { create(:guarded_site, name: "Warehouse No. 3") }
+  let(:site) { create(:guarded_site, name: "Warehouse No. 3", district: :north) }
   let(:car) { create(:patrol_car, call_sign: "P-12") }
-  let!(:call) { create(:alarm_call, guarded_site: site, alarm_type: :fire, sensor_zone: 7, received_at: Time.zone.local(2026, 10, 1, 9, 0)) }
+  let(:now) { Time.zone.local(2026, 12, 5, 19, 0) }
   let(:dispatcher) { create(:user, name: "Night Dispatcher") }
 
-  before { sign_in_as(create(:user)) }
-
-  def step(minute) = travel_to(Time.zone.local(2026, 10, 1, 9, minute)) { yield CallStep.new(call.reload, dispatcher) }
-
-  it "lists the calls with the count and a link to each call (DSP-01)", :aggregate_failures do
-    get calls_path
-
-    expect(response.parsed_body.at_css("#calls-list .count").text).to eq("1 call")
-    expect(response.parsed_body.at_css("td[data-label='Site'] a")["href"]).to eq(call_path(call))
+  before do
+    travel_to(now)
+    sign_in_as(dispatcher)
   end
 
-  it "filters in place and keeps the filter in the page address (DYN-06)", :aggregate_failures do
-    get calls_path, params: { status: "pending" }
-
-    form = response.parsed_body.at_css("form.filters")
-    expect(form["data-turbo-frame"]).to eq("calls-list")
-    expect(form.css("select[data-action='change->auto-submit#submit']").map { |select| select["name"] })
-      .to eq(%w[status priority kind district site_id car_id])
-    expect(response.parsed_body.at_css("turbo-frame#calls-list[data-turbo-action=advance] table")).to be_present
-    expect(response.parsed_body.at_css("#calls-list a.clear")["href"]).to eq(calls_path)
+  def body(**params)
+    get calls_path, params: params
+    response.parsed_body
   end
 
-  it "searches while typing and has no search button (DYN-06)", :aggregate_failures do
-    get calls_path
+  def received(at, **attributes) = create(:alarm_call, guarded_site: site, received_at: at, **attributes)
 
-    form = response.parsed_body.at_css("form.filters")
-    expect(form.at_css("input[type=search]")["data-action"]).to eq("input->auto-submit#submit")
-    expect(form.css("input[type=date]").map { |field| field["data-action"] }).to all(eq("change->auto-submit#submit"))
-    expect(form.css("input[type=submit], button[type=submit]")).to be_empty
+  def rows(page) = page.css("table.calls-table tbody tr.call-line")
+
+  # A step at its minute after the call; the clock comes back to now after it.
+  def step(call, minute)
+    travel_to(call.received_at + minute.minutes)
+    yield CallStep.new(call.reload, dispatcher)
+    travel_to(now)
   end
 
-  it "answers a filter with the list alone (DYN-06)", :aggregate_failures do
-    get calls_path, params: { q: "warehouse" }, headers: { "Turbo-Frame" => "calls-list" }
-
-    expect(response.parsed_body.at_css("turbo-frame#calls-list .count").text).to eq("1 call")
-    expect(response.parsed_body.at_css("header.site-header")).to be_nil
-  end
-
-  it "keeps the filter in the sort links; the first click on Received shows the oldest first (SRT-01)",
-     :aggregate_failures do
-    get calls_path, params: { status: "pending" }
-
-    links = response.parsed_body.css("#calls-list th a").to_h do |link|
-      [ link.text, Rack::Utils.parse_query(URI(link["href"]).query) ]
-    end
-    expect(links["Received"]).to eq("status" => "pending", "sort" => "received_at", "direction" => "asc")
-    expect(links["Priority"]).to eq("status" => "pending", "sort" => "priority", "direction" => "asc")
-    expect(links.keys).to eq(%w[ Received Priority Site Call Status Car Outcome Time Response ])
-  end
-
-  it "picks the accepted calls by their status, which the filter offers (FLT-01, UPD-12)", :aggregate_failures do
-    accepted = create(:alarm_call, guarded_site: site)
-    CallStep.new(accepted, create(:user)).dispatch(car)
-    CallStep.new(accepted, create(:user)).accept
-    CallStep.new(create(:alarm_call, guarded_site: site), create(:user)).dispatch(create(:patrol_car))
-
-    get calls_path, params: { status: "accepted" }
-
-    expect(response.parsed_body.css("select[name=status] option").map(&:text)).to include("Accepted")
-    expect(response.parsed_body.css("#calls-list td[data-label='Site'] a").map { |link| link["href"] })
-      .to eq([ call_path(accepted) ])
-  end
-
-  it "says when no call matches and offers the reset (FLT-03)", :aggregate_failures do
-    get calls_path, params: { status: "closed" }
-
-    expect(response.parsed_body.at_css("#calls-list").text).to include("No calls match the filter")
-    expect(response.parsed_body.at_css("#calls-list a.clear")["href"]).to eq(calls_path)
-  end
-
-  it "asks for 2 characters and keeps the whole list for a shorter text (FLT-01)", :aggregate_failures do
-    get calls_path, params: { q: "w" }
-
-    expect(response.parsed_body.at_css("#calls-list .field-error").text).to eq("Enter at least 2 characters")
-    expect(response.parsed_body.at_css("#calls-list .count").text).to eq("1 call")
-  end
-
-  it "names a period whose start is after its end (FLT-02)" do
-    get calls_path, params: { from: "2026-10-02", to: "2026-10-01" }
-
-    expect(response.parsed_body.at_css("#calls-list .field-error").text).to eq("Period start is after period end")
-  end
-
-  it "gives every filter a label and a hint (DSP-04)" do
-    get calls_path
-
-    expect(fields_without_label_or_hint(response.parsed_body)).to be_empty
-  end
-
-  describe "the times of a call (DSP-01)" do
-    def row
-      get calls_path
-      response.parsed_body.at_css("#calls-list tbody tr")
+  describe "pages of 25 rows with a heading for each day" do
+    before do
+      163.times { |index| received(now - (index * 4).hours - 1.minute) }
     end
 
-    it "shows the handling time and the response time of a finished call", :aggregate_failures do
-      step(5) { |steps| steps.dispatch(car) }
-      step(17, &:arrive)
-      step(30) { |steps| steps.close("false_alarm", "") }
+    it "shows 25 rows, the count with its dates and a pager", :aggregate_failures do
+      page = body
 
-      cells = row
-      expect(cells.at_css("td[data-label=Time]").text.squish).to eq("30 min")
-      expect(cells.at_css("td[data-label=Time] [data-waiting-target]")).to be_nil
-      expect(cells.at_css("td[data-label=Response]").text.squish).to eq("17.0 min")
+      expect(rows(page).size).to eq(25)
+      expect(page.at_css("p.count").text.squish).to eq("163 calls, 06.11.2026 to 05.12.2026")
+      expect(page.at_css("nav.pager .pager-rows").text.squish).to eq("Rows 1 to 25 of 163")
+      expect(page.css("nav.pager a").map(&:text)).to eq(%w[ 2 3 7 Next ])
+      expect(page.at_css("nav.pager [aria-current=page]").text).to eq("1")
     end
 
-    it "recounts the handling time of an active call every minute in the browser (DYN-03)", :aggregate_failures do
-      cells = travel_to(Time.zone.local(2026, 10, 1, 9, 25)) { row }
+    it "shows the last page with what is left, and Previous", :aggregate_failures do
+      page = body(page: "7")
 
-      expect(cells.at_css("td[data-label=Time]").text.squish).to eq("25 min")
-      expect(cells.at_css("td[data-label=Time] [data-waiting-target=minutes]")["data-received-at"])
-        .to eq(call.received_at.iso8601)
-      expect(cells.at_css("td[data-label=Response]").text.squish).to eq("—")
-      expect(response.parsed_body.at_css("#calls-list table")["data-controller"]).to eq("waiting")
+      expect(rows(page).size).to eq(13)
+      expect(page.at_css("nav.pager .pager-rows").text.squish).to eq("Rows 151 to 163 of 163")
+      expect(page.css("nav.pager a").first.text).to eq("Previous")
+      expect(rows(body(page: "99")).size).to eq(13)
+    end
+
+    it "heads each day of the page with its name and its calls in the filter", :aggregate_failures do
+      headings = body.css("table.calls-table tbody th.day").map { |cell| cell.text.squish }
+
+      expect(headings.first).to eq("Saturday 05.12.2026, 5 calls")
+      expect(headings.second).to eq("Friday 04.12.2026, 6 calls")
+      expect(body.at_css("table.calls-table tbody tr.call-line td.time").text.squish).to eq("18:59")
+    end
+
+    it "keeps the filter in the links of the pager" do
+      link = body(status: "pending").at_css("nav.pager a")
+
+      expect(Rack::Utils.parse_query(URI(link["href"]).query)).to eq("status" => "pending", "page" => "2")
     end
   end
 
-  describe "the call page (DSP-02)" do
-    let(:details) do
-      get call_path(call)
-      response.parsed_body.css("dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
+  describe "the filter line" do
+    let!(:call) { received(now - 2.hours, alarm_type: :fire, sensor_zone: 7) }
+
+    it "applies a change at once and keeps it in the page address (DYN-06)", :aggregate_failures do
+      page = body
+      form = page.at_css("form.call-filter")
+
+      expect(form["data-controller"]).to eq("auto-submit")
+      expect(form["data-turbo-action"]).to eq("replace")
+      expect(page.at_css("meta[name='turbo-refresh-method']")["content"]).to eq("morph")
+      expect(form.at_css("input[type=search][name=q]")["data-action"]).to eq("input->auto-submit#submit")
+      expect(form.css("input[type=radio], input[type=checkbox], input[type=date]").map { |field| field["data-action"] }.uniq)
+        .to eq([ "change->auto-submit#submit" ])
+      expect(form.css("input[type=submit], button[type=submit]")).to be_empty
     end
 
-    it "shows the attributes, the timeline with the minutes between steps and the people", :aggregate_failures do
-      step(5) { |steps| steps.dispatch(car) }
-      step(7, &:accept)
-      step(17, &:arrive)
+    it "offers the periods, the states and the four groups of Filters", :aggregate_failures do
+      form = body.at_css("form.call-filter")
 
-      expect(details["Accepted"]).to eq("01.10.2026 09:07, 2 min after dispatch")
-      expect(details).to include("Call" => "Alarm: fire, Zone 7", "Site" => "Warehouse No. 3", "Car" => "P-12",
-                                 "Dispatched by" => "Night Dispatcher", "Status" => "On scene")
-      expect(details["Received"]).to eq("01.10.2026 09:00")
-      expect(details["Dispatched"]).to eq("01.10.2026 09:05, 5 min after receipt")
-      expect(details["Arrived"]).to eq("01.10.2026 09:17, 12 min after dispatch; response time 17.0 min")
+      expect(form.css("input[name=period]").map { |field| field["value"] }).to eq(%w[ today 7 30 chosen ])
+      expect(form.at_css("input[name=period][checked]")["value"]).to eq("30")
+      expect(form.css("input[name=status]").map { |field| field["value"] }).to eq([ "", "open", "closed", "cancelled" ])
+      expect(form.css(".filter-sheet fieldset legend").map(&:text)).to eq([ "Priority", "Kind of call", "District", "Outcome" ])
+      expect(form.at_css("button[popovertarget=filter-sheet]").text.squish).to eq("Filters")
     end
 
-    it "shows where the crew's phone was at its steps, or that it is unknown (DSP-02, CRW-07)", :aggregate_failures do
-      # #178: the crew closes, as before the setting of who closes.
+    it "shows each filter set as a tag that removes it, and one Clear filters", :aggregate_failures do
+      page = body(district: %w[ north ], priority: %w[ critical high ], q: "ware")
+
+      tags = page.css(".chosen a.tag").to_h { |tag| [ tag.text.squish, Rack::Utils.parse_nested_query(URI(tag["href"]).query) ] }
+      expect(tags.keys).to eq([ "Search: ware", "Priority: Critical, High", "District: North" ])
+      expect(tags["District: North"]).to eq("q" => "ware", "priority" => %w[ critical high ])
+      expect(page.at_css(".chosen a.clear")["href"]).to eq(calls_path)
+      expect(page.at_css("button[popovertarget=filter-sheet]").text.squish).to eq("Filters, 2 set")
+    end
+
+    it "finds the calls of all the chosen values of a group", :aggregate_failures do
+      received(now - 3.hours, priority: :low)
+      received(now - 4.hours, priority: :normal)
+
+      expect(rows(body(priority: %w[ critical low ])).size).to eq(2)
+      expect(rows(body(priority: "low")).size).to eq(1)
+    end
+
+    it "picks the open calls by the state Open, and still a status by its name (FLT-01)", :aggregate_failures do
+      closed = received(now - 3.hours)
+      step(closed, 1) { |steps| steps.cancel("Client called back") }
+
+      expect(rows(body(status: "open")).map { |row| row.at_css("a.call-link")["data-call"] }).to eq([ call.id.to_s ])
+      expect(rows(body(status: "cancelled")).map { |row| row.at_css("a.call-link")["data-call"] }).to eq([ closed.id.to_s ])
+      expect(rows(body(status: "pending")).size).to eq(1)
+    end
+
+    it "takes today, 7 days and a chosen period of whole days in Riga time (FLT-02)", :aggregate_failures do
+      received(Time.zone.local(2026, 12, 4, 23, 59))
+      received(Time.zone.local(2026, 11, 28, 0, 0))
+
+      expect(body(period: "today").at_css("p.count").text.squish).to eq("1 call, 05.12.2026")
+      expect(body(period: "7").at_css("p.count").text.squish).to eq("2 calls, 29.11.2026 to 05.12.2026")
+      expect(body(from: "2026-11-28", to: "2026-11-28").at_css("p.count").text.squish).to eq("1 call, 28.11.2026")
+      expect(body(from: "2026-11-28", to: "2026-11-28").at_css("input[name=period][checked]")["value"]).to eq("chosen")
+    end
+
+    it "names a period whose start is after its end and leaves the period out (FLT-02)", :aggregate_failures do
+      page = body(from: "2026-12-05", to: "2026-12-01")
+
+      expect(page.at_css(".field-error").text).to eq("Period start is after period end")
+      expect(page.at_css("p.count").text.squish).to eq("1 call")
+    end
+
+    it "asks for 2 characters and keeps the whole list for a shorter text (FLT-01)", :aggregate_failures do
+      page = body(q: "w")
+
+      expect(page.at_css(".field-error").text).to eq("Enter at least 2 characters")
+      expect(rows(page).size).to eq(1)
+    end
+
+    it "says what was looked for when nothing matches and offers a wider period and Clear filters (FLT-03)",
+       :aggregate_failures do
+      page = body(q: "Kalnciema 999", period: "today")
+
+      expect(page.at_css(".nothing-found h2").text).to eq("No calls match the filter")
+      expect(page.at_css(".nothing-found p").text.squish).to eq('Looked for: Search: Kalnciema 999; Period: Today.')
+      expect(page.css(".nothing-found a").to_h { |link| [ link.text, link["href"] ] })
+        .to eq("Last 7 days" => calls_path(q: "Kalnciema 999", period: "7"), "Clear filters" => calls_path)
+      expect(page.at_css("table.calls-table")).to be_nil
+    end
+
+    it "offers all the calls since the first as the period wider than 30 days" do
+      received(Time.zone.local(2026, 6, 1, 8, 0))
+
+      link = body(q: "nothing like it").at_css(".nothing-found a")
+      expect([ link.text, link["href"] ]).to eq([ "Since 01.06.2026",
+                                                  calls_path(q: "nothing like it", from: "2026-06-01", to: "2026-12-05") ])
+    end
+
+    it "gives every field of the filter a label and a hint (DSP-04)" do
+      expect(fields_without_label_or_hint(body)).to be_empty
+    end
+  end
+
+  describe "a row" do
+    it "tells the time, the site with its number, the call, the priority, the state, the car, the outcome and the minutes",
+       :aggregate_failures do
+      call = received(now - 30.minutes, alarm_type: :fire, sensor_zone: 7)
+      step(call, 5) { |steps| steps.dispatch(car) }
+      step(call, 17, &:arrive)
+      step(call, 30) { |steps| steps.close("false_alarm", "") }
+
+      cells = rows(body).first.css("td").map { |cell| cell.text.squish }
+      expect(cells).to eq([ "18:30", "#{site.contract_number} Warehouse No. 3", "Alarm: fire, Zone 7", "Normal", "Closed",
+                            "P-12", "False alarm", "30", "17.0" ])
+    end
+
+    it "puts a dash in an empty cell and counts the minutes of an open call in the browser (DYN-03)", :aggregate_failures do
+      received(now - 25.minutes)
+
+      row = rows(body).first
+      expect(row.css("td.car, td.outcome, td.arrival").map(&:text).map(&:squish)).to eq(%w[ - - - ])
+      expect(row.at_css("td.handling [data-waiting-target=minutes]").text.squish).to eq("25")
+      expect(body.at_css("table.calls-table")["data-controller"]).to eq("waiting")
+    end
+
+    it "marks an SOS, an arrival far from the site and an acceptance after the last reminder", :aggregate_failures do
+      sos = create(:sos_call, raised_by: car, received_at: now - 10.minutes)
+      late = received(now - 40.minutes)
+      step(late, 1) { |steps| steps.dispatch(create(:patrol_car)) }
+      step(late, 7, &:accept)
+      far = received(now - 50.minutes)
+      create(:step_position, call: far, distance: 240)
+
+      marks = rows(body).to_h { |row| [ row.at_css("a.call-link")["data-call"].to_i, row ] }
+      expect(marks[sos.id].at_css(".sos-label").text).to eq("SOS")
+      expect(marks[late.id]["class"]).to include("marked")
+      expect(marks[late.id].at_css(".call-mark").text.squish).to eq("Accepted after the reminders")
+      expect(marks[far.id].at_css(".call-mark").text.squish).to eq("Arrived 240 m from the site")
+    end
+
+    it "opens the call in the panel by an address that names it and keeps the filter", :aggregate_failures do
+      call = received(now - 30.minutes)
+
+      link = rows(body(status: "open")).first.at_css("a.call-link")
+      expect(link["href"]).to eq(calls_path(status: "open", call: call.id))
+      expect(link["data-turbo-action"]).to eq("replace")
+    end
+
+    it "keeps the sort links with the filter; the first click on Time shows the oldest first (SRT-01)",
+       :aggregate_failures do
+      received(now - 30.minutes)
+
+      links = body(status: "pending").css("table.calls-table th a").to_h do |link|
+        [ link.text.squish, Rack::Utils.parse_query(URI(link["href"]).query) ]
+      end
+      expect(links["Time"]).to eq("status" => "pending", "sort" => "received_at", "direction" => "asc")
+      expect(links.keys).to eq([ "Time", "Site", "Call", "Priority", "State", "Car", "Outcome", "Handling, min",
+                                 "To arrival, min" ])
+    end
+
+    it "shows the day with the time, and no day headings, in another order than by time", :aggregate_failures do
+      received(now - 30.minutes)
+
+      page = body(sort: "priority")
+      expect(page.at_css("th.day")).to be_nil
+      expect(rows(page).first.at_css("td.time").text.squish).to eq("05.12.2026 18:30")
+    end
+  end
+
+  describe "the panel of a call (DSP-02)" do
+    let(:call) { received(Time.zone.local(2026, 12, 5, 9, 0), alarm_type: :fire, sensor_zone: 7) }
+
+    def panel
+      get calls_path(call: call.id)
+      response.parsed_body.at_css("#call-panel")
+    end
+
+    def steps = panel.css("ol.call-steps li").map { |item| item.css("time, .step-words, .step-after").map { |part| part.text.squish } }
+
+    def details = panel.css("dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
+
+    it "stands beside the list and tells the site, the address, the call and its state", :aggregate_failures do
+      page = body(call: call.id)
+
+      expect(page.at_css("table.calls-table")).to be_present
+      expect(page.at_css("#call-panel h2").text.squish).to eq("Warehouse No. 3")
+      expect(page.at_css("#call-panel .call-panel-what").text.squish).to eq("Normal. Alarm: fire, Zone 7. Pending.")
+      expect(page.at_css("#call-panel a.close-panel")["href"]).to eq(calls_path)
+      expect(page.at_css("tr.call-line[aria-current=true] a.call-link")["data-call"]).to eq(call.id.to_s)
+    end
+
+    it "lists the steps with their times, who made each and how long after the call", :aggregate_failures do
+      step(call, 5) { |steps| steps.dispatch(car) }
+      step(call, 7, &:accept)
+      step(call, 17, &:arrive)
+
+      expect(steps).to eq([ [ "09:00", "Received, registered by #{call.registered_by.name}", "0 min" ],
+                            [ "09:05", "P-12 sent by Night Dispatcher", "5 min" ],
+                            [ "09:07", "Accepted by the crew of P-12", "7 min" ],
+                            [ "09:17", "Arrived", "17 min" ] ])
+      expect(details).to include("Received" => "05.12.2026 09:00", "Car" => "P-12", "Response time" => "17.0 min")
+    end
+
+    it "tells where the crew's phone was at its steps, or that it is unknown (CRW-07)", :aggregate_failures do
       Setting.current.update!(closer: "crew")
       crew = create(:user, :crew, name: "Demo Crew", patrol_car: car)
-      step(5) { |steps| steps.dispatch(car) }
+      step(call, 5) { |steps| steps.dispatch(car) }
       CallStep.new(call.reload, crew).arrive(position: { latitude: "56.9522", longitude: "24.104642", accuracy: "12" })
       CallStep.new(call.reload, crew).close("other", "", position: {})
 
       expect(details["Arrival position"]).to eq("111 m from the site · accuracy 12 m (56.952200, 24.104642) · Demo Crew")
       expect(details["Closing position"]).to eq("Position unknown · Demo Crew")
-      expect(details.keys & [ "Arrived", "Arrival position", "Closed", "Closing position" ])
-        .to eq([ "Arrived", "Arrival position", "Closed", "Closing position" ])
+      expect(steps.last[1]).to eq("Closed by Demo Crew: Other")
     end
 
-    it "shows a position farther than 200 m from the site as a warning (CRW-09)", :aggregate_failures do
-      crew = create(:user, :crew, name: "Demo Crew", patrol_car: car)
-      create(:step_position, call:, user: crew, latitude: 56.9612, longitude: 24.1302, accuracy: 12, distance: 1412)
+    it "offers the actions of the board for an open call", :aggregate_failures do
+      step(call, 5) { |steps| steps.dispatch(car) }
+      step(call, 7, &:arrive)
 
-      expect(details["Arrival position"])
-        .to eq("1 412 m from the site — farther than 200 m · accuracy 12 m (56.961200, 24.130200) · Demo Crew")
-      expect(response.parsed_body.at_css("dl.details dd .arrival[data-arrival=far]").text).to start_with("1\u00a0412 m")
+      actions = panel.css(".call-panel-actions a, .call-panel-actions button").map { |action| action.text.squish }
+      expect(actions).to include("Close", "Send another car", "Edit", "Cancel")
+      expect(panel.at_css(".call-panel-actions a[href='#{new_call_closing_path(call)}']")["data-turbo-frame"]).to eq("modal")
     end
 
-    it "shows a Close farther than 200 m from the site as a warning too, after a near Arrival (CRW-09)",
-       :aggregate_failures do
-      crew = create(:user, :crew, name: "Demo Crew", patrol_car: car)
-      create(:step_position, call:, user: crew, distance: 40)
-      create(:step_position, call:, user: crew, step: :closing, latitude: 56.9612, longitude: 24.1302, distance: 1412)
+    it "tells a closed call kept until its day and has no Delete then (DEL-06)", :aggregate_failures do
+      step(call, 5) { |steps| steps.cancel("Client called back") }
+      sign_in_as(create(:user, :supervisor))
 
-      expect(details["Closing position"]).to start_with("1 412 m from the site — farther than 200 m")
-      expect(response.parsed_body.css("dl.details dd .arrival[data-arrival=far]").size).to eq(1)
+      expect(panel.at_css(".kept-until").text.squish).to eq("Kept until 04.12.2028")
+      expect(panel.css("button").map(&:text)).not_to include("Delete")
     end
 
-    it "shows the status as a label" do
+    it "opens also at the old address of the call" do
       get call_path(call)
 
-      expect(response.parsed_body.at_css("dl.details .status-label.status-pending")&.text).to eq("Pending")
+      expect(response.parsed_body.at_css("#call-panel h2").text.squish).to eq("Warehouse No. 3")
     end
 
-    it "counts the closing from the arrival and the whole call from receipt", :aggregate_failures do
-      step(5) { |steps| steps.dispatch(car) }
-      step(17, &:arrive)
-      step(30) { |steps| steps.close("false_alarm", "") }
-
-      expect(details["Closed"]).to eq("01.10.2026 09:30, 13 min later")
-      expect(details["Total"]).to eq("30 min")
+    it "is empty without a call, and in the view Summary" do
+      expect(body.at_css("#call-panel").children.select(&:element?)).to be_empty
+      expect(body(view: "summary", call: call.id).at_css("#call-panel section")).to be_nil
     end
+  end
 
-    it "counts an active call until now" do
-      travel_to(Time.zone.local(2026, 10, 1, 9, 25)) { details }
+  it "has no Delete old calls, which the account menu holds for who may delete" do
+    sign_in_as(create(:user, :supervisor))
 
-      expect(details["Total"]).to eq("25 min so far")
-    end
-
-    it "counts a cancellation after dispatch from the dispatch" do
-      step(5) { |steps| steps.dispatch(car) }
-      step(10) { |steps| steps.cancel("Client called back") }
-
-      expect(details["Cancelled"]).to eq("01.10.2026 09:10, 5 min later")
-    end
-
-    it "drops the seconds in the step and in the total alike", :aggregate_failures do
-      travel_to(call.received_at + 29.minutes + 40.seconds) { CallStep.new(call, dispatcher).cancel("Client called back") }
-
-      expect(details["Cancelled"]).to eq("01.10.2026 09:29, 29 min later")
-      expect(details["Total"]).to eq("29 min")
-    end
+    expect(body.at_css("main a[href='#{new_call_cleanup_path}']")).to be_nil
+    expect(response.parsed_body.at_css(".account-menu a[href='#{new_call_cleanup_path}']").text.squish).to eq("Delete old calls")
   end
 end
