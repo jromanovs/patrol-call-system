@@ -11,6 +11,10 @@ CI.run do
   step "Security: npm audit", "npm audit"
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
 
+  # #156: db/schema.rb is what the migrations make, and the Solid schema files
+  # what their gems install; none is written by hand.
+  step "Schema: files as the generators write them", "bin/schema-check"
+
   step "Stylesheets: Sass and PostCSS build", "bin/rails css:build"
   step "Tests", "bundle exec rspec"
 end

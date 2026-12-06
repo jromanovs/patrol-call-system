@@ -52,5 +52,9 @@ jobs:
       - name: Prettier for the Markdown check
         run: npm install --global prettier@3.8.3
 
+      # The checkout takes one record; the schema check compares with main (#156).
+      - name: The base branch for the schema check
+        run: git fetch --no-tags --depth=1 origin "+refs/heads/main:refs/remotes/origin/main"
+
       - name: All checks (bin/ci, the same as before every commit)
         run: bin/ci
