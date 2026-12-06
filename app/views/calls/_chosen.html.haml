@@ -1,0 +1,10 @@
+-# #179: each filter that is set, as a tag that removes it, and one Clear filters.
+- tags = chosen_tags
+- if tags.any? || !filters_cleared?
+  .chosen
+    - tags.each do |words, path|
+      = link_to path, class: "tag", aria: { label: t(".remove", filter: words) } do
+        = words
+        = outline_icon("x-mark", 14)
+    - unless filters_cleared?
+      = link_to t(".clear"), clear_path, class: "clear"

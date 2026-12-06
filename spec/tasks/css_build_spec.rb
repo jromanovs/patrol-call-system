@@ -78,7 +78,7 @@ RSpec.describe "css:build", type: :task do
     css = Rails.root.join("app/assets/builds/application.css").read
     expect(css).to include(".priority-label.priority-critical{", ".status-label.status-out-of-service{",
                            ".status-label.status-closed{", ".status-label.status-cancelled{")
-    expect(css).to include(".field .hint{", ".data-table:where(:not(.compact)) td:before{", ".board{", ".statistics{", ".map-canvas{")
+    expect(css).to include(".field .hint{", ".data-table:where(:not(.compact)) td:before{", ".board{", ".summary{", ".map-canvas{")
     # #168: a site of the map is a square with the sign of the state of its call.
     expect(css).to include(".map-marker[data-sign=waiting]{", ".map-marker[data-sign=going]:before{",
                            ".map-marker[data-sign=there]:before{", ".map-marker[data-sign=odd]:before{",

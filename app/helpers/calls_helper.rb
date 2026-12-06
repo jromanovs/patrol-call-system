@@ -24,8 +24,8 @@ module CallsHelper
   # (USR-10).
   def call_description(call)
     [ call.description.presence,
-      (t("calls.show.closing_note", text: call.closing_note) if call.closing_note.present?),
-      (t("calls.show.cancellation_reason", text: call.cancellation_reason) if call.cancellation_reason.present?) ].compact.join("\n")
+      (t("calls.panel.closing_note", text: call.closing_note) if call.closing_note.present?),
+      (t("calls.panel.cancellation_reason", text: call.cancellation_reason) if call.cancellation_reason.present?) ].compact.join("\n")
   end
 
   # CRW-08: directions by car to the site in Google Maps, in its app when the

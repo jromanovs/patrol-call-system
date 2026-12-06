@@ -1,0 +1,72 @@
+-#
+  DSP-02, #179: a call beside the list: its place, what and how urgent it
+  is, its steps with their times, who made each and how long after the call;
+  the actions of the board while it is open, the day it is kept until once
+  it is finished.
+- site = call.guarded_site
+- positions = call.step_positions.where(backup_id: nil).includes(:user).index_by(&:step)
+%section.call-panel{ aria: { labelledby: "call-panel-title" } }
+  .call-panel-head
+    %h2#call-panel-title{ tabindex: "-1" }= call.place
+    = link_to close_panel_path, class: "close-panel button button-secondary button-small",
+      data: { turbo_action: "replace" } do
+      = outline_icon("x-mark", 16)
+      = t(".close")
+  %p.call-panel-place= call_place_detail(call)
+  %p.call-panel-what
+    %strong #{enum_name(Call, :priority, call.priority)}.
+    #{[ call.summary, call.detail ].compact_blank.join(', ')}.
+    #{enum_name(Call, :status, call.status)}.
+  %ol.call-steps
+    - call_steps(call).each do |time, words|
+      %li
+        %time{ datetime: time.iso8601 }= step_time(call, time)
+        %span.step-words= words
+        %span.step-after= t("common.minutes", count: minutes_between(time, call.received_at))
+  - if call.status.in?(Call::ACTIVE)
+    .call-panel-actions
+      = render "calls/panel_actions", call: call
+  - elsif policy(call).destroy?
+    -# BR-23: within the period it is kept for, a call has no Delete.
+    - if call.kept?
+      %p.kept-until= t(".kept_until", day: l(call.kept_until))
+    - else
+      = button_to t("common.delete"), call_path(call), method: :delete, class: "button button-secondary",
+        form: { data: { turbo_confirm: t(".confirm_delete") } }
+  %dl.details
+    %div
+      %dt= t(".received")
+      %dd= l(call.received_at)
+    - if site
+      %div
+        %dt= t(".site")
+        %dd= link_to site.name, site
+    - else
+      = render "calls/sos_details", call: call
+    %div
+      %dt= t(".car")
+      %dd= call.patrol_car ? link_to(call.patrol_car.call_sign, call.patrol_car) : dash
+    = render "calls/step_position", position: positions["arrival"]
+    = render "calls/step_position", position: positions["closing"]
+    - if call.response_minutes
+      %div
+        %dt= t(".response_time")
+        -# 2.10, BR-22: a call its own car has not reached, but a further car has.
+        %dd= t(call.arrived_at ? "common.minutes" : ".to_first_car", count: decimal(call.response_minutes))
+    %div
+      %dt= t(".total")
+      %dd= t(call.status.in?(Call::ACTIVE) ? ".so_far" : "common.minutes", count: call.handling_minutes)
+    - if call.reported?
+      %div
+        %dt= t(".reported_note")
+        %dd= call.reported_note.presence || dash
+    %div
+      %dt= t(".outcome")
+      %dd= call.outcome ? enum_name(Call, :outcome, call.outcome) : dash
+    %div
+      %dt= t(".description")
+      %dd.multiline= call_description(call).presence || dash
+  - backups = call.backups.includes(:patrol_car, :sent_by).order(:sent_at, :id)
+  = render "calls/backups", call: call, backups: backups if backups.any?
+  - photos = call.photos.includes(:user).order(:id)
+  = render "calls/photos", call: call, photos: photos if photos.any?

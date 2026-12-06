@@ -17,27 +17,153 @@ en:
       cancel: Cancel
       send_another: Send another car
       release: Release
+    # #179: the screen of calls, its list and its summary.
     index:
       title: Calls
-      delete_old: Delete old calls
       register: Register call
+      views: Views
+      list: List
+      summary: Summary
+      panel: Call
       count:
         one: "%{count} call"
         other: "%{count} calls"
-      statistics: Statistics
-      received: Received
-      priority: Priority
+      days: "%{from} to %{to}"
+      day:
+        one: "%{name} %{day}, %{count} call"
+        other: "%{name} %{day}, %{count} calls"
+      looked_for: "Looked for: %{parts}."
+      since: Since %{day}
+      tags:
+        q: "Search: %{value}"
+        period: "Period: %{value}"
+        status: "State: %{value}"
+        site: "Site: %{value}"
+        car: "Car: %{value}"
+      groups:
+        priority: Priority
+        kind: Kind of call
+        district: District
+        outcome: Outcome
+      periods:
+        today: Today
+        "7": Last 7 days
+        "30": Last 30 days
+        all: All days
+      states:
+        open: Open
+    filter_line:
+      search: Search
+      search_placeholder: Number, site, caller or car
+      search_hint: Site, contract number, caller or the car of a crew's SOS, 2 characters or more
+      period: Period
+      period_hint: Days up to today, Riga time
+      periods:
+        today: Today
+        "7": 7 days
+        "30": 30 days
+        chosen: Period
+      state: State
+      state_hint: Open is a call not closed or cancelled yet
+      states:
+        all: All
+        open: Open
+        closed: Closed
+        cancelled: Cancelled
+      filters: Filters
+      filters_set:
+        one: Filters, %{count} set
+        other: Filters, %{count} set
+      from: From
+      to: To
+      day_hint: Day of receipt, Riga time
+      any_of: A call with any of the values chosen
+      done: Done
+    chosen:
+      remove: Remove %{filter}
+      clear: Clear filters
+    nothing_found:
+      title: No calls match the filter
+      clear: Clear filters
+    pager:
+      label: Pages
+      rows: Rows %{first} to %{last} of %{count}
+      previous: Previous
+      next: Next
+    list:
+      time: Time
       site: Site
       call: Call
-      status: Status
+      priority: Priority
+      state: State
       car: Car
       outcome: Outcome
-      time: Time
-      response: Response
-      none: No calls match the filter
-    filter_fields:
-      search_hint: Site, contract number, caller or the car of a crew's SOS, 2 characters or more
-      day_hint: Day of receipt, Riga time
+      handling: Handling, min
+      arrival: To arrival, min
+    line:
+      far: Arrived %{distance} from the site
+      late: Accepted after the reminders
+      to_arrival: min to arrival
+    panel:
+      close: Close panel
+      kept_until: Kept until %{day}
+      confirm_delete: Delete this call? This cannot be undone.
+      received: Received
+      site: Site
+      car: Car
+      to_first_car: "%{count} min, to the first car that arrived"
+      response_time: Response time
+      total: Handling time
+      so_far: "%{count} min so far"
+      reported_note: Note of the crew
+      outcome: Outcome
+      description: Description
+      # What the closing or the cancellation of the call said, after the description.
+      closing_note: "Closing note: %{text}"
+      cancellation_reason: "Cancelled: %{text}"
+    panel_steps:
+      received: Received, registered by %{name}
+      received_from: Received from Traccar Client of %{car}
+      sent_by: "%{car} sent by %{name}"
+      sent: "%{car} sent"
+      accepted: Accepted by the crew of %{car}
+      arrived: Arrived
+      reported: "Reported by %{name}: %{outcome}"
+      closed_by: "Closed by %{name}: %{outcome}"
+      closed: "Closed: %{outcome}"
+      cancelled_by: Cancelled by %{name}
+      cancelled: Cancelled
+    summary:
+      calls: Calls
+      arrival: Average time to arrival
+      false_alarms: False alarms among closed calls
+      false_alarms_of:
+        one: "%{alarms} of %{count} closed call"
+        other: "%{alarms} of %{count} closed calls"
+      late: Accepted after the last reminder
+      before:
+        one: "The day before: %{value}"
+        other: "The %{count} days before: %{value}"
+    summary_states:
+      by_state: Calls by state
+      by_outcome: Closed calls by outcome
+      reports: "Closed on a report of the crew: %{on_report}, with another outcome: %{changed}."
+    summary_arrival:
+      title: Time to arrival, min
+      by_priority: By priority
+      by_car: By car
+      none_accepted: "Accepted: 0 calls."
+      accepted:
+        one: "Accepted: %{count} call, on average %{minutes} min after the dispatch."
+        other: "Accepted: %{count} calls, on average %{minutes} min after the dispatch."
+    summary_days:
+      title: Calls by day
+      day:
+        one: "%{day}: %{count} call"
+        other: "%{day}: %{count} calls"
+      too_long: Calls by day are shown for a period of up to %{count} days.
+      sites: Sites with the most false alarms
+      no_sites: No false alarms in the period
     new:
       title: Register a call
     edit:
@@ -64,39 +190,6 @@ en:
     client_fields:
       caller_name_hint: 2 to 100 characters, e.g. Example Person
       caller_phone_hint: + and 8 to 15 digits, e.g. +37100000001
-    show:
-      kept_until: Kept until %{day}
-      confirm_delete: Delete this call? This cannot be undone.
-      call: Call
-      site: Site
-      priority: Priority
-      status: Status
-      received: Received
-      dispatched: Dispatched
-      after_receipt: "%{time}, %{count} min after receipt"
-      accepted: Accepted
-      after_dispatch: "%{time}, %{count} min after dispatch"
-      arrived: Arrived
-      arrived_after: "%{time}, %{count} min after dispatch; response time %{response} min"
-      response_time: Response time
-      to_first_car: "%{count} min, to the first car that arrived"
-      closed: Closed
-      cancelled: Cancelled
-      later: "%{time}, %{count} min later"
-      total: Total
-      so_far: "%{count} min so far"
-      car: Car
-      registered_by: Registered by
-      traccar_of: Traccar Client of %{car}
-      dispatched_by: Dispatched by
-      reported_by: Reported by
-      report: "%{name}, %{time}: %{outcome}."
-      closed_by: Closed by
-      outcome: Outcome
-      description: Description
-      # What the closing or the cancellation of the call said, after the description.
-      closing_note: "Closing note: %{text}"
-      cancellation_reason: "Cancelled: %{text}"
     sos_details:
       raised_by: Raised by
       place: Place

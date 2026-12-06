@@ -12,9 +12,10 @@ RSpec.describe "Deleting one call" do
     end
   end
 
+  # #179: the old address of a call opens it in the panel beside the call list.
   def delete_button(call)
     get call_path(call)
-    response.parsed_body.at_css(".page-heading form[action='#{call_path(call)}'] button")
+    response.parsed_body.at_css("#call-panel form[action='#{call_path(call)}'] button")
   end
 
   context "when signed in as a supervisor" do
@@ -40,7 +41,7 @@ RSpec.describe "Deleting one call" do
       call = call_in("closed", received_at: Time.zone.local(2026, 3, 14, 9, 12))
 
       expect(delete_button(call)).to be_nil
-      expect(response.parsed_body.at_css(".page-heading .kept-until").text.squish).to eq("Kept until 14.03.2028")
+      expect(response.parsed_body.at_css("#call-panel .kept-until").text.squish).to eq("Kept until 14.03.2028")
       delete call_path(call)
 
       expect(response).to redirect_to(call_path(call))

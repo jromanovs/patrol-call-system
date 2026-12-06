@@ -1,0 +1,194 @@
+# #179: the screen of calls. Its links keep the filter of the page address,
+# so that both views, the panel of a call and a reload show the same choice;
+# its words tell what is chosen.
+module CallScreenHelper
+  # Calls by day are drawn for a period of up to about three months.
+  DAYS = 92
+
+  # A value that is not there, or cannot be calculated.
+  def dash = "-"
+
+  # CALC-02: an average in minutes with one decimal.
+  def average_minutes(value) = value ? t("common.minutes", count: decimal(value)) : dash
+
+  # CALC-03: a share in percent with one decimal.
+  def share_words(share) = share ? "#{decimal(share)} %" : dash
+
+  # The length of a bar: its value as a share of the largest, 0 to 100.
+  def share_of(value, most) = value && most.to_f.positive? ? (value * 100.0 / most).round(1) : 0
+
+  # The same figure of as many days just before the period.
+  def before_words(value) = t("calls.summary.before", count: @filter.days.count, value:)
+
+  # A mark of a row: an arrival far from the site, an acceptance after the
+  # last reminder (CRW-06, CRW-09).
+  def call_mark_words(call)
+    position = call.arrival_position
+    if position&.far? then t("calls.line.far", distance: distance_words(position.distance))
+    elsif call.accepted_late? then t("calls.line.late")
+    end
+  end
+
+  # DSP-02: the steps of a call with their times and who made each.
+  def call_steps(call)
+    car = call.patrol_car&.call_sign
+    steps = [ [ call.received_at, received_words(call) ] ]
+    steps << [ call.dispatched_at, sent_words(call, car) ] if call.dispatched_at
+    steps << [ call.accepted_at, t("calls.panel_steps.accepted", car:) ] if call.accepted_at
+    steps << [ call.arrived_at, t("calls.panel_steps.arrived") ] if call.arrived_at
+    steps << [ call.reported_at, reported_words(call) ] if call.reported?
+    steps << [ call.closed_at, closed_words(call) ] if call.closed_at
+    steps
+  end
+
+  # The time of a step, with its day when that is not the day of the call.
+  def step_time(call, time) = time.to_date == call.received_at.to_date ? l(time, format: "%H:%M") : l(time)
+  # The address of the list with the filter of this page, changed; a change
+  # to nil drops a criterion.
+  def list_path(changes = {}) = calls_path(chosen.merge(changes.stringify_keys).compact_blank)
+
+  def view_links
+    [ [ t("calls.index.list"), list_path, !summary? ], [ t("calls.index.summary"), list_path(view: "summary"), summary? ] ]
+  end
+
+  # The links that stay in the view: the tags of the filter and its clearing.
+  def view_path(changes = {}) = list_path(changes.merge(view: ("summary" if summary?)))
+
+  def clear_path = calls_path(view: ("summary" if summary?))
+
+  # A row opens its call in the panel; the list stays on its page.
+  def row_path(call) = list_path(page: params[:page], call: call.id)
+
+  def close_panel_path = list_path(page: params[:page])
+
+  def page_path(number) = list_path(page: (number if number > 1))
+
+  # SRT-01: the first click on a column sorts it A to Z, or the oldest first.
+  def column_link(label, column)
+    current = @filter.sort.presence || default_sort
+    shown = @filter.direction.presence || (current == default_sort ? "desc" : "asc")
+    link_to label, list_path(sort: column, direction: current == column && shown == "asc" ? "desc" : "asc")
+  end
+
+  # Rows grouped by the day they were received stand under a heading of it,
+  # as long as they are in the order of their time.
+  def by_time? = @filter.sort.blank? || @filter.sort == default_sort
+
+  def row_time(call) = by_time? ? l(call.received_at, format: "%H:%M") : l(call.received_at)
+
+  def day_heading(day, count) = t("calls.index.day", name: l(day, format: "%A"), day: l(day), count:)
+
+  # The pages around the current one, the first and the last; a gap between.
+  def pager_pages(page, pages)
+    shown = ([ 1, pages ] + ((page - 2)..(page + 2)).to_a).select { |number| number.between?(1, pages) }.uniq.sort
+    shown.each_cons(2).flat_map { |number, after| after - number > 1 ? [ number, :gap ] : [ number ] } + [ shown.last ]
+  end
+
+  # Each filter of the search and of Filters that is set, by its words, with
+  # the address of the page without it.
+  def chosen_tags
+    tags = []
+    tags << [ t("calls.index.tags.q", value: @filter.q), view_path(q: nil) ] if @filter.q.present?
+    CallFilter::LISTS.each do |name|
+      values = @filter.public_send(name)
+      tags << [ "#{t("calls.index.groups.#{name}")}: #{values.map { |value| choice_name(name, value) }.join(', ')}",
+                view_path(name => nil) ] if values.any?
+    end
+    tags + one_of_tags
+  end
+
+  def filters_set = CallFilter::LISTS.count { |name| @filter.public_send(name).any? }
+
+  def filters_cleared? = chosen.except("sort", "direction").empty?
+
+  # The choices of a group of Filters by their names.
+  def filter_choices(name)
+    case name
+    when :priority then enum_options(Call, :priority, CallFilter::URGENCY)
+    when :kind then call_kinds
+    when :district then enum_options(GuardedSite, :district)
+    when :outcome then enum_options(Call, :outcome)
+    end
+  end
+
+  def chosen_period = CallFilter::PERIODS.key?(@filter.period) ? @filter.period : "chosen"
+
+  def count_words(count)
+    days = @filter.days if @filter.errors.empty?
+    [ t("calls.index.count", count:), (days_words(days) if days) ].compact.join(", ")
+  end
+
+  def days_words(days) = days.first == days.last ? l(days.first) : t("calls.index.days", from: l(days.first), to: l(days.last))
+
+  # FLT-03: what was looked for, as the tags and the chips of the line name it.
+  def looked_for
+    parts = chosen_tags.map(&:first)
+    parts << t("calls.index.tags.period", value: period_words)
+    parts << t("calls.index.tags.status", value: state_words) if @filter.status.present?
+    t("calls.index.looked_for", parts: parts.join("; "))
+  end
+
+  # FLT-03: the next wider period; beyond 30 days, every call since the first.
+  def wider_period
+    case @filter.period
+    when "today" then [ t("calls.index.periods.7"), list_path(period: "7") ]
+    when "7" then [ t("calls.index.periods.30"), list_path(period: "30") ]
+    else
+      first = @filter.first_day
+      days = @filter.days
+      return if days.nil? || days.first <= first
+
+      [ t("calls.index.since", day: l(first)),
+        list_path(period: nil, from: first.iso8601, to: Time.zone.today.iso8601) ]
+    end
+  end
+
+  private
+
+  def received_words(call)
+    return t("calls.panel_steps.received", name: call.registered_by.name) if call.registered_by
+
+    t("calls.panel_steps.received_from", car: call.raised_by.call_sign)
+  end
+
+  def sent_words(call, car)
+    call.dispatched_by ? t("calls.panel_steps.sent_by", car:, name: call.dispatched_by.name) : t("calls.panel_steps.sent", car:)
+  end
+
+  def reported_words(call)
+    t("calls.panel_steps.reported", name: call.reported_by&.name, outcome: enum_name(Call, :outcome, call.reported_outcome))
+  end
+
+  def closed_words(call)
+    outcome = enum_name(Call, :outcome, call.outcome) if call.outcome
+    kind = call.closed? ? "closed" : "cancelled"
+    return t("calls.panel_steps.#{kind}_by", name: call.closed_by.name, outcome:) if call.closed_by
+
+    t("calls.panel_steps.#{kind}", outcome:)
+  end
+
+  def choice_name(name, value) = filter_choices(name).to_h(&:reverse).fetch(value, value)
+
+  def one_of_tags
+    tags = []
+    if @filter.site_id && (site = GuardedSite.find_by(id: @filter.site_id))
+      tags << [ t("calls.index.tags.site", value: site.name), view_path(site_id: nil) ]
+    end
+    if @filter.car_id && (car = PatrolCar.find_by(id: @filter.car_id))
+      tags << [ t("calls.index.tags.car", value: car.call_sign), view_path(car_id: nil) ]
+    end
+    tags
+  end
+
+  def period_words
+    return t("calls.index.periods.#{@filter.period}") if CallFilter::PERIODS.key?(@filter.period)
+
+    @filter.days ? days_words(@filter.days) : t("calls.index.periods.all")
+  end
+
+  def state_words
+    return t("calls.index.states.open") if @filter.status == CallFilter::OPEN
+
+    Call.statuses.key?(@filter.status) ? enum_name(Call, :status, @filter.status) : @filter.status
+  end
+end

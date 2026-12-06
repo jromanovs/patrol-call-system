@@ -2,8 +2,9 @@ require "rails_helper"
 
 RSpec.describe "Navigation" do
   let(:user) { create(:user, name: "Demo Dispatcher") }
+  # #179: the board is a section; the statistics are the view Summary of Calls.
   let(:pages) do
-    { "Calls" => "/calls", "Sites" => "/sites", "Cars" => "/cars", "Statistics" => "/statistics" }
+    { "Board" => "/", "Calls" => "/calls", "Sites" => "/sites", "Cars" => "/cars" }
   end
 
   before { sign_in_as(user) }
@@ -92,7 +93,7 @@ RSpec.describe "Navigation" do
 
       expect(response.parsed_body.css("nav[aria-label='Main'] a").map(&:text)).to eq(pages.keys)
       menu = response.parsed_body.at_css("header #account-menu")
-      expect(menu.css("a, button").map { |item| item.text.strip }).to eq([ "Profile", "API key", "Sign out" ])
+      expect(menu.css("a, button").map { |item| item.text.strip }).to eq([ "Profile", "API key", "Delete old calls", "Sign out" ])
       expect(menu.text).not_to include("Administration")
     end
   end
@@ -105,13 +106,13 @@ RSpec.describe "Navigation" do
 
       menu = response.parsed_body.at_css("header #account-menu")
       expect(menu.css("a").map { |link| [ link.text.strip, link[:href] ] })
-        .to eq([ [ "Profile", profile_path ], [ "API key", api_key_path ], [ "Users", users_path ], [ "Tracking", tracking_path ],
-                 [ "Settings", settings_path ] ])
+        .to eq([ [ "Profile", profile_path ], [ "API key", api_key_path ], [ "Delete old calls", new_call_cleanup_path ],
+                 [ "Users", users_path ], [ "Tracking", tracking_path ], [ "Settings", settings_path ] ])
       group = menu.at_css("ul[aria-labelledby]")
       expect(menu.at_css("##{group['aria-labelledby']}").text.strip).to eq("Administration")
       expect(group.css("a").map { |link| link.text.strip }).to eq(%w[Users Tracking Settings])
       expect(menu.css("a, button").map { |item| item.text.strip })
-        .to eq([ "Profile", "API key", "Users", "Tracking", "Settings", "Sign out" ])
+        .to eq([ "Profile", "API key", "Delete old calls", "Users", "Tracking", "Settings", "Sign out" ])
       expect(response.parsed_body.css("nav[aria-label='Main'] a").map(&:text)).to eq(pages.keys)
     end
 

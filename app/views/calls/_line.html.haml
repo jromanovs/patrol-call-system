@@ -1,0 +1,36 @@
+-#
+  DSP-01, #179: one call as a row; a call with a mark, an arrival far from
+  the site or an acceptance after the last reminder, stands out by its words.
+- mark = call_mark_words(call)
+%tr.call-line{ class: ("marked" if mark), aria: { current: ("true" if call == current) } }
+  %td.time= row_time(call)
+  %td.site
+    - if call.is_a?(SosCall)
+      %span.sos-label= t("common.sos")
+    = link_to row_path(call), class: "call-link", data: { call: call.id, turbo_action: "replace" } do
+      - if call.guarded_site
+        %span.contract= call.guarded_site.contract_number
+      = call.place
+  %td.call
+    = [ call.summary, call.detail ].compact_blank.join(", ")
+    - if mark
+      %span.call-mark
+        = outline_icon("exclamation-triangle", 16)
+        = mark
+  %td.priority
+    %span{ class: "priority-label priority-#{call.priority}" }= enum_name(Call, :priority, call.priority)
+  %td.state
+    %span{ class: "status-label status-#{call.status.dasherize}" }= enum_name(Call, :status, call.status)
+  %td.car
+    = call.patrol_car&.call_sign || dash
+    -# BR-22: the further cars sent, counted.
+    - if call.backups.any?
+      +#{call.backups.size}
+  %td.outcome= call.outcome ? enum_name(Call, :outcome, call.outcome) : dash
+  %td.handling.numeric
+    - if call.status.in?(Call::ACTIVE)
+      %span{ data: { waiting_target: "minutes", received_at: call.received_at.iso8601 } }= call.handling_minutes
+    - else
+      = call.handling_minutes
+  %td.arrival.numeric{ data: { unit: (t(".to_arrival") if call.response_minutes) } }
+    = call.response_minutes ? decimal(call.response_minutes) : dash

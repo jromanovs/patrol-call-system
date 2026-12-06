@@ -309,7 +309,7 @@ RSpec.describe "Further cars of a call (BR-22, UPD-14 … UPD-16, CRW-12)" do
       send_further
       sign_in_as(dispatcher)
       get calls_path
-      expect(page.at_css("tbody td[data-label=Car]").text.squish).to eq("P-03 +1")
+      expect(page.at_css("tbody td.car").text.squish).to eq("P-03 +1")
 
       body = api_get(api_v1_call_path(call), user: dispatcher)
       expect(body["backups"]).to eq([ { "car" => { "id" => further.id, "call_sign" => "P-15" }, "sent_at" => now.iso8601,

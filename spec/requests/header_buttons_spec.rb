@@ -56,9 +56,9 @@ RSpec.describe "The buttons of the theme, the language and the account in the he
 
     sign_in_as(create(:user, :administrator))
     get calls_path
-    expect(rows("account")).to eq([ [ "user", "Profile" ], [ "key", "API key" ], [ "users", "Users" ], [ "map-pin", "Tracking" ],
-                                    [ "cog-6-tooth", "Settings" ], [ "arrow-right-on-rectangle", "Sign out" ] ])
-    expect(page.css("#account-menu svg").map { |icon| icon["aria-hidden"] }).to eq([ "true" ] * 6)
+    expect(rows("account")).to eq([ [ "user", "Profile" ], [ "key", "API key" ], [ "trash", "Delete old calls" ], [ "users", "Users" ],
+                                    [ "map-pin", "Tracking" ], [ "cog-6-tooth", "Settings" ], [ "arrow-right-on-rectangle", "Sign out" ] ])
+    expect(page.css("#account-menu svg").map { |icon| icon["aria-hidden"] }).to eq([ "true" ] * 7)
 
     sign_in_as(create(:user, :crew))
     get crew_path
@@ -96,8 +96,9 @@ RSpec.describe "The buttons of the theme, the language and the account in the he
   it "keeps the icons beside the name of their set and of its licence" do
     expect(Rails.root.join("app/helpers/icons_helper.rb").read).to include("Heroicons", "MIT licence", "Copyright (c) Tailwind Labs, Inc.")
     # #199: the clock of a call that waits too long is the seventeenth; #177: the
-    # signs of the crew's three steps make twenty; #200: the held sound, one more.
-    expect(Rails.root.join("SPECIFICATION.md").read).to match(/\*\*Heroicons\*\*.*MIT.*Twenty-one of its outline icons/)
-    expect(IconsHelper::OUTLINES.size).to eq(21)
+    # signs of the crew's three steps make twenty; #200: the held sound, one more;
+    # #179: the search, Filters, the removal of a filter and Delete old calls.
+    expect(Rails.root.join("SPECIFICATION.md").read).to match(/\*\*Heroicons\*\*.*MIT.*Twenty-five of its outline icons/)
+    expect(IconsHelper::OUTLINES.size).to eq(25)
   end
 end

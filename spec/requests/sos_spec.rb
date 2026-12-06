@@ -286,19 +286,20 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
   describe "the pages of calls (DSP-02, FLT-01, UPD-05)" do
     before { sign_in_as(dispatcher) }
 
-    def sites = page.css("tbody td[data-label=Site]").map { |cell| cell.text.squish }
+    # #179: the site of a row by its name, without its contract number.
+    def sites = page.css("tbody a.call-link").map { |link| link.css(".contract").each(&:remove) && link.text.squish }
 
-    it "show on the call page who asked, the place, the signals and the acknowledgement", :aggregate_failures do
+    it "show in the panel of the call who asked, the place, the signals and the acknowledgement", :aggregate_failures do
       call.acknowledge(dispatcher)
       get call_path(call)
 
       details = page.css("dl.details > div").to_h { |row| [ row.at_css("dt").text.squish, row.at_css("dd").text.squish ] }
-      expect(page.at_css("h1").text.squish).to eq("Crew's SOS from P-12")
-      expect(details).to include("Call" => "Crew's SOS, From P-12", "Raised by" => "P-12",
-                                 "Place" => "56.950000, 24.100000 · accuracy 12 m",
+      expect(page.at_css("#call-panel h2").text.squish).to eq("Crew of P-12")
+      expect(page.at_css("#call-panel .call-panel-what").text.squish).to include("Crew's SOS, From P-12.")
+      expect(page.at_css("#call-panel ol.call-steps .step-words").text).to eq("Received from Traccar Client of P-12")
+      expect(details).to include("Raised by" => "P-12", "Place" => "56.950000, 24.100000 · accuracy 12 m",
                                  "Signals" => "2, the last 03.10.2026 19:48",
-                                 "Acknowledged" => "03.10.2026 19:49 by Demo Dispatcher",
-                                 "Registered by" => "Traccar Client of P-12")
+                                 "Acknowledged" => "03.10.2026 19:49 by Demo Dispatcher")
       expect(details).not_to have_key("Site")
     end
 
@@ -306,8 +307,8 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
        :aggregate_failures do
       create(:alarm_call, guarded_site: create(:guarded_site, name: "Alpha Shop"))
       get calls_path
-      expect(page.at_css("tbody a[href='#{call_path(call)}']").text).to eq("Crew of P-12")
-      expect(page.css("select[name=kind] option").map(&:text)).to eq([ "All", "Alarm", "Client call", "Crew's SOS" ])
+      expect(page.at_css("tbody a.call-link[data-call='#{call.id}']").text.squish).to eq("Crew of P-12")
+      expect(page.css("#filter-sheet label[for^='kind-']").map(&:text)).to eq([ "Alarm", "Client call", "Crew's SOS" ])
 
       get calls_path(q: "p-12")
       expect(sites).to eq([ "Crew of P-12" ])
@@ -329,8 +330,8 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       expect(page.at_css("#q-hint").text).to eq("Site, contract number, caller or the car of a crew's SOS, 2 characters or more")
     end
 
-    it "open the statistics with a crew's SOS among the calls (CALC-01)", :aggregate_failures do
-      get statistics_path
+    it "open the summary with a crew's SOS among the calls (CALC-01)", :aggregate_failures do
+      get calls_path(view: "summary")
       expect(response).to have_http_status(:ok)
 
       api_get(api_v1_statistics_path, user: dispatcher)

@@ -278,7 +278,8 @@ RSpec.describe "The crew's SOS from its screen (CRW-11, ADD-12, BR-21)" do
       sign_in_as(dispatcher)
       get call_path(call)
       details = page.css("dl.details > div").to_h { |row| [ row.at_css("dt").text.squish, row.at_css("dd").text.squish ] }
-      expect(details).to include("Place" => "Unknown", "Registered by" => crew.name)
+      expect(details).to include("Place" => "Unknown")
+      expect(page.at_css("#call-panel ol.call-steps .step-words").text).to eq("Received, registered by #{crew.name}")
 
       get calls_path
       expect(response).to have_http_status(:ok)

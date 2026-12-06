@@ -18,9 +18,8 @@ RSpec.describe "A number with a decimal part is written as the language of the p
   before do
     I18n.backend.translations(do_init: true)
     I18n.backend.store_translations(:lv, language: { name: "Latviešu" }, common: { minutes: "%{count} min" },
-                                         calls: { show: { arrived_after: "%{time}, %{count} min; %{response} min" },
+                                         calls: { panel: { response_time: "Reaģēšanas laiks" },
                                                   position: { kilometres: "%{number} km" } },
-                                         statistics: { false_alarms: { share: "%{share} %, %{alarms} no %{closed}" } },
                                          services: { call_step: { arrived: "Ierašanās reģistrēta; %{minutes} min" } })
     sign_in_as(dispatcher)
     call
@@ -33,24 +32,26 @@ RSpec.describe "A number with a decimal part is written as the language of the p
     response.parsed_body.at_css("main").text.squish
   end
 
-  it "on the page of a call, in its response time", :aggregate_failures do
-    expect(text_of(call_path(call))).to include("response time 7.5 min")
-    expect(text_of(call_path(call), asking: "lv")).to include("6 min; 7,5 min")
+  # #179: the call in the panel beside the list, the list and its summary of September.
+  it "in the panel of a call, in its response time", :aggregate_failures do
+    expect(text_of(call_path(call))).to include("Response time 7.5 min")
+    expect(text_of(call_path(call), asking: "lv")).to include("Reaģēšanas laiks 7,5 min")
   end
 
   it "in the list of calls", :aggregate_failures do
-    expect(text_of(calls_path)).to include("7.5 min")
-    latvian = text_of(calls_path, asking: "lv")
-    expect(latvian).to include("7,5 min")
-    expect(latvian).not_to include("7.5")
+    september = calls_path(from: "2026-09-01", to: "2026-09-30")
+    arrival = ->(asking) { text_of(september, asking:) && response.parsed_body.at_css("td.arrival").text.squish }
+
+    expect(arrival.call(nil)).to eq("7.5")
+    expect(arrival.call("lv")).to eq("7,5")
   end
 
-  it "in the statistics, in an average and in a share", :aggregate_failures do
-    september = statistics_path(from: "2026-09-01", to: "2026-09-30")
+  it "in the summary, in an average and in a share", :aggregate_failures do
+    september = calls_path(view: "summary", from: "2026-09-01", to: "2026-09-30")
 
-    expect(text_of(september)).to include("7.5 min", "100.0 %, 1 of 1 closed calls")
+    expect(text_of(september)).to include("7.5 min", "100.0 %")
     latvian = text_of(september, asking: "lv")
-    expect(latvian).to include("7,5 min", "100,0 %, 1 no 1")
+    expect(latvian).to include("7,5 min", "100,0 %")
     expect(latvian).not_to include("7.5", "100.0")
   end
 

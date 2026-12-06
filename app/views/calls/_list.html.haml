@@ -1,0 +1,24 @@
+-#
+  DSP-01, #179: a page of the list; in the order of their time the calls of
+  each day stand under its heading with the number of its calls in the
+  filter. A press anywhere on a row opens its call (DSP-02).
+%table.calls-table{ data: { controller: "waiting call-rows", action: "click->call-rows#open" } }
+  %thead
+    %tr
+      %th.time= column_link t(".time"), "received_at"
+      %th= column_link t(".site"), "site"
+      %th= column_link t(".call"), "type"
+      %th= column_link t(".priority"), "priority"
+      %th= column_link t(".state"), "status"
+      %th= column_link t(".car"), "car"
+      %th= column_link t(".outcome"), "outcome"
+      %th.numeric= column_link t(".handling"), "time"
+      %th.numeric= column_link t(".arrival"), "response"
+  - groups = by_time? ? calls.chunk { |call| call.received_at.to_date } : [ [ nil, calls ] ]
+  - groups.each do |day, rows|
+    %tbody
+      - if day
+        %tr.day-row
+          %th.day{ colspan: 9, scope: "rowgroup" }= day_heading(day, days.fetch(day, rows.size))
+      - rows.each do |call|
+        = render "calls/line", call:, current:

@@ -22,6 +22,7 @@ lv:
         termiņu.
     calls:
       keep_for: Glabāt izsaukumus
+      delete_old: Dzēst vecos izsaukumus
       months: mēn.
       hint: >-
         Ne mazāk par %{count} mēn. Nekas netiek dzēsts automātiski: termiņš tikai atļauj dzēst manuāli — lapā

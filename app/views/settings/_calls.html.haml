@@ -22,3 +22,5 @@
   %p.note.kept-now
     = t("common.kept.calls_html", months: tag.strong(t("common.kept.months", count: in_force.call_months)),
       day: tag.strong(l(in_force.calls_kept_from)))
+  -# #179: the clean-up of the calls no longer kept, beside the period.
+  %p= link_to t(".delete_old"), new_call_cleanup_path

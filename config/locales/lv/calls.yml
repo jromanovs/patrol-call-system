@@ -17,28 +17,160 @@ lv:
       cancel: Atcelt
       send_another: Nosūtīt vēl vienu grupu
       release: Atbrīvot
+    # #179: the screen of calls, its list and its summary.
     index:
       title: Izsaukumi
-      delete_old: Dzēst vecos izsaukumus
       register: Reģistrēt izsaukumu
+      views: Skati
+      list: Saraksts
+      summary: Kopsavilkums
+      panel: Izsaukums
       count:
         zero: "%{count} izsaukumu"
         one: "%{count} izsaukums"
         other: "%{count} izsaukumi"
-      statistics: Statistika
-      received: Saņemts
-      priority: Prioritāte
+      days: "%{from} līdz %{to}"
+      day:
+        zero: "%{name} %{day}, %{count} izsaukumu"
+        one: "%{name} %{day}, %{count} izsaukums"
+        other: "%{name} %{day}, %{count} izsaukumi"
+      looked_for: "Meklēts: %{parts}."
+      since: Kopš %{day}
+      tags:
+        q: "Meklēšana: %{value}"
+        period: "Periods: %{value}"
+        status: "Stāvoklis: %{value}"
+        site: "Objekts: %{value}"
+        car: "Automašīna: %{value}"
+      groups:
+        priority: Prioritāte
+        kind: Izsaukuma veids
+        district: Rajons
+        outcome: Rezultāts
+      periods:
+        today: Šodien
+        "7": Pēdējās 7 dienas
+        "30": Pēdējās 30 dienas
+        all: Visas dienas
+      states:
+        open: Atvērti
+    filter_line:
+      search: Meklēšana
+      search_placeholder: Numurs, objekts, zvanītājs vai automašīna
+      search_hint: Objekts, līguma numurs, zvanītājs vai mobilās grupas SOS automašīna, vismaz 2 rakstzīmes
+      period: Periods
+      period_hint: Dienas līdz šodienai pēc Rīgas laika
+      periods:
+        today: Šodien
+        "7": 7 dienas
+        "30": 30 dienas
+        chosen: Periods
+      state: Stāvoklis
+      state_hint: Atvērts ir izsaukums, kas vēl nav slēgts vai atcelts
+      states:
+        all: Visi
+        open: Atvērti
+        closed: Slēgti
+        cancelled: Atcelti
+      filters: Filtri
+      filters_set:
+        zero: Filtri, iestatīti %{count}
+        one: Filtri, iestatīts %{count}
+        other: Filtri, iestatīti %{count}
+      from: No
+      to: Līdz
+      day_hint: Saņemšanas diena pēc Rīgas laika
+      any_of: Izsaukums ar jebkuru no izvēlētajām vērtībām
+      done: Gatavs
+    chosen:
+      remove: Noņemt %{filter}
+      clear: Notīrīt filtrus
+    nothing_found:
+      title: Filtram neatbilst neviens izsaukums
+      clear: Notīrīt filtrus
+    pager:
+      label: Lapas
+      rows: Rindas %{first} līdz %{last} no %{count}
+      previous: Iepriekšējā
+      next: Nākamā
+    list:
+      time: Laiks
       site: Objekts
       call: Izsaukums
-      status: Statuss
+      priority: Prioritāte
+      state: Stāvoklis
       car: Automašīna
       outcome: Rezultāts
-      time: Ilgums
-      response: Reaģēšana
-      none: Filtram neatbilst neviens izsaukums
-    filter_fields:
-      search_hint: Objekts, līguma numurs, zvanītājs vai mobilās grupas SOS automašīna, vismaz 2 rakstzīmes
-      day_hint: Saņemšanas diena pēc Rīgas laika
+      handling: Ilgums, min
+      arrival: Līdz ierašanās, min
+    line:
+      far: Ieradās %{distance} no objekta
+      late: Pieņemts pēc atgādinājumiem
+      to_arrival: min līdz ierašanās
+    panel:
+      close: Aizvērt paneli
+      kept_until: Tiek glabāts līdz %{day}
+      confirm_delete: Dzēst šo izsaukumu? Šo darbību nevar atsaukt.
+      received: Saņemts
+      site: Objekts
+      car: Automašīna
+      to_first_car: "%{count} min, līdz pirmās grupas ierašanās brīdim"
+      response_time: Reaģēšanas laiks
+      total: Ilgums
+      so_far: "līdz šim %{count} min"
+      reported_note: Grupas piezīme
+      outcome: Rezultāts
+      description: Apraksts
+      # What the closing or the cancellation of the call said, after the description.
+      closing_note: "Slēgšanas piezīme: %{text}"
+      cancellation_reason: "Atcelts: %{text}"
+    panel_steps:
+      received: Saņemts, reģistrēja %{name}
+      received_from: Saņemts no automašīnas %{car} Traccar Client
+      sent_by: "%{car} nosūtīja %{name}"
+      sent: "%{car} nosūtīta"
+      accepted: Pieņēma %{car} grupa
+      arrived: Ieradās
+      reported: "Ziņoja %{name}: %{outcome}"
+      closed_by: "Slēdza %{name}: %{outcome}"
+      closed: "Slēgts: %{outcome}"
+      cancelled_by: Atcēla %{name}
+      cancelled: Atcelts
+    summary:
+      calls: Izsaukumi
+      arrival: Vidējais laiks līdz ierašanās
+      false_alarms: Viltus trauksmes slēgto izsaukumu vidū
+      false_alarms_of:
+        zero: "%{alarms} no %{count} slēgtajiem izsaukumiem"
+        one: "%{alarms} no %{count} slēgtā izsaukuma"
+        other: "%{alarms} no %{count} slēgtajiem izsaukumiem"
+      late: Pieņemti pēc pēdējā atgādinājuma
+      before:
+        zero: "Iepriekšējais periods, %{count} d.: %{value}"
+        one: "Iepriekšējais periods, %{count} d.: %{value}"
+        other: "Iepriekšējais periods, %{count} d.: %{value}"
+    summary_states:
+      by_state: Izsaukumi pēc stāvokļa
+      by_outcome: Slēgtie izsaukumi pēc rezultāta
+      reports: "Slēgti pēc grupas ziņojuma: %{on_report}, ar citu rezultātu: %{changed}."
+    summary_arrival:
+      title: Laiks līdz ierašanās, min
+      by_priority: Pēc prioritātes
+      by_car: Pēc automašīnas
+      none_accepted: "Pieņemti: 0 izsaukumu."
+      accepted:
+        zero: "Pieņemti: %{count} izsaukumu, vidēji %{minutes} min pēc nosūtīšanas."
+        one: "Pieņemts: %{count} izsaukums, vidēji %{minutes} min pēc nosūtīšanas."
+        other: "Pieņemti: %{count} izsaukumi, vidēji %{minutes} min pēc nosūtīšanas."
+    summary_days:
+      title: Izsaukumi pa dienām
+      day:
+        zero: "%{day}: %{count} izsaukumu"
+        one: "%{day}: %{count} izsaukums"
+        other: "%{day}: %{count} izsaukumi"
+      too_long: Izsaukumi pa dienām tiek rādīti periodam līdz %{count} dienām.
+      sites: Objekti ar visvairāk viltus trauksmēm
+      no_sites: Periodā nav viltus trauksmju
     new:
       title: Izsaukuma reģistrēšana
     edit:
@@ -65,39 +197,6 @@ lv:
     client_fields:
       caller_name_hint: 2–100 rakstzīmes, piem., Vārds Uzvārds
       caller_phone_hint: "+ un 8–15 cipari, piem., +37100000001"
-    show:
-      kept_until: Tiek glabāts līdz %{day}
-      confirm_delete: Dzēst šo izsaukumu? Šo darbību nevar atsaukt.
-      call: Izsaukums
-      site: Objekts
-      priority: Prioritāte
-      status: Statuss
-      received: Saņemts
-      dispatched: Grupa nosūtīta
-      after_receipt: "%{time}, %{count} min pēc saņemšanas"
-      accepted: Pieņemts
-      after_dispatch: "%{time}, %{count} min pēc nosūtīšanas"
-      arrived: Ieradās
-      arrived_after: "%{time}, %{count} min pēc nosūtīšanas; reaģēšanas laiks %{response} min"
-      response_time: Reaģēšanas laiks
-      to_first_car: "%{count} min, līdz pirmās grupas ierašanās brīdim"
-      closed: Slēgts
-      cancelled: Atcelts
-      later: "%{time}, %{count} min vēlāk"
-      total: Kopā
-      so_far: "līdz šim %{count} min"
-      car: Automašīna
-      registered_by: Reģistrēja
-      traccar_of: Automašīnas %{car} Traccar Client
-      dispatched_by: Grupu nosūtīja
-      reported_by: Ziņoja
-      report: "%{name}, %{time}: %{outcome}."
-      closed_by: Slēdza
-      outcome: Rezultāts
-      description: Apraksts
-      # What the closing or the cancellation of the call said, after the description.
-      closing_note: "Slēgšanas piezīme: %{text}"
-      cancellation_reason: "Atcelts: %{text}"
     sos_details:
       raised_by: Palīdzību lūdza
       place: Vieta

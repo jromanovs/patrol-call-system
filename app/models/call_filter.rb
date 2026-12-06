@@ -1,5 +1,6 @@
-# FLT-01 … FLT-03, SRT-01: the calls that match the chosen criteria, in the
-# chosen order; equal values follow the received time, newest first.
+# FLT-01 ... FLT-03, SRT-01: the calls that match the chosen criteria, in the
+# chosen order; equal values follow the received time, newest first. #179:
+# priority, kind, district and outcome take one value or several.
 class CallFilter
   include ActiveModel::Model
   include ActiveModel::Attributes
@@ -7,14 +8,18 @@ class CallFilter
   KINDS = { "alarm" => "AlarmCall", "client" => "ClientCall", "sos" => "SosCall" }.freeze
   SORTS = %w[ received_at priority site type status car outcome time response ].freeze
   URGENCY = %w[ critical high normal low ].freeze
+  LISTS = %i[ priority kind district outcome ].freeze
+  # #179: the periods of the screen of calls, in days up to today.
+  PERIODS = { "today" => 1, "7" => 7, "30" => 30 }.freeze
+  # The state Open stands for every status of an active call.
+  OPEN = "open".freeze
 
   attribute :q, :string
   attribute :status, :string
-  attribute :priority, :string
-  attribute :kind, :string
-  attribute :district, :string
+  LISTS.each { |name| attribute name }
   attribute :site_id, :integer
   attribute :car_id, :integer
+  attribute :period, :string
   attribute :from, :date
   attribute :to, :date
   attribute :sort, :string
@@ -22,32 +27,54 @@ class CallFilter
 
   validate :period_in_order
 
-  def results = ordered(selected.includes(:patrol_car, :guarded_site, :backups))
+  LISTS.each { |name| define_method(name) { Array(super()).compact_blank.map(&:to_s) } }
 
-  # The matching calls in no order, for counting (CALC-01 … CALC-04).
+  def results = ordered(selected.includes(:patrol_car, :guarded_site, :backups, :step_positions, :raised_by))
+
+  # The matching calls in no order, for counting (CALC-01 ... CALC-04).
   def selected
     calls = Call.where(plain_criteria)
-    calls = calls.joins(:guarded_site).where(guarded_sites: { district: }) if district.present?
-    calls = calls.where(received_at: period) if period
+    calls = calls.joins(:guarded_site).where(guarded_sites: { district: }) if district.any?
+    calls = calls.where(received_at: days.first.beginning_of_day..days.last.end_of_day) if days
     q.to_s.strip.length >= 2 ? matching(calls) : calls
   end
 
   def short_text? = q.present? && q.strip.length < 2
 
-  def active? = [ q, status, priority, kind, district, site_id, car_id, from, to ].any?(&:present?)
+  def active? = [ q, status, *LISTS.map { |name| public_send(name) }, site_id, car_id, from, to ].any?(&:present?)
+
+  # The days of the period, whole days in Riga time: a period of the screen
+  # counts back from today; no period when its start is after its end
+  # (FLT-02). An open end is the first or the last call.
+  def days
+    return Time.zone.today.then { |today| (today - (PERIODS[period] - 1))..today } if PERIODS.key?(period)
+    return if (from.nil? && to.nil?) || (from && to && from > to)
+
+    (from || first_day)..(to || Time.zone.today)
+  end
+
+  # The same choice over as many days just before (#179).
+  def previous
+    return unless (range = days)
+
+    length = range.count
+    dup.tap do |earlier|
+      earlier.period = nil
+      earlier.from = range.first - length
+      earlier.to = range.first - 1
+    end
+  end
+
+  def first_day = Call.minimum(:received_at)&.to_date || Time.zone.today
 
   private
 
   def plain_criteria
-    { status:, priority:, type: KINDS[kind], guarded_site_id: site_id, patrol_car_id: car_id }.compact_blank
+    { status: statuses, priority: priority.presence, type: kind.filter_map { |name| KINDS[name] }.presence,
+      outcome: outcome.presence, guarded_site_id: site_id, patrol_car_id: car_id }.compact_blank
   end
 
-  # FLT-02: whole days in Riga time; no period when its start is after its end.
-  def period
-    return if (from.nil? && to.nil?) || (from && to && from > to)
-
-    from&.in_time_zone&.beginning_of_day..to&.in_time_zone&.end_of_day
-  end
+  def statuses = status == OPEN ? Call::ACTIVE : status
 
   # A call at a site is found by the site, its contract or the caller; a
   # crew's SOS, which has no site, by the car that raised it (BR-21).
@@ -110,6 +137,6 @@ class CallFilter
   end
 
   def period_in_order
-    errors.add(:base, :period_reversed) if from && to && from > to
+    errors.add(:base, :period_reversed) if !PERIODS.key?(period) && from && to && from > to
   end
 end
