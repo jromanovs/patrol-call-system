@@ -12,6 +12,15 @@ RSpec.describe "SchemaCheck" do
     [ status.exitstatus, output ]
   end
 
+  # The checkout of GitHub takes one record, so the base branch is fetched first.
+  it "runs in bin/ci, with the base branch at hand on GitHub", :aggregate_failures do
+    steps = YAML.safe_load_file(Rails.root.join(".github/workflows/ci.yml"), aliases: true).dig("jobs", "ci", "steps").map { |step| step["run"].to_s }
+    fetch = steps.index { |run| run.include?(%(git fetch --no-tags --depth=1 origin "+refs/heads/main:refs/remotes/origin/main")) }
+
+    expect(Rails.root.join("config/ci.rb").read).to include(%(step "Schema: files as the generators write them", "bin/schema-check"))
+    expect(fetch).to be < steps.index("bin/ci")
+  end
+
   it "passes the schema files as the generators write them", :aggregate_failures do
     code, output = check
 
