@@ -7,6 +7,6 @@ class DispatchesController < CallStepsController
   def create
     car = PatrolCar.find(params.expect(:patrol_car_id))
     step.dispatch(car)
-    redirect_to root_path, notice: t(".dispatched", car: car.call_sign, place: @call.place)
+    back_from_step(notice: t(".dispatched", car: car.call_sign, place: @call.place))
   end
 end

@@ -5,10 +5,14 @@ class CallStepsController < ApplicationController
   before_action :set_call
 
   rescue_from CallStep::Refused do |refusal|
-    redirect_to home_path, alert: refusal.message
+    back_from_step(alert: refusal.message)
   end
 
   private
+
+  # #179: a step taken in the panel of the screen of calls comes back to it
+  # with the same address; on the board and on the crew screen, as before.
+  def back_from_step(**messages) = redirect_back_or_to(home_path, **messages)
 
   # The right a step asks for; the crew is granted only its own acceptance,
   # arrival and closing (CRW-03).
