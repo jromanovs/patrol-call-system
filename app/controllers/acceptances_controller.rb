@@ -4,7 +4,7 @@ class AcceptancesController < CallStepsController
   skip_before_action :keep_crew_on_its_screen
 
   def create
-    redirect_to home_path, notice: step.accept
+    back_from_step(notice: step.accept)
   end
 
   private

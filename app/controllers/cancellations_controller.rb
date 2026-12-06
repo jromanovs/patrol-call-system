@@ -4,6 +4,6 @@ class CancellationsController < CallStepsController
 
   def create
     step.cancel(params[:reason])
-    redirect_to root_path, notice: t(".cancelled")
+    back_from_step(notice: t(".cancelled"))
   end
 end
