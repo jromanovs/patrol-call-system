@@ -1,0 +1,7 @@
+-# #182: the name of the thing in the panel, which takes the focus when it opens, and the way back to the list.
+.panel-head
+  %h2#thing-panel-title{ tabindex: "-1" }= title
+  - if local_assigns[:close]
+    = link_to close, class: "close-panel button button-secondary button-small", data: { turbo_action: "replace" } do
+      = outline_icon("x-mark", 16)
+      = t("application.panel.close")

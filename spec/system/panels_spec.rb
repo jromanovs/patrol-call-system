@@ -27,7 +27,7 @@ RSpec.describe "The panel of a site" do
     click_on "Save site"
 
     expect(page).to have_css("#guarded_site_contract_number[aria-invalid=true]")
-    expect(page.evaluate_script("document.activeElement.id")).to eq("guarded_site_contract_number")
+    expect(page).to have_css("#guarded_site_contract_number:focus")
     expect(find_field("Contract number").value).to eq("C-9002")
   end
 

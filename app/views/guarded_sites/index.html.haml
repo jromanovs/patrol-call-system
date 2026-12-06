@@ -1,54 +1,48 @@
 - content_for(:title, "#{t('.title')} — Patrol Call System")
-.page-heading
-  %h1= t(".title")
-  = link_to t(".new"), new_guarded_site_path, class: "button"
+-#
+  #182: the list of sites, with a site or its form in the panel beside it. A
+  row pressed and the panel closed load the same address with another site
+  and draw only what changed, so that the list keeps its place.
+- content_for :head do
+  = turbo_refreshes_with method: :morph, scroll: :preserve
+- forming = action_name.in?(%w[ new edit create update ])
+.panel-screen
+  .panel-list
+    .page-heading.panel-heading
+      %h1= t(".title")
+      = render "add_command", label: t(".new"), path: new_guarded_site_path, open: forming
 
--# DYN-05: the form stays, only the list below it is reloaded.
-= form_with url: guarded_sites_path, method: :get, class: "filters",
-  data: { turbo_frame: "sites-list", controller: "auto-submit" } do |form|
-  = hidden_field_tag :sort, params[:sort]
-  = hidden_field_tag :direction, params[:direction]
-  .field
-    = form.label :q, t("common.search")
-    %span.hint#q-hint= t(".search_hint")
-    = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" },
-      data: { action: "input->auto-submit#submit" }
-  - GuardedSite::NAMED.each do |attribute|
-    .field
-      = form.label attribute, GuardedSite.human_attribute_name(attribute)
-      %span.hint{ id: "#{attribute}-hint" }= t("common.any_or_one")
-      = form.select attribute, enum_options(GuardedSite, attribute),
-        { include_blank: t("common.all"), selected: params[attribute] },
-        aria: { describedby: "#{attribute}-hint" }, data: { action: "change->auto-submit#submit" }
+    -# DYN-05: the form stays, only the list below it is reloaded.
+    = form_with url: guarded_sites_path, method: :get, class: "filters",
+      data: { turbo_frame: "sites-list", controller: "auto-submit" } do |form|
+      = hidden_field_tag :sort, params[:sort]
+      = hidden_field_tag :direction, params[:direction]
+      = hidden_field_tag :site, @shown&.id
+      .field
+        = form.label :q, t("common.search")
+        %span.hint#q-hint= t(".search_hint")
+        = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" },
+          data: { action: "input->auto-submit#submit" }
+      - GuardedSite::NAMED.each do |attribute|
+        .field
+          = form.label attribute, GuardedSite.human_attribute_name(attribute)
+          %span.hint{ id: "#{attribute}-hint" }= t("common.any_or_one")
+          = form.select attribute, enum_options(GuardedSite, attribute),
+            { include_blank: t("common.all"), selected: params[attribute] },
+            aria: { describedby: "#{attribute}-hint" }, data: { action: "change->auto-submit#submit" }
 
-= turbo_frame_tag "sites-list", data: { turbo_action: "advance" } do
-  - if @text.present? && @text.strip.length < 2
-    %p.field-error= t("common.too_short")
-  .list-summary
-    %p.count= t(".count", count: @sites.size)
-    - if params.values_at(:q, *GuardedSite::NAMED).any?(&:present?)
-      = link_to t("common.clear"), guarded_sites_path, class: "clear", data: { turbo_frame: "_top" }
-  - if @sites.any?
-    %table.data-table
-      %thead
-        %tr
-          %th= sort_link t(".contract"), "contract_number"
-          %th= sort_link t(".name"), "name"
-          %th= sort_link t(".client"), "client_name"
-          %th= sort_link t(".address"), "address"
-          %th= sort_link t(".type"), "site_type"
-          %th= sort_link t(".district"), "district"
-          %th= sort_link t(".contract_status"), "contract_status"
-          %th= sort_link t(".start"), "contract_start_date"
-      %tbody
-        - @sites.each do |site|
-          %tr
-            %td{ data: { label: t(".contract") } }= site.contract_number
-            %td{ data: { label: t(".name") } }= link_to site.name, site, data: { turbo_frame: "_top" }
-            %td{ data: { label: t(".client") } }= site.client_name
-            %td{ data: { label: t(".address") } }= site.address.full_address
-            %td{ data: { label: t(".type") } }= enum_name(GuardedSite, :site_type, site.site_type)
-            %td{ data: { label: t(".district") } }= enum_name(GuardedSite, :district, site.district)
-            %td{ data: { label: t(".contract_status") } }
-              = enum_name(GuardedSite, :contract_status, site.contract_status)
-            %td.numeric{ data: { label: t(".start") } }= l(site.contract_start_date)
+    = turbo_frame_tag "sites-list", data: { turbo_action: "advance" } do
+      - if @text.present? && @text.strip.length < 2
+        %p.field-error= t("common.too_short")
+      .list-summary
+        %p.count= t(".count", count: @sites.size)
+        - if params.values_at(:q, *GuardedSite::NAMED).any?(&:present?)
+          = link_to t("common.clear"), guarded_sites_path, class: "clear", data: { turbo_frame: "_top" }
+      - if @sites.any?
+        = render "guarded_sites/list", sites: @sites, shown: @shown
+  %aside#thing-panel{ aria: { label: t(".panel") },
+    data: { controller: "thing-panel", thing_panel_thing_value: (forming ? "form" : @shown&.id) } }
+    - if forming
+      = render "form", site: @site
+    - elsif @shown
+      = render "guarded_sites/panel", site: @shown, asked: @asked, map: @map, marker: @marker

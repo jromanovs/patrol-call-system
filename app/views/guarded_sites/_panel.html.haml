@@ -1,0 +1,69 @@
+-#
+  DSP-02, #182: a site beside the list: its contract and address, its place on
+  a small map, its facts and its last calls; the bar offers Edit, and at its
+  far end Delete, or Suspend the contract for a site that has calls (BR-9).
+- address, calls = site.address, site.calls.order(received_at: :desc)
+- total = calls.count
+%section.thing-panel{ aria: { labelledby: "thing-panel-title" } }
+  .panel-body
+    = render "panel_head", title: site.name, close: guarded_sites_path(request.query_parameters.except("site", "ask"))
+    %p.panel-place= [ site.contract_number, address.full_address ].join(", ")
+    - unless address.existing?
+      %p.flash.flash-alert.address-warning{ role: "status" }
+        = t(".address_marked", status: enum_name(Address, :status, address.status).downcase_first)
+    -# DSP-02: its place on a small map, once a map file is built.
+    - if map
+      -# DYN-12: the marker follows every change of a call.
+      = turbo_stream_from :board
+      %section.site-location{ aria: { label: t(".location") } }
+        = render "maps/view", map: map, markers: [ marker ], focus: marker, small: true
+        - if site.active?
+          %p= link_to t(".on_big_map"), root_path(site: site.id)
+    %dl.details
+      %div
+        %dt= t(".client")
+        %dd= site.client_name
+      %div
+        %dt= t(".type")
+        %dd #{enum_name(GuardedSite, :site_type, site.site_type)}, #{enum_name(GuardedSite, :district, site.district)}
+      %div
+        %dt= t(".contract")
+        %dd= t(".contract_since", status: enum_name(GuardedSite, :contract_status, site.contract_status),
+          day: l(site.contract_start_date))
+      %div
+        %dt= t(".keyholder_phone")
+        %dd= site.keyholder_phone
+      %div
+        %dt= t(".access_notes")
+        %dd= site.access_notes.presence || "-"
+      %div
+        %dt= t(".position")
+        %dd= format("%<latitude>.6f, %<longitude>.6f", latitude: address.latitude, longitude: address.longitude)
+    %h3= t(".calls", count: total)
+    - if total.positive?
+      %ul.panel-calls
+        - calls.limit(3).each do |call|
+          %li
+            %time{ datetime: call.received_at.iso8601 }= l(call.received_at, format: "%d.%m %H:%M")
+            = link_to [ call.summary, call.detail ].compact_blank.join(", "), call_path(call)
+            %span= enum_name(Call, :status, call.status)
+      %p= link_to t(".all_calls", count: total),
+        calls_path(site_id: site.id, from: calls.last.received_at.to_date.iso8601)
+  - if asked
+    .panel-ask{ role: "alert" }
+      %strong= t(".ask", name: site.name)
+      %span= t(".removed", contract: site.contract_number)
+    .panel-bar
+      = link_to t(".keep"), guarded_sites_path(site: site.id), class: "button", data: { turbo_action: "replace" }
+      = button_to t(".delete"), guarded_site_path(site), method: :delete,
+        class: "button button-danger", form: { class: "panel-bar-end" }
+  - else
+    .panel-bar
+      = link_to t("common.edit"), edit_guarded_site_path(site), class: "button"
+      - if site.deletable?
+        = link_to t("common.delete"), guarded_sites_path(site: site.id, ask: "delete"),
+          class: "button button-secondary panel-bar-end", data: { turbo_action: "replace" }
+      - elsif site.active?
+        = button_to t(".suspend"), guarded_site_path(site), method: :patch,
+          params: { guarded_site: { contract_status: "suspended" } }, class: "button button-secondary",
+          form: { class: "panel-bar-end" }

@@ -3,6 +3,7 @@
 en:
   patrol_cars:
     index:
+      panel: Car
       title: Patrol cars
       new: New car
       search_hint: Call sign, plate number or model, 2 characters or more
@@ -15,25 +16,26 @@ en:
       crew: Crew
       district: District
       status: Status
-    show:
-      confirm_delete: Delete %{call_sign}?
-      plate_number: Plate number
-      model: Model
-      crew: Crew
-      district: District
+    panel:
       status: Status
+      district: District
+      crew: Crew
       current_call: Current call
-      current_call_html: "%{place} received %{time}"
-      recent_calls: Recent calls
-      received: Received
-      site: Site
-      priority: Priority
-      none: No calls yet.
-    new:
-      title: New car
-    edit:
-      title: Edit %{call_sign}
+      calls:
+        one: "%{count} call"
+        other: "%{count} calls"
+      all_calls:
+        one: "All %{count} call of the car"
+        other: "All %{count} calls of the car"
+      ask: Delete the car %{call_sign}?
+      removed: Its record is removed. This cannot be undone.
+      keep: Keep the car
+      delete: Delete the car
+      out_of_service: Put out of service
     form:
+      edit_title: Edit car
+      new_title: New car
+      cancel: Cancel
       crew: Crew
       status: Status
       status_follows: Follows its call until the call is closed or cancelled

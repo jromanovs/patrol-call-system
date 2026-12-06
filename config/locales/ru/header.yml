@@ -3,6 +3,8 @@
 # view asks for its own words by a short key: t(".label").
 ru:
   application:
+    panel:
+      close: Закрыть
     # #200: while the browser holds the sound of an SOS back.
     sound_line:
       "off": "Звук выключен: нажмите здесь или в любом месте страницы"

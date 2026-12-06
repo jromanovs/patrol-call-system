@@ -14,6 +14,7 @@ lv:
         accepted: "%{car} ceļā"
         on_scene: "%{car} uz vietas"
     index:
+      panel: Objekts
       title: Apsargājamie objekti
       new: Jauns objekts
       search_hint: Līguma numurs, nosaukums, klients vai adrese, vismaz 2 rakstzīmes
@@ -29,34 +30,34 @@ lv:
       district: Rajons
       contract_status: Līguma statuss
       start: Sākums
-    show:
-      confirm_delete: Dzēst objektu %{name}?
+    panel:
       address_marked: Adrešu reģistrā šī adrese ir atzīmēta kā %{status}; pārbaudiet adresi kopā ar klientu.
-      contract_number: Līguma numurs
-      client: Klients
-      address: Adrese
-      type: Veids
-      district: Rajons
-      keyholder_phone: Atslēgu turētāja tālrunis
-      contract: Līgums
-      contract_start: Līguma sākums
-      access_notes: Piekļuves piezīmes
       location: Atrašanās vieta
       on_big_map: Rādīt lielajā kartē
-      calls: Izsaukumi
-      count:
+      client: Klients
+      type: Veids
+      keyholder_phone: Atslēgu turētāja tālrunis
+      access_notes: Piekļuves piezīmes
+      contract: Līgums
+      contract_since: "%{status} kopš %{day}"
+      position: Koordinātas
+      calls:
         zero: "%{count} izsaukumu"
         one: "%{count} izsaukums"
         other: "%{count} izsaukumi"
-      received: Saņemts
-      call: Izsaukums
-      priority: Prioritāte
-      status: Statuss
-    new:
-      title: Jauns objekts
-    edit:
-      title: Objekta %{name} labošana
+      all_calls:
+        zero: "Visi objekta izsaukumi (%{count})"
+        one: "Visi objekta izsaukumi (%{count})"
+        other: "Visi objekta izsaukumi (%{count})"
+      ask: Dzēst objektu %{name}?
+      removed: Tiek dzēsts tā ieraksts un līgums %{contract}. Šo darbību nevar atsaukt.
+      keep: Paturēt objektu
+      delete: Dzēst objektu
+      suspend: Apturēt līgumu
     form:
+      edit_title: Rediģēt objektu
+      new_title: Jauns objekts
+      cancel: Atcelt
       client: Klients
       access_notes: Piekļuves piezīmes
       create: Izveidot objektu

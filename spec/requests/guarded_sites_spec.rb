@@ -22,7 +22,8 @@ RSpec.describe "Guarded sites" do
 
   def listed(**params)
     get guarded_sites_path, params: params
-    response.parsed_body.css("table.data-table tbody td[data-label='Name']").map { |cell| cell.text.strip }
+    # #182: the name is the link of the row; a suspended contract is told after it.
+    response.parsed_body.css("table.data-table tbody a.thing-link").map { |link| link.text.strip }
   end
 
   describe "the list" do
@@ -108,16 +109,17 @@ RSpec.describe "Guarded sites" do
   end
 
   describe "the site page (DSP-02)" do
-    it "shows every attribute, the coordinates and the call history", :aggregate_failures do
+    it "shows every attribute, the coordinates and the last calls in the panel (#182)", :aggregate_failures do
       create_list(:alarm_call, 2, guarded_site: north, alarm_type: :fire, sensor_zone: 7)
       get guarded_site_path(north)
 
-      details = response.parsed_body.css("dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
-      expect(details).to include("Contract number" => "C-00101", "Client" => "Example Trade Ltd", "Type" => "Warehouse",
-                                 "District" => "North", "Contract start" => "01.03.2026")
-      expect(details["Address"]).to eq("Jēkaba iela 11, Rīga, LV-1050 (56.951200, 24.104642)")
-      expect(response.parsed_body.at_css(".calls-count").text).to eq("2 calls")
-      expect(response.parsed_body.css("table.data-table tbody tr").size).to eq(2)
+      panel = response.parsed_body.at_css("#thing-panel")
+      details = panel.css("dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
+      expect(panel.at_css(".panel-place").text.squish).to eq("C-00101, Jēkaba iela 11, Rīga, LV-1050")
+      expect(details).to include("Client" => "Example Trade Ltd", "Type" => "Warehouse, North",
+                                 "Contract" => "Active since 01.03.2026", "Position" => "56.951200, 24.104642")
+      expect(panel.at_css("h3").text).to eq("2 calls")
+      expect(panel.css(".panel-calls li").size).to eq(2)
     end
 
     def small_map = response.parsed_body.at_css(".map-small[data-controller=map]")
@@ -243,10 +245,11 @@ RSpec.describe "Guarded sites" do
       expect(flash[:alert]).to eq("Site has 2 calls and cannot be deleted; suspend the contract instead")
     end
 
-    it "asks for confirmation (DEL-01)" do
-      get guarded_site_path(centre)
+    it "asks for confirmation right above the bar of the panel (DEL-01, #182)", :aggregate_failures do
+      get guarded_sites_path(site: centre.id, ask: "delete")
 
-      expect(response.parsed_body.at_css("form[action='#{guarded_site_path(centre)}']")["data-turbo-confirm"]).to be_present
+      expect(response.parsed_body.at_css("#thing-panel .panel-ask")).to be_present
+      expect(response.parsed_body.at_css("#thing-panel .panel-bar form")["action"]).to eq(guarded_site_path(centre))
     end
   end
 end

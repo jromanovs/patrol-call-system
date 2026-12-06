@@ -3,6 +3,7 @@
 lv:
   patrol_cars:
     index:
+      panel: Automašīna
       title: Patruļas automašīnas
       new: Jauna automašīna
       search_hint: Izsaukuma signāls, reģistrācijas numurs vai modelis, vismaz 2 rakstzīmes
@@ -16,25 +17,28 @@ lv:
       crew: Mobilā grupa
       district: Rajons
       status: Statuss
-    show:
-      confirm_delete: Dzēst automašīnu %{call_sign}?
-      plate_number: Reģistrācijas numurs
-      model: Modelis
-      crew: Mobilā grupa
-      district: Rajons
+    panel:
       status: Statuss
+      district: Rajons
+      crew: Mobilā grupa
       current_call: Pašreizējais izsaukums
-      current_call_html: "%{place}, saņemts %{time}"
-      recent_calls: Pēdējie izsaukumi
-      received: Saņemts
-      site: Objekts
-      priority: Prioritāte
-      none: Izsaukumu vēl nav.
-    new:
-      title: Jauna automašīna
-    edit:
-      title: Automašīnas %{call_sign} labošana
+      calls:
+        zero: "%{count} izsaukumu"
+        one: "%{count} izsaukums"
+        other: "%{count} izsaukumi"
+      all_calls:
+        zero: "Visi automašīnas izsaukumi (%{count})"
+        one: "Visi automašīnas izsaukumi (%{count})"
+        other: "Visi automašīnas izsaukumi (%{count})"
+      ask: Dzēst automašīnu %{call_sign}?
+      removed: Tiek dzēsts tās ieraksts. Šo darbību nevar atsaukt.
+      keep: Paturēt automašīnu
+      delete: Dzēst automašīnu
+      out_of_service: Izņemt no dienesta
     form:
+      edit_title: Rediģēt automašīnu
+      new_title: Jauna automašīna
+      cancel: Atcelt
       crew: Mobilā grupa
       status: Statuss
       status_follows: Seko izsaukumam, līdz tas tiek slēgts vai atcelts

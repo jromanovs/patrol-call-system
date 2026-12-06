@@ -362,7 +362,8 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       expect(page.css("a[href='#{call_path(call)}']").map(&:text)).to eq([ "Crew of P-12", "Crew of P-12" ])
 
       get patrol_car_path(car)
-      expect(page.css("tbody a[href='#{call_path(call)}']").map(&:text)).to eq([ "Crew of P-12" ])
+      # #182: the last calls of the car in its panel.
+      expect(page.css("#thing-panel .panel-calls a[href='#{call_path(call)}']").map(&:text)).to eq([ "Crew of P-12" ])
     end
   end
 

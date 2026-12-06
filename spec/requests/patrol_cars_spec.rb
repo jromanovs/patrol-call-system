@@ -47,16 +47,17 @@ RSpec.describe "Patrol cars" do
   end
 
   describe "the car page (DSP-02)" do
-    it "shows every attribute, the current call and the recent calls", :aggregate_failures do
+    it "shows every attribute, the current call and the last calls in the panel (#182)", :aggregate_failures do
       site = create(:guarded_site, name: "Warehouse No. 3")
       create(:alarm_call, patrol_car: octavia, guarded_site: site)
       get patrol_car_path(octavia)
 
-      details = response.parsed_body.css("dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
-      expect(details).to include("Plate number" => "ZZ-0012", "Model" => "Skoda Octavia", "Crew" => "2", "District" => "North",
-                                 "Status" => "Available")
+      panel = response.parsed_body.at_css("#thing-panel")
+      details = panel.css("dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
+      expect(panel.at_css(".panel-place").text.squish).to eq("Skoda Octavia, ZZ-0012")
+      expect(details).to include("Crew" => "2", "District" => "North", "Status" => "Available")
       expect(details["Current call"]).to include("Warehouse No. 3")
-      expect(response.parsed_body.css("table.data-table tbody tr").size).to eq(1)
+      expect(panel.css(".panel-calls li").size).to eq(1)
     end
   end
 

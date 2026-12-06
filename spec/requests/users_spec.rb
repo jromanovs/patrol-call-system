@@ -21,7 +21,7 @@ RSpec.describe "Users" do
     it "creates a user who can sign in", :aggregate_failures do
       expect { post users_path, params: valid_params }.to change(User, :count).by(1)
 
-      expect(response).to redirect_to(users_path)
+      expect(response).to redirect_to(users_path(user: User.order(:id).last.id))
       expect(User.authenticate_by(email_address: "new@example.com", password: "correct-horse-battery")).to be_present
     end
 
@@ -72,7 +72,8 @@ RSpec.describe "Users" do
       get users_path
 
       cells = response.parsed_body.css("td[data-label='Last sign-in']").map { |cell| cell.text.strip }
-      expect(cells).to contain_exactly("01.10.2026 17:12", "15.01.2026 12:00", "—")
+      # #182: the list writes a dash a keyboard has.
+      expect(cells).to contain_exactly("01.10.2026 17:12", "15.01.2026 12:00", "-")
     end
 
     it "names the column in every cell, so the table reads as cards in a narrow window" do
@@ -87,7 +88,7 @@ RSpec.describe "Users" do
       user = create(:user)
       patch user_path(user), params: { user: { role: "supervisor", active: "0", password: "" } }
 
-      expect(response).to redirect_to(users_path)
+      expect(response).to redirect_to(users_path(user: user.id))
       expect(user.reload).to have_attributes(role: "supervisor", active: false)
     end
 
@@ -99,7 +100,7 @@ RSpec.describe "Users" do
       patch user_path(user), params: { user: { name: "Demo Supervisor", password: "another-long-password",
                                                password_confirmation: "another-long-password" } }
 
-      expect(response).to redirect_to(users_path)
+      expect(response).to redirect_to(users_path(user: user.id))
       expect(user.reload.name).to eq("Demo Supervisor")
       expect(user.authenticate("correct-horse-battery")).to be_truthy
       expect(user.sessions.count).to eq(1)
@@ -126,7 +127,7 @@ RSpec.describe "Users" do
       crew = create(:user, :crew)
       patch user_path(crew), params: { user: { role: "dispatcher", patrol_car_id: "", password: "" } }
 
-      expect(response).to redirect_to(users_path)
+      expect(response).to redirect_to(users_path(user: crew.id))
       expect(crew.reload).to have_attributes(role: "dispatcher", patrol_car: nil)
     end
 
@@ -143,7 +144,7 @@ RSpec.describe "Users" do
       create(:step_position, user: crew, step: :closing, call: arrival.call)
 
       expect { delete user_path(crew) }.not_to change(User, :count)
-      expect(response).to redirect_to(users_path)
+      expect(response).to redirect_to(users_path(user: crew.id))
       expect(flash[:alert])
         .to eq("User has positions or photos kept at 1 call and cannot be deleted; make the user inactive instead")
     end
@@ -167,7 +168,7 @@ RSpec.describe "Users" do
         create(:alarm_call, registered_by: worker)
 
         expect { delete user_path(worker) }.not_to change(User, :count)
-        expect(response).to redirect_to(users_path)
+        expect(response).to redirect_to(users_path(user: worker.id))
         expect(flash[:alert]).to eq(refusal)
       end
 

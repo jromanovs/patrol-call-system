@@ -1,0 +1,55 @@
+-#
+  DSP-02, #182: a car beside the list: its facts, its current call and its
+  last calls; the bar offers Edit, and at its far end Delete, or Put out of
+  service for a car with calls or kept positions (BR-9, BR-20); a car with
+  crew users is told why it stays.
+- calls = Call.where(patrol_car: car).or(Call.where(raised_by: car)).order(received_at: :desc)
+- current, total = car.active_call, calls.count
+%section.thing-panel{ aria: { labelledby: "thing-panel-title" } }
+  .panel-body
+    = render "panel_head", title: car.call_sign, close: patrol_cars_path(request.query_parameters.except("car", "ask"))
+    %p.panel-place= [ car.model, car.plate_number ].join(", ")
+    %dl.details
+      %div
+        %dt= t(".status")
+        %dd
+          %span{ class: "status-label status-#{car.status.dasherize}" }= enum_name(PatrolCar, :status, car.status)
+      %div
+        %dt= t(".district")
+        %dd= enum_name(PatrolCar, :district, car.district)
+      %div
+        %dt= t(".crew")
+        %dd= [ car.crew_size, *car.crew.order(:name).pluck(:name) ].join(", ")
+      %div
+        %dt= t(".current_call")
+        %dd= current ? link_to(current.place, call_place_path(current)) : "-"
+    %h3= t(".calls", count: total)
+    - if total.positive?
+      %ul.panel-calls
+        - calls.limit(3).each do |call|
+          %li
+            %time{ datetime: call.received_at.iso8601 }= l(call.received_at, format: "%d.%m %H:%M")
+            = link_to call.place, call_place_path(call)
+            %span= enum_name(Call, :status, call.status)
+      %p= link_to t(".all_calls", count: total),
+        calls_path(car_id: car.id, from: calls.last.received_at.to_date.iso8601)
+    - unless car.deletable? || car.crew.none?
+      %p.note= car.kept_reason
+  - if asked
+    .panel-ask{ role: "alert" }
+      %strong= t(".ask", call_sign: car.call_sign)
+      %span= t(".removed")
+    .panel-bar
+      = link_to t(".keep"), patrol_cars_path(car: car.id), class: "button", data: { turbo_action: "replace" }
+      = button_to t(".delete"), patrol_car_path(car), method: :delete,
+        class: "button button-danger", form: { class: "panel-bar-end" }
+  - else
+    .panel-bar
+      = link_to t("common.edit"), edit_patrol_car_path(car), class: "button"
+      - if car.deletable?
+        = link_to t("common.delete"), patrol_cars_path(car: car.id, ask: "delete"),
+          class: "button button-secondary panel-bar-end", data: { turbo_action: "replace" }
+      - elsif car.available?
+        = button_to t(".out_of_service"), patrol_car_path(car), method: :patch,
+          params: { patrol_car: { status: "out_of_service" } }, class: "button button-secondary",
+          form: { class: "panel-bar-end" }

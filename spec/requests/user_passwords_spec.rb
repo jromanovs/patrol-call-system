@@ -22,8 +22,9 @@ RSpec.describe "A user's password set by the administrator (USR-08)" do
     it "is reached from a card beside the form of the user, which opens the dialog", :aggregate_failures do
       get edit_user_path(user)
 
-      card = page.at_css("main section[aria-labelledby=user-password-title]")
-      expect(card.at_css("h2").text).to eq("Password")
+      # #182: the card stands in the panel of the form, under its heading.
+      card = page.at_css("#thing-panel section[aria-labelledby=user-password-title]")
+      expect(card.at_css("h3").text).to eq("Password")
       link = card.at_css("a[href='#{edit_user_password_path(user)}']")
       expect([ link.text.strip, link["data-turbo-frame"] ]).to eq([ "Set a new password", "modal" ])
     end

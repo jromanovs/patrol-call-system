@@ -3,6 +3,8 @@
 # view asks for its own words by a short key: t(".label").
 en:
   application:
+    panel:
+      close: Close
     # #200: while the browser holds the sound of an SOS back.
     sound_line:
       "off": "Sound is off: press here or anywhere on the page"

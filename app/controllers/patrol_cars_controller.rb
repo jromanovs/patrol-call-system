@@ -5,40 +5,37 @@ class PatrolCarsController < ApplicationController
 
   before_action :set_car, only: %i[ show edit update destroy ]
 
+  # #182: the list, with the car of the address in the panel beside it.
   def index
     authorize PatrolCar
-    @text = params[:q].to_s
-    @cars = PatrolCar.list(text: @text, filters: params.permit(:status, :district),
-                           sort: params[:sort], direction: params[:direction])
+    screen(PatrolCar.find_by(id: params[:car]))
   end
 
-  def show
-    @current_call = @car.active_call
-    # BR-21: the calls the car served, and those its crew raised by an SOS.
-    @calls = Call.where(patrol_car: @car).or(Call.where(raised_by: @car))
-                 .includes(:guarded_site, :raised_by).order(received_at: :desc).limit(10)
-  end
+  # The old address of a car opens the list with the car in the panel.
+  def show = screen(@car)
 
   def new
     @car = authorize PatrolCar.new
+    form
   end
 
-  def edit; end
+  def edit = form
 
   def create
     @car = authorize PatrolCar.new(car_params)
     if @car.save
       redirect_to @car, notice: t(".created")
     else
-      render :new, status: :unprocessable_content
+      form(status: :unprocessable_content)
     end
   end
 
+  # #182: also the car put out of service from the bar of the panel.
   def update
     if @car.update(car_params)
       redirect_to @car, notice: t(".updated")
     else
-      render :edit, status: :unprocessable_content
+      form(status: :unprocessable_content)
     end
   end
 
@@ -52,6 +49,24 @@ class PatrolCarsController < ApplicationController
   end
 
   private
+
+  def screen(car)
+    list
+    @shown = car
+    @asked = car&.deletable? && params[:ask] == "delete"
+    render :index
+  end
+
+  def form(status: :ok)
+    list
+    render :index, status:
+  end
+
+  def list
+    @text = params[:q].to_s
+    @cars = PatrolCar.list(text: @text, filters: params.permit(:status, :district),
+                           sort: params[:sort], direction: params[:direction])
+  end
 
   def default_sort = "call_sign"
   helper_method :default_sort

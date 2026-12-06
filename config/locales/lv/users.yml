@@ -3,6 +3,7 @@
 lv:
   users:
     index:
+      panel: Lietotājs
       title: Lietotāji
       new: Jauns lietotājs
       name: Vārds
@@ -12,12 +13,16 @@ lv:
       last_sign_in: Pēdējā ieeja
       is_active: "jā"
       is_inactive: "nē"
-      confirm_delete: Dzēst lietotāju %{name}?
-    new:
-      title: Jauns lietotājs
+    panel:
+      role: Loma
+      active: Aktīvs
+      last_sign_in: Pēdējā ieeja
+      ask: Dzēst lietotāju %{name}?
+      removed: Tiek dzēsts konts. Šo darbību nevar atsaukt.
+      keep: Paturēt lietotāju
+      delete: Dzēst lietotāju
+      make_inactive: Padarīt neaktīvu
     edit:
-      title: Lietotāja labošana
-      heading: Lietotāja %{name} labošana
       password: Parole
       own_html: Savu paroli mainiet %{link}, kur tiek prasīta pašreizējā.
       own_link: savā profilā
@@ -25,6 +30,11 @@ lv:
       set_for_user: Paroli šeit iestata administrators; savu paroli lietotājs maina savā profilā.
       set_password: Iestatīt jaunu paroli
     form:
+      edit_title: "Rediģēt: %{name}"
+      new_title: Jauns lietotājs
+      cancel: Atcelt
+      save: Saglabāt lietotāju
+      create: Izveidot lietotāju
       email_address: E-pasta adrese
       car: Automašīna
       no_car: Nav

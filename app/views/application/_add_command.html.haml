@@ -1,0 +1,11 @@
+-#
+  #182: the command that adds stands at the right end of the title line of a
+  list; while a form is open it stays in its place, not available.
+- if open
+  %span.button.add{ aria: { disabled: "true" } }
+    = outline_icon("plus", 18)
+    = label
+- else
+  = link_to path, class: "button add" do
+    = outline_icon("plus", 18)
+    = label
