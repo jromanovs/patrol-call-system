@@ -795,7 +795,7 @@ A dynamic element is a part of the page that changes in the browser in response 
   - Event → change on the page: A car changes status → the colour and the name of its mark change on every open main screen (TRK-03)
   - Related requirement: DSP-03, UPD-06
 - **DYN-03** Waiting-time counters
-  - Event → change on the page: Once a minute → the waiting time of every active call on the board, the minutes of its state and its handling time in the call list are recalculated in the browser, without a request to the server; a phone clock a little ahead counts as 0 min. A call that waits for a car moves on to the level its minutes reach (DSP-07)
+  - Event → change on the page: Once a minute → the waiting time of every active call on the board, beside its square on the map too (#208), the minutes of its state and its handling time in the call list are recalculated in the browser, without a request to the server; a phone clock a little ahead counts as 0 min. A call that waits for a car moves on to the level its minutes reach (DSP-07)
   - Related requirement: DSP-01, DSP-03, DSP-07
 - **DYN-04** Call form that follows the call type
   - Event → change on the page: Choosing _alarm_ or _client_ → only the fields of that type are shown. Choosing an alarm type → the priority field takes the BR-2 default
