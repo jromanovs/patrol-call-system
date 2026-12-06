@@ -16,7 +16,7 @@ RSpec.describe "The priority of a crew's SOS" do
       form = response.parsed_body.at_css("main form")
 
       expect(form.at_css("select#call_priority")).to be_nil
-      expect(form.at_css("#call_priority_fixed").text.squish)
+      expect(form.at_css("span#call_priority").text.squish)
         .to eq("#{I18n.t('enums.call.priority.critical', locale:)} #{I18n.t('calls.form.sos_priority', locale:)}")
     end
   end
@@ -25,8 +25,8 @@ RSpec.describe "The priority of a crew's SOS" do
     sign_in_as(dispatcher)
     get edit_call_path(call)
 
-    expect(response.parsed_body.at_css("#call_priority_fixed").text.squish).to eq("Critical A crew's SOS is always critical")
-    expect(response.parsed_body.at_css("#call_priority_fixed .priority-label.priority-critical")).to be_present
+    expect(response.parsed_body.at_css("span#call_priority").text.squish).to eq("Critical A crew's SOS is always critical")
+    expect(response.parsed_body.at_css("span#call_priority .priority-label.priority-critical")).to be_present
   end
 
   it "refuses another priority at the field, from the page and by the API", :aggregate_failures do
@@ -35,6 +35,10 @@ RSpec.describe "The priority of a crew's SOS" do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.parsed_body.at_css("#call_priority_error").text).to eq("Priority is always critical for a crew's SOS")
+    # The link of the summary of errors leads to the priority told, which takes the focus.
+    link = response.parsed_body.at_css(".error-summary a")["href"]
+    target = response.parsed_body.at_css("main form #{link}")
+    expect([ target&.name, target&.[]("tabindex") ]).to eq([ "span", "-1" ])
 
     body = api_send(:patch, api_v1_call_path(call), user: dispatcher, body: { priority: "low" })
     expect([ response.status, body["errors"] ]).to eq([ 422, { "priority" => [ "Priority is always critical for a crew's SOS" ] } ])
