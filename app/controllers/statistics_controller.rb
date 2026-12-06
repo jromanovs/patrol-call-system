@@ -1,14 +1,10 @@
-# CALC-01 … CALC-04 over the calls of the call list filter (FLT-01); a filter
-# without a period gives the current month in Riga time.
+# #179: the statistics are the view Summary of the screen of calls; their old
+# address leads there with its filter and its N of sites (CALC-04).
 class StatisticsController < ApplicationController
   FILTERS = CallsController::FILTERS - %i[ sort direction ]
 
   def show
     authorize :statistics
-    @criteria = CallStatistics.with_period(params.permit(*FILTERS).to_h.compact_blank)
-    @filter = CallFilter.new(@criteria)
-    @filter.validate
-    @statistics = CallStatistics.new(@filter.selected, top: params[:top])
-    @statistics.validate
+    redirect_to calls_path(view: "summary", **params.permit(*FILTERS, :top).to_h.compact_blank.symbolize_keys)
   end
 end

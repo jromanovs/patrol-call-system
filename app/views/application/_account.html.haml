@@ -21,6 +21,13 @@
         = link_to api_key_path, aria: { current: ("page" if current_page?(api_key_path)) } do
           = outline_icon("key", 16)
           = t(".api_key")
+  -# #179, DEL-07: the clean-up of old calls, for who may delete them.
+  - if policy(Call).destroy?
+    %ul
+      %li
+        = link_to new_call_cleanup_path, aria: { current: ("page" if current_page?(new_call_cleanup_path)) } do
+          = outline_icon("trash", 16)
+          = t(".delete_old_calls")
   -# The pages of running the system, apart from the daily work on calls.
   - if user.administrator?
     %p.account-group#account-administration= t(".administration")

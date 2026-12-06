@@ -28,12 +28,12 @@ RSpec.describe "The screen of calls" do
     expect(sites).to eq([ "#{warehouse.contract_number} Warehouse No. 3" ])
     expect(page.evaluate_script("document.activeElement.name")).to eq("q")
     expect(field.value).to eq("wareh")
-    expect(URI(current_url).query).to eq("q=wareh")
+    expect(Rack::Utils.parse_query(URI(current_url).query)).to eq("q" => "wareh", "period" => "30")
   end
 
   it "applies a choice of Filters at once, shows it as a tag and keeps it after a reload", :aggregate_failures do
     click_on "Filters"
-    within("#filter-sheet") { check "Low" }
+    within("#filter-sheet") { check "Low", allow_label_click: true }
 
     expect(page).to have_css(".chosen a.tag", text: "Priority: Low")
     expect(page).to have_css("#filter-sheet:popover-open")
@@ -46,7 +46,7 @@ RSpec.describe "The screen of calls" do
   end
 
   it "opens a call in the panel beside the list by keyboard, and goes back to its row", :aggregate_failures do
-    link = find("tr.call-line:first-child a.call-link")
+    link = first("tr.call-line a.call-link")
     link.send_keys(:enter)
 
     expect(page).to have_css("#call-panel h2", text: "Warehouse No. 3")

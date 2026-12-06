@@ -11,10 +11,10 @@ lv:
       menu: Izvēlne
     menu:
       label: Galvenā izvēlne
+      board: Pults
       calls: Izsaukumi
       sites: Objekti
       cars: Automašīnas
-      statistics: Statistika
     theme:
       button: "Tēma: %{theme}"
       label: Tēma
@@ -26,6 +26,7 @@ lv:
       label: Konts
       profile: Profils
       api_key: API atslēga
+      delete_old_calls: Dzēst vecos izsaukumus
       administration: Administrēšana
       users: Lietotāji
       tracking: Izsekošana

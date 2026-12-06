@@ -11,10 +11,10 @@ ru:
       menu: Меню
     menu:
       label: Главное меню
+      board: Пульт
       calls: Вызовы
       sites: Объекты
       cars: Машины
-      statistics: Статистика
     theme:
       button: "Тема: %{theme}"
       label: Тема
@@ -26,6 +26,7 @@ ru:
       label: Учётная запись
       profile: Профиль
       api_key: Ключ API
+      delete_old_calls: Удалить старые вызовы
       administration: Администрирование
       users: Пользователи
       tracking: Слежение

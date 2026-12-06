@@ -17,29 +17,167 @@ ru:
       cancel: Отменить
       send_another: Отправить ещё машину
       release: Освободить
+    # #179: the screen of calls, its list and its summary.
     index:
       title: Вызовы
-      delete_old: Удалить старые вызовы
       register: Зарегистрировать вызов
+      views: Виды
+      list: Список
+      summary: Сводка
+      panel: Вызов
       count:
         one: "%{count} вызов"
         few: "%{count} вызова"
         many: "%{count} вызовов"
         other: "%{count} вызова"
-      statistics: Статистика
-      received: Поступил
-      priority: Приоритет
+      days: "с %{from} по %{to}"
+      day:
+        one: "%{name} %{day}, %{count} вызов"
+        few: "%{name} %{day}, %{count} вызова"
+        many: "%{name} %{day}, %{count} вызовов"
+        other: "%{name} %{day}, %{count} вызова"
+      looked_for: "Искали: %{parts}."
+      since: С %{day}
+      tags:
+        q: "Поиск: %{value}"
+        period: "Период: %{value}"
+        status: "Состояние: %{value}"
+        site: "Объект: %{value}"
+        car: "Машина: %{value}"
+      groups:
+        priority: Приоритет
+        kind: Вид вызова
+        district: Район
+        outcome: Результат
+      periods:
+        today: Сегодня
+        "7": Последние 7 дней
+        "30": Последние 30 дней
+        all: Все дни
+      states:
+        open: Открытые
+    filter_line:
+      search: Поиск
+      search_placeholder: Номер, объект, звонивший или машина
+      search_hint: Объект, номер договора, звонивший или машина, подавшая SOS; не менее 2 символов
+      period: Период
+      period_hint: Дни по сегодняшний, по рижскому времени
+      periods:
+        today: Сегодня
+        "7": 7 дней
+        "30": 30 дней
+        chosen: Период
+      state: Состояние
+      state_hint: Открытый вызов ещё не закрыт и не отменён
+      states:
+        all: Все
+        open: Открытые
+        closed: Закрытые
+        cancelled: Отменённые
+      filters: Фильтры
+      filters_set:
+        one: Фильтры, задано %{count}
+        few: Фильтры, задано %{count}
+        many: Фильтры, задано %{count}
+        other: Фильтры, задано %{count}
+      from: С
+      to: По
+      day_hint: День поступления, по рижскому времени
+      any_of: Вызов с любым из выбранных значений
+      done: Готово
+    chosen:
+      remove: Убрать %{filter}
+      clear: Сбросить фильтры
+    nothing_found:
+      title: Нет вызовов, соответствующих фильтру
+      clear: Сбросить фильтры
+    pager:
+      label: Страницы
+      rows: Строки с %{first} по %{last} из %{count}
+      previous: Назад
+      next: Далее
+    list:
+      time: Время
       site: Объект
       call: Вызов
-      status: Статус
+      priority: Приоритет
+      state: Состояние
       car: Машина
       outcome: Результат
-      time: Время
-      response: Реакция
-      none: Нет вызовов, соответствующих фильтру
-    filter_fields:
-      search_hint: Объект, номер договора, звонивший или машина, подавшая SOS; не менее 2 символов
-      day_hint: День поступления, по рижскому времени
+      handling: Обработка, мин
+      arrival: До прибытия, мин
+    line:
+      far: Прибыл в %{distance} от объекта
+      late: Принят после напоминаний
+      to_arrival: мин до прибытия
+    panel:
+      close: Закрыть панель
+      kept_until: Хранится до %{day}
+      confirm_delete: Удалить этот вызов? Это действие необратимо.
+      received: Поступил
+      site: Объект
+      car: Машина
+      to_first_car: "%{count} мин, до прибытия первой машины"
+      response_time: Время реагирования
+      total: Время обработки
+      so_far: "%{count} мин на текущий момент"
+      reported_note: Примечание экипажа
+      outcome: Результат
+      description: Описание
+      # What the closing or the cancellation of the call said, after the description.
+      closing_note: "Примечание при закрытии: %{text}"
+      cancellation_reason: "Причина отмены: %{text}"
+    panel_steps:
+      received: "Поступил, зарегистрировал: %{name}"
+      received_from: Поступил от Traccar Client машины %{car}
+      sent_by: "%{car} отправлена, отправил: %{name}"
+      sent: "%{car} отправлена"
+      accepted: Принят экипажем %{car}
+      arrived: Прибыл
+      reported: "Отчёт экипажа, %{name}: %{outcome}"
+      closed_by: "Закрыт, закрыл %{name}: %{outcome}"
+      closed: "Закрыт: %{outcome}"
+      cancelled_by: "Отменён, отменил: %{name}"
+      cancelled: Отменён
+    summary:
+      calls: Вызовы
+      arrival: Среднее время до прибытия
+      false_alarms: Ложные тревоги среди закрытых вызовов
+      false_alarms_of:
+        one: "%{alarms} из %{count} закрытого вызова"
+        few: "%{alarms} из %{count} закрытых вызовов"
+        many: "%{alarms} из %{count} закрытых вызовов"
+        other: "%{alarms} из %{count} закрытых вызовов"
+      late: Приняты после последнего напоминания
+      before:
+        one: "За предыдущие %{count} дн.: %{value}"
+        few: "За предыдущие %{count} дн.: %{value}"
+        many: "За предыдущие %{count} дн.: %{value}"
+        other: "За предыдущие %{count} дн.: %{value}"
+    summary_states:
+      by_state: Вызовы по состоянию
+      by_outcome: Закрытые вызовы по результату
+      reports: "Закрыто по отчёту экипажа: %{on_report}, с другим результатом: %{changed}."
+    summary_arrival:
+      title: Время до прибытия, мин
+      by_priority: По приоритету
+      by_car: По машине
+      none_accepted: "Принято: 0 вызовов."
+      accepted:
+        one: "Принят %{count} вызов, в среднем через %{minutes} мин после отправки."
+        few: "Принято %{count} вызова, в среднем через %{minutes} мин после отправки."
+        many: "Принято %{count} вызовов, в среднем через %{minutes} мин после отправки."
+        other: "Принято %{count} вызова, в среднем через %{minutes} мин после отправки."
+    summary_days:
+      title: Вызовы по дням
+      day:
+        one: "%{day}: %{count} вызов"
+        few: "%{day}: %{count} вызова"
+        many: "%{day}: %{count} вызовов"
+        other: "%{day}: %{count} вызова"
+      too_long: Вызовы по дням показаны для периода до %{count} дней.
+      sites: Объекты с наибольшим числом ложных тревог
+      no_sites: Ложных тревог за период нет
     new:
       title: Регистрация вызова
     edit:
@@ -66,39 +204,6 @@ ru:
     client_fields:
       caller_name_hint: От 2 до 100 символов, напр., Имя Фамилия
       caller_phone_hint: + и от 8 до 15 цифр, напр., +37100000001
-    show:
-      kept_until: Хранится до %{day}
-      confirm_delete: Удалить этот вызов? Это действие необратимо.
-      call: Вызов
-      site: Объект
-      priority: Приоритет
-      status: Статус
-      received: Поступил
-      dispatched: Машина отправлена
-      after_receipt: "%{time}, через %{count} мин после поступления"
-      accepted: Принят
-      after_dispatch: "%{time}, через %{count} мин после отправки машины"
-      arrived: Прибыл
-      arrived_after: "%{time}, через %{count} мин после отправки машины; время реагирования — %{response} мин"
-      response_time: Время реагирования
-      to_first_car: "%{count} мин, до прибытия первой машины"
-      closed: Закрыт
-      cancelled: Отменён
-      later: "%{time}, спустя %{count} мин"
-      total: Всего
-      so_far: "%{count} мин на текущий момент"
-      car: Машина
-      registered_by: Кем зарегистрирован
-      traccar_of: Traccar Client машины %{car}
-      dispatched_by: Кем отправлена машина
-      reported_by: Отчёт
-      report: "%{name}, %{time}: %{outcome}."
-      closed_by: Закрыл
-      outcome: Результат
-      description: Описание
-      # What the closing or the cancellation of the call said, after the description.
-      closing_note: "Примечание при закрытии: %{text}"
-      cancellation_reason: "Причина отмены: %{text}"
     sos_details:
       raised_by: Подан с машины
       place: Место

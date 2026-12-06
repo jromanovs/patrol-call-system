@@ -34,7 +34,7 @@ RSpec.describe "Statistics" do
   describe "the four figures, each beside the period before" do
     before do
       received(now - 1.day, status: "closed", arrival: 10, outcome: "false_alarm", accepted: 2)
-      received(now - 2.days, status: "closed", arrival: 20, outcome: "intrusion", accepted: 6)
+      received(now - 2.days, status: "closed", arrival: 20, outcome: "intrusion_confirmed", accepted: 6)
       received(now - 3.days)
       received(now - 31.days, status: "closed", arrival: 30, outcome: "false_alarm", accepted: 1)
     end
@@ -65,7 +65,7 @@ RSpec.describe "Statistics" do
     end
 
     it "takes the day before for today" do
-      expect(figure(summary(period: "today"), "calls")).to eq([ "0", "The day before: 0" ])
+      expect(figure(summary(period: "today"), "calls")).to eq([ "0", "The day before: 1" ])
     end
   end
 
@@ -76,7 +76,7 @@ RSpec.describe "Statistics" do
       body = summary
 
       expect(bars(body, "by-state")).to include([ "Closed", "1" ], [ "Pending", "0" ])
-      expect(bars(body, "by-outcome")).to include([ "False alarm", "1" ], [ "Intrusion", "0" ])
+      expect(bars(body, "by-outcome")).to include([ "False alarm", "1" ], [ "Intrusion confirmed", "0" ])
       expect(body.at_css("#by-outcome .reports").text.squish).to eq("Closed on a report of the crew: 0, with another outcome: 0.")
     end
 

@@ -156,7 +156,7 @@ RSpec.describe "Texts from the translation files" do
       CallStep.new(call.reload, dispatcher).arrive
       expect(left_on(call_path(call), new_call_closing_path(call))).to be_empty
       CallStep.new(call.reload, dispatcher).close("other", "Window left open")
-      expect(left_on(call_path(call), calls_path, statistics_path)).to be_empty
+      expect(left_on(call_path(call), calls_path, calls_path(view: "summary"))).to be_empty
     end
 
     it "a cancelled call with the reason of its cancellation" do
@@ -179,10 +179,10 @@ RSpec.describe "Texts from the translation files" do
       expect(left_on(patrol_cars_path, patrol_car_path(car), new_patrol_car_path, edit_patrol_car_path(car))).to be_empty
     end
 
-    it "the statistics, the tracking and the settings" do
+    it "the summary of calls, the tracking and the settings" do
       create(:car_position, patrol_car: car)
 
-      expect(left_on(statistics_path, tracking_path, settings_path)).to be_empty
+      expect(left_on(calls_path(view: "summary"), tracking_path, settings_path)).to be_empty
     end
 
     it "the users: the list, the forms, the dialog of a password" do

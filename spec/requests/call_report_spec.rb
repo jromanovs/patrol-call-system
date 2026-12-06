@@ -102,17 +102,19 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
     sign_in_as(dispatcher)
     get call_path(call)
 
-    expect(page.text.squish).to include("Reported by Demo Crew, #{at.strftime('%d.%m.%Y %H:%M')}: False alarm. Sensor fault in zone 7",
-                                        "Closed by Demo Dispatcher")
+    # #179: the steps of the call in its panel, the note of the crew among its details.
+    expect(page.css("#call-panel ol.call-steps .step-words").map(&:text))
+      .to include("Reported by Demo Crew: False alarm", "Closed by Demo Dispatcher: False alarm")
+    expect(page.at_css("#call-panel dl.details").text.squish).to include("Note of the crew Sensor fault in zone 7")
   end
 
   it "counts in the statistics the calls closed on a report of the crew and those closed with another outcome" do
     report
     CallStep.new(call.reload, dispatcher).close("technical_fault", "")
     sign_in_as(create(:user, :supervisor))
-    get statistics_path(from: "2026-01-01", to: "2026-12-31")
+    get calls_path(view: "summary", from: "2026-01-01", to: "2026-12-31")
 
-    expect(page.at_css("#by-report").text.squish).to include("Closed on a report of the crew 1", "With another outcome than reported 1")
+    expect(page.at_css("#by-outcome .reports").text.squish).to eq("Closed on a report of the crew: 1, with another outcome: 1.")
   end
 
   describe "the setting" do

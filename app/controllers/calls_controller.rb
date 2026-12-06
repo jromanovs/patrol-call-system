@@ -6,21 +6,23 @@ class CallsController < ApplicationController
   # A crew's SOS has no fields of its own to edit (BR-21).
   OWN = { AlarmCall => %i[ alarm_type sensor_zone ], ClientCall => %i[ caller_name caller_phone ], SosCall => [] }.freeze
 
-  FILTERS = %i[ q status priority kind district site_id car_id from to sort direction ].freeze
+  # #179: a group of Filters is sent as one value by the API, as several by the page.
+  FILTERS = [ :q, :status, *CallFilter::LISTS, :site_id, :car_id, :period, :from, :to, :sort, :direction,
+              CallFilter::LISTS.index_with { [] } ].freeze
+  PAGE = 25
 
   before_action :set_sites, only: %i[ new create ]
   before_action :set_call, only: %i[ show edit update destroy ]
 
-  # FLT-01 … FLT-03, SRT-01, DYN-06
+  # FLT-01 ... FLT-03, SRT-01, DYN-06; #179: the screen of calls, its list or
+  # its summary, with the call of the address in the panel.
   def index
     authorize Call
-    @filter = CallFilter.new(params.permit(*FILTERS))
-    @filter.validate
-    @calls = @filter.results
+    screen(Call.find_by(id: params[:call]))
   end
 
-  # DSP-02
-  def show; end
+  # DSP-02: the old address of a call opens the screen with it in the panel.
+  def show = screen(@call)
 
   def new
     @call = authorize AlarmCall.new
@@ -92,6 +94,38 @@ class CallsController < ApplicationController
 
     messages.each { |kind, words| flash[kind] = words }
     render turbo_stream: helpers.tag.turbo_stream(action: "visit", location: place)
+  end
+
+  def screen(call)
+    @filter = CallFilter.new(criteria)
+    @filter.validate
+    summary? ? summarise : list(call)
+    render :index
+  end
+
+  # #179: 30 days, unless a period or its days are chosen.
+  def criteria = chosen.slice("period", "from", "to").any? ? chosen : chosen.merge("period" => "30")
+
+  # The filter as the address gives it, for the links of the screen.
+  def chosen = params.permit(*FILTERS).to_h.compact_blank
+
+  def summary? = params[:view] == "summary"
+  helper_method :summary?, :chosen
+
+  def list(call)
+    @count = @filter.selected.count
+    @pages = [ @count.fdiv(PAGE).ceil, 1 ].max
+    @page = params[:page].to_i.clamp(1, @pages)
+    @calls = @filter.results.offset((@page - 1) * PAGE).limit(PAGE)
+    @days = CallStatistics.new(@filter.selected).by_day
+    @call = call
+  end
+
+  def summarise
+    @statistics = CallStatistics.new(@filter.selected, top: params[:top])
+    @statistics.validate
+    @before = @filter.previous&.then { |earlier| CallStatistics.new(earlier.selected) }
+    @count = @statistics.total
   end
 
   def default_sort = "received_at"

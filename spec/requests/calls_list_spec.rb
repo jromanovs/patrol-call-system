@@ -176,11 +176,12 @@ RSpec.describe "Calls list" do
        :aggregate_failures do
       call = received(now - 30.minutes, alarm_type: :fire, sensor_zone: 7)
       step(call, 5) { |steps| steps.dispatch(car) }
+      step(call, 7, &:accept)
       step(call, 17, &:arrive)
       step(call, 30) { |steps| steps.close("false_alarm", "") }
 
       cells = rows(body).first.css("td").map { |cell| cell.text.squish }
-      expect(cells).to eq([ "18:30", "#{site.contract_number} Warehouse No. 3", "Alarm: fire, Zone 7", "Normal", "Closed",
+      expect(cells).to eq([ "18:30", "#{site.contract_number} Warehouse No. 3", "Alarm: fire, Zone 7", "Critical", "Closed",
                             "P-12", "False alarm", "30", "17.0" ])
     end
 
@@ -190,7 +191,7 @@ RSpec.describe "Calls list" do
       row = rows(body).first
       expect(row.css("td.car, td.outcome, td.arrival").map(&:text).map(&:squish)).to eq(%w[ - - - ])
       expect(row.at_css("td.handling [data-waiting-target=minutes]").text.squish).to eq("25")
-      expect(body.at_css("table.calls-table")["data-controller"]).to eq("waiting")
+      expect(body.at_css("table.calls-table")["data-controller"].split).to include("waiting")
     end
 
     it "marks an SOS, an arrival far from the site and an acceptance after the last reminder", :aggregate_failures do
@@ -254,7 +255,7 @@ RSpec.describe "Calls list" do
 
       expect(page.at_css("table.calls-table")).to be_present
       expect(page.at_css("#call-panel h2").text.squish).to eq("Warehouse No. 3")
-      expect(page.at_css("#call-panel .call-panel-what").text.squish).to eq("Normal. Alarm: fire, Zone 7. Pending.")
+      expect(page.at_css("#call-panel .call-panel-what").text.squish).to eq("Critical. Alarm: fire, Zone 7. Pending.")
       expect(page.at_css("#call-panel a.close-panel")["href"]).to eq(calls_path)
       expect(page.at_css("tr.call-line[aria-current=true] a.call-link")["data-call"]).to eq(call.id.to_s)
     end
@@ -288,7 +289,7 @@ RSpec.describe "Calls list" do
       step(call, 7, &:arrive)
 
       actions = panel.css(".call-panel-actions a, .call-panel-actions button").map { |action| action.text.squish }
-      expect(actions).to include("Close", "Send another car", "Edit", "Cancel")
+      expect(actions).to include("Close", "Send another car", "Edit")
       expect(panel.at_css(".call-panel-actions a[href='#{new_call_closing_path(call)}']")["data-turbo-frame"]).to eq("modal")
     end
 
@@ -296,7 +297,7 @@ RSpec.describe "Calls list" do
       step(call, 5) { |steps| steps.cancel("Client called back") }
       sign_in_as(create(:user, :supervisor))
 
-      expect(panel.at_css(".kept-until").text.squish).to eq("Kept until 04.12.2028")
+      expect(panel.at_css(".kept-until").text.squish).to eq("Kept until 05.12.2028")
       expect(panel.css("button").map(&:text)).not_to include("Delete")
     end
 

@@ -9,6 +9,8 @@ class CallStatistics
   ACCEPTANCE = Arel.sql("EXTRACT(EPOCH FROM calls.accepted_at - calls.dispatched_at) / 60")
   OWN = Arel.sql("EXTRACT(EPOCH FROM calls.arrived_at - calls.received_at) / 60")
   FURTHER = Arel.sql("EXTRACT(EPOCH FROM backups.arrived_at - calls.received_at) / 60")
+  # #179: the day a call was received, in Riga time.
+  DAY = Arel.sql("(calls.received_at AT TIME ZONE 'UTC' AT TIME ZONE '#{Time.zone.tzinfo.identifier}')::date")
 
   FalseAlarms = Data.define(:count, :closed) do
     def share = closed.zero? ? nil : (count * 100.0 / closed).round(1)
@@ -50,6 +52,12 @@ class CallStatistics
   def acceptances = accepted.count
 
   def acceptance = minutes(accepted.average(ACCEPTANCE))
+
+  # #179: the calls accepted only after the last reminder (CRW-06).
+  def late_acceptances = accepted.where("calls.accepted_at - calls.dispatched_at >= make_interval(mins => ?)", Call::REMINDERS).count
+
+  # #179: the number of calls of each day that has any.
+  def by_day = @calls.group(DAY).count
 
   # Each priority, critical first, with the number of arrivals and their average.
   def response_by_priority

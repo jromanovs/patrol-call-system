@@ -135,7 +135,8 @@ RSpec.describe "A text sent to other people is in the language of its reader (US
     it "stands alone for a call without a description, and a call with neither shows a dash", :aggregate_failures do
       call.update!(description: "")
       sign_in_as(create(:user))
-      expect(described).to eq("—")
+      # #179: the panel of a call writes a dash a keyboard has.
+      expect(described).to eq("-")
 
       CallStep.new(call, Current.user).cancel("Client called back")
       expect(described).to eq("Cancelled: Client called back")

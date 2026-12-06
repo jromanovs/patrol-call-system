@@ -49,7 +49,7 @@ RSpec.describe "Accessibility of the main screens" do
         "the list of cars" => -> { patrol_cars_path },
         "the page of a car" => -> { patrol_car_path(car) },
         "the addresses" => -> { addresses_path },
-        "the statistics" => -> { statistics_path },
+        "the summary of calls" => -> { calls_path(view: "summary") },
         "the users" => -> { users_path },
         "the tracking of cars" => -> { tracking_path },
         "the profile" => -> { profile_path },

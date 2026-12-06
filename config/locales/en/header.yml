@@ -11,10 +11,10 @@ en:
       menu: Menu
     menu:
       label: Main
+      board: Board
       calls: Calls
       sites: Sites
       cars: Cars
-      statistics: Statistics
     theme:
       button: "Theme: %{theme}"
       label: Theme
@@ -26,6 +26,7 @@ en:
       label: Account
       profile: Profile
       api_key: API key
+      delete_old_calls: Delete old calls
       administration: Administration
       users: Users
       tracking: Tracking

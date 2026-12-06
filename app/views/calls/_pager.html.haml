@@ -1,0 +1,15 @@
+-# #179: the list in pages of 25 rows.
+- first = (page - 1) * CallsController::PAGE + 1
+%nav.pager{ aria: { label: t(".label") } }
+  %span.pager-rows= t(".rows", first:, last: [ first + CallsController::PAGE - 1, count ].min, count: count)
+  - if page > 1
+    = link_to t(".previous"), page_path(page - 1), rel: "prev"
+  - pager_pages(page, pages).each do |number|
+    - if number == :gap
+      %span.gap{ aria: { hidden: "true" } } ...
+    - elsif number == page
+      %span.current{ aria: { current: "page" } }= number
+    - else
+      = link_to number, page_path(number)
+  - if page < pages
+    = link_to t(".next"), page_path(page + 1), rel: "next"

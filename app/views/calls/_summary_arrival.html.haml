@@ -1,0 +1,21 @@
+-# CALC-02: the time to arrival by priority and by car on one scale, and the acceptance.
+- priorities, cars = statistics.response_by_priority, statistics.response_by_car
+- longest = (priorities + cars).filter_map(&:last).max
+%section.chart#arrival
+  %h2= t(".title")
+  %h3= t(".by_priority")
+  .bars#arrival-by-priority
+    - priorities.each do |priority, _count, average|
+      = render "calls/bar", name: enum_name(Call, :priority, priority), value: average ? decimal(average) : dash,
+        share: share_of(average, longest), path: list_path(priority: [ priority ])
+  %h3= t(".by_car")
+  .bars#arrival-by-car
+    - cars.each do |car, _count, average|
+      = render "calls/bar", name: car.call_sign, value: average ? decimal(average) : dash,
+        share: share_of(average, longest), path: list_path(car_id: car.id)
+  - accepted = statistics.acceptances
+  %p.acceptance
+    - if accepted.zero?
+      = t(".none_accepted")
+    - else
+      = t(".accepted", count: accepted, minutes: decimal(statistics.acceptance))

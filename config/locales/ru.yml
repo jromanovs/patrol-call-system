@@ -183,17 +183,6 @@ ru:
   date:
     formats:
       default: "%d.%m.%Y"
-  calls:
-    filter_fields:
-      labels:
-        status: "Статус"
-        priority: "Приоритет"
-        kind: "Тип вызова"
-        district: "Район"
-        site_id: "Объект"
-        car_id: "Машина"
-        from: "Начало периода"
-        to: "Конец периода"
   guarded_sites:
     form:
       hints:

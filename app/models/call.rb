@@ -145,6 +145,9 @@ class Call < ApplicationRecord
 
   def dispatch_minutes(now = Time.current) = ((now - dispatched_at) / 60).floor
 
+  # #179: accepted only after the last reminder (CRW-06).
+  def accepted_late? = accepted_at.present? && dispatched_at.present? && accepted_at - dispatched_at >= REMINDERS.minutes
+
   def acceptance_minutes(now = Time.current) = ((now - accepted_at) / 60).floor
 
   # BR-23: kept while it was received within the period the administrator

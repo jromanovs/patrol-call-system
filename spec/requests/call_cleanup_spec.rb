@@ -26,10 +26,10 @@ RSpec.describe "Deleting calls by criteria" do
   context "when signed in as a supervisor" do
     before { sign_in_as(create(:user, :supervisor)) }
 
-    it "is linked from the call list" do
+    it "is linked from the account menu, as the call list holds only its views and Register call (#179)" do
       get calls_path
 
-      expect(response.parsed_body.at_css(".page-heading a[href='#{new_call_cleanup_path}']").text).to eq("Delete old calls")
+      expect(response.parsed_body.at_css(".account-menu a[href='#{new_call_cleanup_path}']").text.squish).to eq("Delete old calls")
     end
 
     it "previews the number of matching calls and asks to confirm the deletion (DEL-07)", :aggregate_failures do

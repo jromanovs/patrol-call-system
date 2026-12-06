@@ -183,17 +183,6 @@ lv:
   date:
     formats:
       default: "%d.%m.%Y"
-  calls:
-    filter_fields:
-      labels:
-        status: "Statuss"
-        priority: "Prioritāte"
-        kind: "Izsaukuma veids"
-        district: "Rajons"
-        site_id: "Objekts"
-        car_id: "Automašīna"
-        from: "No"
-        to: "Līdz"
   guarded_sites:
     form:
       hints:

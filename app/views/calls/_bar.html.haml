@@ -1,0 +1,6 @@
+-# #179: a value as a bar of its share of the largest, which opens the list with its choice.
+= link_to path, class: "bar" do
+  %span.bar-name= name
+  %svg.bar-line{ viewBox: "0 0 100 8", preserveAspectRatio: "none", aria: { hidden: "true" } }
+    %rect{ width: share, height: 8 }
+  %span.bar-value= value

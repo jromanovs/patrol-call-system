@@ -1,0 +1,48 @@
+-#
+  #179, FLT-01: the search, the period, the state and Filters on one line; a
+  choice applies at once. The hints of the chips are read by a screen reader.
+- change = "change->auto-submit#submit"
+.filter-line
+  .field.search-field
+    = label_tag :q, t(".search"), class: "visually-hidden"
+    = outline_icon("magnifying-glass", 18)
+    = search_field_tag :q, filter.q, autocomplete: "off", placeholder: t(".search_placeholder"),
+      aria: { describedby: "q-hint" }, data: { action: "input->auto-submit#submit" }
+    %span.hint.visually-hidden#q-hint= t(".search_hint")
+  %fieldset.chips
+    %legend.visually-hidden= t(".period")
+    %span.hint.visually-hidden#period-hint= t(".period_hint")
+    - %w[ today 7 30 chosen ].each do |value|
+      = radio_button_tag :period, value, chosen_period == value, id: "period-#{value}",
+        aria: { describedby: "period-hint" }, data: { action: change }
+      = label_tag "period-#{value}", t(".periods.#{value}")
+  %fieldset.chips
+    %legend.visually-hidden= t(".state")
+    %span.hint.visually-hidden#status-hint= t(".state_hint")
+    - [ "", *%w[ open closed cancelled ] ].each do |value|
+      - id = "status-#{value.presence || 'all'}"
+      = radio_button_tag :status, value, filter.status.to_s == value, id:, aria: { describedby: "status-hint" },
+        data: { action: change }
+      = label_tag id, t(".states.#{value.presence || 'all'}")
+  %button.button.button-secondary.filters-button{ type: "button", popovertarget: "filter-sheet" }
+    = outline_icon("adjustments-horizontal", 18)
+    = filters_set.positive? ? t(".filters_set", count: filters_set) : t(".filters")
+  - if chosen_period == "chosen"
+    - %i[ from to ].each do |day|
+      .field.day-field
+        = label_tag day, t(".#{day}")
+        = date_field_tag day, filter.public_send(day), aria: { describedby: "#{day}-hint" }, data: { action: change }
+        %span.hint{ id: "#{day}-hint" }= t(".day_hint")
+.filter-sheet#filter-sheet{ popover: "auto", aria: { label: t(".filters") } }
+  - CallFilter::LISTS.each do |name|
+    %fieldset
+      %legend= t("calls.index.groups.#{name}")
+      %span.hint.visually-hidden{ id: "#{name}-hint" }= t(".any_of")
+      .choices
+        - filter_choices(name).each do |label, value|
+          - id = "#{name}-#{value}"
+          = check_box_tag "#{name}[]", value, filter.public_send(name).include?(value), id:,
+            aria: { describedby: "#{name}-hint" }, data: { action: change }
+          = label_tag id, label
+  %button.button.button-secondary.button-small{ type: "button", popovertarget: "filter-sheet",
+    popovertargetaction: "hide" }= t(".done")

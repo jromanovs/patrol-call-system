@@ -1,0 +1,8 @@
+-# FLT-03, #179: what was looked for, and the two ways out.
+.nothing-found
+  %h2= t(".title")
+  %p= looked_for
+  .actions
+    - if (wider = wider_period)
+      = link_to wider.first, wider.last, class: "button"
+    = link_to t(".clear"), clear_path, class: "button button-secondary"

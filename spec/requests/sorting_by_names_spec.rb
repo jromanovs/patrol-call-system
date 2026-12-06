@@ -30,7 +30,7 @@ RSpec.describe "Sorting by the name of a value" do
     sign_in_as(create(:user))
     listed = lambda do |asking|
       get calls_path(sort: "status"), headers: { "HTTP_ACCEPT_LANGUAGE" => asking }
-      response.parsed_body.css("table tbody a[href^='/calls/']").map { |link| link["href"][%r{\A/calls/(\d+)\z}, 1] }.compact.uniq.map(&:to_i)
+      response.parsed_body.css("table tbody a.call-link").map { |link| link["data-call"].to_i }
     end
 
     # Cancelled, Closed, Pending; Atcelts, Gaida, Slēgts.

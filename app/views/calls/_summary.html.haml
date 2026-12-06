@@ -1,0 +1,32 @@
+-#
+  CALC-01 ... CALC-04, #179: the calls of the filter as figures, each beside
+  the same figure of as many days just before, and as bars; a figure or a bar
+  opens the list with its choice.
+- alarms = statistics.false_alarms
+.summary
+  .figures
+    = link_to list_path, class: "figure", id: "figure-calls" do
+      %span.figure-name= t(".calls")
+      %span.figure-value= statistics.total
+      - if before
+        %span.figure-before= before_words(before.total)
+    .figure#figure-arrival
+      %span.figure-name= t(".arrival")
+      %span.figure-value= average_minutes(statistics.response)
+      - if before
+        %span.figure-before= before_words(average_minutes(before.response))
+    = link_to list_path(status: "closed", outcome: %w[ false_alarm ]), class: "figure", id: "figure-false-alarms" do
+      %span.figure-name= t(".false_alarms")
+      %span.figure-value= share_words(alarms.share)
+      %span.figure-note= t(".false_alarms_of", count: alarms.closed, alarms: alarms.count)
+      - if before
+        %span.figure-before= before_words(share_words(before.false_alarms.share))
+    .figure#figure-late
+      %span.figure-name= t(".late")
+      %span.figure-value= statistics.late_acceptances
+      - if before
+        %span.figure-before= before_words(before.late_acceptances)
+  .charts
+    = render "calls/summary_states", statistics: statistics
+    = render "calls/summary_arrival", statistics: statistics
+    = render "calls/summary_days", statistics: statistics, days: days

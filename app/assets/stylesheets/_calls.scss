@@ -1,0 +1,704 @@
+@use "colors" as *;
+
+// #179: the screen of calls. One filter line, then the list with the panel
+// of a call beside it, or the summary.
+
+// The two views beside the heading, as one switch.
+.views {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid $field-border;
+  border-radius: 0.375rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    color: $text;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a[aria-current="page"] {
+    background-color: $accent;
+    color: $on-accent;
+  }
+}
+
+.call-filter .page-heading {
+  justify-content: flex-start;
+
+  .actions {
+    margin-left: auto;
+  }
+}
+
+.filter-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.search-field {
+  position: relative;
+  flex: 1 1 16rem;
+  max-width: 24rem;
+  margin: 0;
+
+  .icon {
+    position: absolute;
+    bottom: 0.8125rem;
+    left: 0.75rem;
+    color: $text-muted;
+    pointer-events: none;
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    padding-left: 2.25rem;
+  }
+}
+
+// A choice of one: the radio buttons stand as one row of chips; the button
+// itself stays in the page for the keyboard and a screen reader.
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $field-border;
+  border-radius: 0.375rem;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    border-left: 1px solid $divider;
+    background-color: $surface;
+    color: $text;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  input:first-of-type + label {
+    border-left: 0;
+  }
+
+  input:checked + label {
+    background-color: $accent;
+    color: $on-accent;
+  }
+
+  input:focus-visible + label {
+    outline: 2px solid $accent;
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 4px $surface;
+  }
+}
+
+.filters-button {
+  anchor-name: --filters;
+  min-height: 2.75rem;
+}
+
+.day-field {
+  margin: 0;
+}
+
+// Filters opens under its button where the browser ties a box to another,
+// in the middle of the window elsewhere.
+.filter-sheet {
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid $field-border;
+  border-radius: 0.5rem;
+  background-color: $surface;
+  color: $text;
+  box-shadow: 0 0.75rem 1.75rem rgb(31 35 40 / 18%);
+
+  @supports (position-anchor: --filters) {
+    margin: 0.25rem 0 0;
+    position-anchor: --filters;
+    top: anchor(bottom);
+    left: anchor(left);
+    position-try-fallbacks: flip-inline;
+  }
+
+  fieldset {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.375rem;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid $field-border;
+    border-radius: 0.375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  input:checked + label {
+    border-color: $accent;
+    background-color: $accent;
+    color: $on-accent;
+  }
+
+  input:focus-visible + label {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+}
+
+// The filters set, each a tag that removes it.
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding: 0 0.625rem 0 0.75rem;
+    border: 1px solid $divider;
+    border-radius: 999px;
+    background-color: $ground;
+    color: $text;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+}
+
+// The list and, once a call is open, its panel beside it.
+.calls-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+
+  &:has(.call-panel) {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  }
+
+  // With the panel open, the handling time waits in the panel.
+  &:has(.call-panel) .calls-table :is(th, td):nth-child(8) {
+    display: none;
+  }
+}
+
+.calls-table {
+  width: 100%;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+  border-spacing: 0;
+  background-color: $surface;
+
+  th,
+  td {
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid $divider-light;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-bottom: 2px solid $divider;
+    color: $text-muted;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  td.time,
+  td.priority,
+  td.state,
+  td.car {
+    white-space: nowrap;
+  }
+
+  td.time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day {
+    background-color: $ground;
+    color: $text-muted;
+    font-size: 0.875rem;
+  }
+
+  .call-line {
+    cursor: pointer;
+  }
+
+  .call-line:hover td {
+    background-color: $ground;
+  }
+
+  .call-line.marked td {
+    background-color: $arrival-sent-fill;
+  }
+
+  .call-line[aria-current="true"] td {
+    background-color: $divider-light;
+    font-weight: 600;
+  }
+
+  .call-line[aria-current="true"] td:first-child {
+    box-shadow: inset 4px 0 0 $accent;
+  }
+
+  .call-link {
+    color: $text;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .contract {
+    margin-right: 0.25rem;
+    color: $text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sos-label {
+    margin-right: 0.25rem;
+  }
+
+  .call-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: $arrival-sent-text;
+    font-weight: 600;
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+
+  .pager-rows {
+    margin-right: auto;
+    color: $text-muted;
+  }
+
+  a,
+  .current {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    border: 1px solid $divider;
+    border-radius: 0.375rem;
+    font-weight: 600;
+  }
+
+  .current {
+    border-color: $accent;
+    background-color: $accent;
+    color: $on-accent;
+  }
+}
+
+.nothing-found {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: 3rem auto;
+  text-align: center;
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+}
+
+// DSP-02: the panel stays in view while the list scrolls.
+.call-panel {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-height: calc(100vh - 2rem);
+  padding: 1rem 1.25rem;
+  overflow: auto;
+  box-sizing: border-box;
+  border-left: 2px solid $field-border;
+  background-color: $surface;
+
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .details {
+    margin: 0;
+
+    div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+}
+
+.call-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.call-panel-place {
+  color: $text-muted;
+}
+
+.call-steps {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .step-after {
+    color: $text-muted;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+.call-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  form {
+    margin: 0;
+  }
+}
+
+// CALC-01 ... CALC-04: four figures, then the bars.
+.summary {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.figure {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+  background-color: $surface;
+  color: $text;
+  text-decoration: none;
+}
+
+a.figure:hover {
+  border-color: $accent;
+}
+
+.figure-value {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.figure-note,
+.figure-before {
+  color: $text-muted;
+  font-size: 0.875rem;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.chart {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+  background-color: $surface;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+
+  h3 {
+    margin: 0.5rem 0 0;
+    color: $text-muted;
+    font-size: 0.875rem;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: $text-muted;
+    font-size: 0.875rem;
+  }
+
+  h2 + .days,
+  .days + h2 {
+    margin-top: 0.5rem;
+  }
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  color: $text;
+  text-decoration: none;
+
+  &:hover .bar-name {
+    text-decoration: underline;
+  }
+
+  rect {
+    fill: $accent;
+  }
+}
+
+.bar-line {
+  width: 100%;
+  height: 0.75rem;
+}
+
+.bar-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+#arrival-by-car rect {
+  fill: $text-muted;
+}
+
+.days {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 7rem;
+  border-bottom: 1px solid $divider;
+
+  .day-bar {
+    flex: 1;
+    min-width: 0;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    rect {
+      fill: $accent;
+    }
+
+    &:hover rect,
+    &:focus-visible rect {
+      fill: $accent-dark;
+    }
+  }
+}
+
+// Below 64 rem the panel takes the window; Close panel brings the list back.
+@media (max-width: $folded) {
+  .calls-screen:has(.call-panel) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .call-panel {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    max-height: none;
+    padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
+    border: 0;
+  }
+}
+
+// Below 48 rem a row is a card of three lines: the time, the site and the
+// priority; the call; the state, the car, the outcome and the minutes.
+@media (max-width: $narrow) {
+  .calls-table {
+    border: 0;
+    background: none;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody,
+    tr.day-row,
+    .day {
+      display: block;
+    }
+
+    .day {
+      margin-top: 0.75rem;
+      border-radius: 0.375rem;
+    }
+
+    .call-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.5rem;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid $divider;
+      border-radius: 0.5rem;
+      background-color: $surface;
+      font-size: 0.875rem;
+    }
+
+    .call-line td {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+    }
+
+    .call-line td.site {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .call-line td.call {
+      flex-basis: 100%;
+    }
+
+    .call-line td.handling {
+      display: none;
+    }
+
+    .call-line td.arrival[data-unit]::after {
+      content: " " attr(data-unit);
+    }
+
+    .call-line.marked,
+    .call-line[aria-current="true"] {
+      border-color: $field-border;
+    }
+
+    .call-line.marked td,
+    .call-line[aria-current="true"] td {
+      background: none;
+    }
+
+    .call-line.marked {
+      background-color: $arrival-sent-fill;
+    }
+
+    .call-line[aria-current="true"] td:first-child {
+      box-shadow: none;
+    }
+  }
+}

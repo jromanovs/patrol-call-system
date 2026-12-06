@@ -1,0 +1,24 @@
+-# #179, CALC-04: the calls of each day of the period, and the sites with the most false alarms.
+%section.chart#by-day
+  %h2= t(".title")
+  - if days && days.count <= CallScreenHelper::DAYS
+    - counts = statistics.by_day
+    - most = counts.values.max
+    .days
+      - days.each do |day|
+        - count = counts.fetch(day, 0)
+        = link_to list_path(period: nil, from: day.iso8601, to: day.iso8601), class: "day-bar",
+          aria: { label: t(".day", day: l(day), count:) } do
+          %svg{ viewBox: "0 0 8 100", preserveAspectRatio: "none", aria: { hidden: "true" } }
+            %rect{ y: 100 - share_of(count, most), width: 8, height: share_of(count, most) }
+  - else
+    %p.note= t(".too_long", count: CallScreenHelper::DAYS)
+  %h2= t(".sites")
+  #false-alarm-sites
+    - sites = statistics.false_alarm_sites
+    - most = sites.map(&:last).max
+    - sites.each do |site, count|
+      = render "calls/bar", name: "#{site.contract_number} #{site.name}", value: count, share: share_of(count, most),
+        path: list_path(outcome: %w[ false_alarm ], site_id: site.id)
+    - if sites.empty?
+      %p= t(".no_sites")

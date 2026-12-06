@@ -1,0 +1,17 @@
+-# CALC-01: the calls in each state; the closed calls by outcome, and how many were closed on a report of the crew.
+%section.chart#by-state
+  %h2= t(".by_state")
+  - states = statistics.by_status
+  - most = states.map(&:last).max
+  - states.each do |status, count|
+    = render "calls/bar", name: enum_name(Call, :status, status), value: count, share: share_of(count, most),
+      path: list_path(status:)
+%section.chart#by-outcome
+  %h2= t(".by_outcome")
+  - outcomes = statistics.by_outcome
+  - most = outcomes.map(&:last).max
+  - outcomes.each do |outcome, count|
+    = render "calls/bar", name: enum_name(Call, :outcome, outcome), value: count, share: share_of(count, most),
+      path: list_path(status: "closed", outcome: [ outcome ])
+  - reports = statistics.by_report
+  %p.reports= t(".reports", on_report: reports[:on_report], changed: reports[:changed])
