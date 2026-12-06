@@ -1,0 +1,8 @@
+-#
+  #183, BR-23: for who may delete calls, how many are older than the period
+  they are kept for, with the way to their deletion (DEL-07).
+- past = calls_past_keeping
+- if past.positive?
+  %p.keep-old
+    = t(".past", count: past, months: Setting.current.call_months)
+    = link_to t(".delete"), new_call_cleanup_path, class: "button button-secondary button-small"

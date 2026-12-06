@@ -3,6 +3,45 @@
 # The labels of the filters stand in en.yml.
 lv:
   calls:
+    # #183: what is going on now, the step between periods and the calls past their keeping.
+    now:
+      label: "Tagad:"
+      open:
+        zero: "%{count} atvērtu izsaukumu"
+        one: "%{count} atvērts izsaukums"
+        other: "%{count} atvērti izsaukumi"
+      waiting:
+        zero: "%{count} gaida automašīnu"
+        one: "%{count} gaida automašīnu"
+        other: "%{count} gaida automašīnu"
+      free:
+        zero: "brīvas %{count} no %{serving} dienestā esošām automašīnām"
+        one: "brīva %{count} no %{serving} dienestā esošām automašīnām"
+        other: "brīvas %{count} no %{serving} dienestā esošām automašīnām"
+      out:
+        zero: "%{count} automašīnu nav dienestā"
+        one: "%{count} automašīna nav dienestā"
+        other: "%{count} automašīnas nav dienestā"
+      reports:
+        zero: "%{count} ziņojumu gaida slēgšanu"
+        one: "%{count} ziņojums gaida slēgšanu"
+        other: "%{count} ziņojumi gaida slēgšanu"
+    period_step:
+      label: Periodi
+      before:
+        zero: "Iepriekšējās %{count} dienas"
+        one: "Iepriekšējā diena"
+        other: "Iepriekšējās %{count} dienas"
+      after:
+        zero: "Nākamās %{count} dienas"
+        one: "Nākamā diena"
+        other: "Nākamās %{count} dienas"
+    keep_old:
+      past:
+        zero: "%{count} izsaukumu ir vecāki par %{months} mēnešiem, ko tos glabā."
+        one: "%{count} izsaukums ir vecāks par %{months} mēnešiem, ko to glabā."
+        other: "%{count} izsaukumi ir vecāki par %{months} mēnešiem, ko tos glabā."
+      delete: Dzēst vecos izsaukumus
     # FLT-01, DEL-07: the kinds of calls by their names.
     kinds:
       alarm: Trauksme

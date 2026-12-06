@@ -719,3 +719,55 @@ a.figure:hover {
     }
   }
 }
+
+// #183: what is going on now, above the filter of the summary; it wraps on a
+// phone, each part a link of its own.
+.now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+  background-color: $ground;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+// The count of the summary with the step to the periods before and after.
+.count-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+
+  .count {
+    margin: 0;
+  }
+}
+
+.period-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  [aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.keep-old {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+}

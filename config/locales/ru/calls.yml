@@ -3,6 +3,53 @@
 # The labels of the filters stand in en.yml.
 ru:
   calls:
+    # #183: what is going on now, the step between periods and the calls past their keeping.
+    now:
+      label: "Сейчас:"
+      open:
+        one: "%{count} открытый вызов"
+        few: "%{count} открытых вызова"
+        many: "%{count} открытых вызовов"
+        other: "%{count} открытого вызова"
+      waiting:
+        one: "%{count} ждёт машину"
+        few: "%{count} ждут машину"
+        many: "%{count} ждут машину"
+        other: "%{count} ждут машину"
+      free:
+        one: "свободна %{count} из %{serving} машин на службе"
+        few: "свободны %{count} из %{serving} машин на службе"
+        many: "свободны %{count} из %{serving} машин на службе"
+        other: "свободны %{count} из %{serving} машин на службе"
+      out:
+        one: "%{count} машина не на службе"
+        few: "%{count} машины не на службе"
+        many: "%{count} машин не на службе"
+        other: "%{count} машины не на службе"
+      reports:
+        one: "%{count} отчёт ждёт закрытия"
+        few: "%{count} отчёта ждут закрытия"
+        many: "%{count} отчётов ждут закрытия"
+        other: "%{count} отчёта ждут закрытия"
+    period_step:
+      label: Периоды
+      before:
+        one: "Предыдущий день"
+        few: "Предыдущие %{count} дня"
+        many: "Предыдущие %{count} дней"
+        other: "Предыдущие %{count} дня"
+      after:
+        one: "Следующий день"
+        few: "Следующие %{count} дня"
+        many: "Следующие %{count} дней"
+        other: "Следующие %{count} дня"
+    keep_old:
+      past:
+        one: "%{count} вызов старше срока хранения в %{months} мес."
+        few: "%{count} вызова старше срока хранения в %{months} мес."
+        many: "%{count} вызовов старше срока хранения в %{months} мес."
+        other: "%{count} вызова старше срока хранения в %{months} мес."
+      delete: Удалить старые вызовы
     # FLT-01, DEL-07: the kinds of calls by their names.
     kinds:
       alarm: Тревога

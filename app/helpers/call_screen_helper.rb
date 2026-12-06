@@ -143,7 +143,34 @@ module CallScreenHelper
     end
   end
 
+  # #183: what is going on now, whatever the filter, each part with its list.
+  def now_parts
+    serving = PatrolCar.where.not(status: :out_of_service)
+    in_service = serving.count
+    { open: [ Call.where(status: Call::ACTIVE).count, calls_path(status: CallFilter::OPEN) ],
+      waiting: [ Call.pending.count, calls_path(status: "pending") ],
+      free: [ serving.available.count, patrol_cars_path(status: "available") ],
+      out: [ PatrolCar.out_of_service.count, patrol_cars_path(status: "out_of_service") ],
+      reports: [ Call.on_scene.where.not(reported_at: nil).count, root_path ] }
+      .map { |part, (count, path)| [ t("calls.now.#{part}", count:, serving: in_service), path ] }
+  end
+
+  # #183: the period as long just before and just after; none after today.
+  def period_steps
+    days = @filter.days if @filter.errors.empty?
+    return [] unless days
+
+    length = days.count
+    [ [ t("calls.period_step.before", count: length), step_path(days.first - length, days.first - 1) ],
+      [ t("calls.period_step.after", count: length), (step_path(days.last + 1, days.last + length) if days.last < Time.zone.today) ] ]
+  end
+
+  # #183: the calls older than they are kept for (BR-23), which may be deleted.
+  def calls_past_keeping = Call.where.not(status: Call::ACTIVE).where(received_at: ...Setting.current.calls_kept_from.beginning_of_day).count
+
   private
+
+  def step_path(first, last) = list_path(view: "summary", period: nil, from: first.iso8601, to: last.iso8601)
 
   def received_words(call)
     return t("calls.panel_steps.received", name: call.registered_by.name) if call.registered_by

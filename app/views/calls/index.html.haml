@@ -6,6 +6,10 @@
   being typed, its focus and the place on the page stay (DYN-06).
 - content_for :head do
   = turbo_refreshes_with method: :morph, scroll: :preserve
+- if summary?
+  -# #183: what is going on now follows the board, whatever the filter.
+  = turbo_stream_from :board
+  = render "calls/now"
 = form_with url: calls_path, method: :get, class: "call-filter",
   data: { controller: "auto-submit", turbo_action: "replace" } do |form|
   = hidden_field_tag :sort, params[:sort]
@@ -25,9 +29,12 @@
   %p.field-error= t("common.too_short")
 - (@filter.errors.full_messages + Array(@statistics&.errors&.full_messages)).each do |message|
   %p.field-error= message
-%p.count= count_words(@count)
+.count-line
+  %p.count= count_words(@count)
+  = render "calls/period_step" if summary?
 - if summary?
   = render "calls/summary", statistics: @statistics, before: @before, days: @filter.days
+  = render "calls/keep_old" if policy(Call).destroy?
 - else
   .calls-screen
     .calls-list

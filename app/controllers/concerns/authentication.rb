@@ -35,7 +35,13 @@ module Authentication
     end
 
     def after_authentication_url
-      session.delete(:return_to_after_authenticating) || main_app.root_url
+      session.delete(:return_to_after_authenticating) || landing_url
+    end
+
+    # #183: a supervisor lands on the summary of the last 7 days; the others
+    # on the board, which sends a crew on to its screen.
+    def landing_url
+      Current.user&.supervisor? ? main_app.calls_url(view: "summary", period: "7") : main_app.root_url
     end
 
     def start_new_session_for(user)
