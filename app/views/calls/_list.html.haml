@@ -12,8 +12,8 @@
       %th= column_link t(".state"), "status"
       %th= column_link t(".car"), "car"
       %th= column_link t(".outcome"), "outcome"
-      %th.numeric= column_link t(".handling"), "time"
-      %th.numeric= column_link t(".arrival"), "response"
+      %th.numeric.handling= column_link t(".handling"), "time"
+      %th.numeric.to-arrival= column_link t(".arrival"), "response"
   - groups = by_time? ? calls.chunk { |call| call.received_at.to_date } : [ [ nil, calls ] ]
   - groups.each do |day, rows|
     %tbody

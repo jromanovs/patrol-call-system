@@ -40,7 +40,7 @@ RSpec.describe "A number with a decimal part is written as the language of the p
 
   it "in the list of calls", :aggregate_failures do
     september = calls_path(from: "2026-09-01", to: "2026-09-30")
-    arrival = ->(asking) { text_of(september, asking:) && response.parsed_body.at_css("td.arrival").text.squish }
+    arrival = ->(asking) { text_of(september, asking:) && response.parsed_body.at_css("td.to-arrival").text.squish }
 
     expect(arrival.call(nil)).to eq("7.5")
     expect(arrival.call("lv")).to eq("7,5")

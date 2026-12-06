@@ -32,5 +32,5 @@
       %span{ data: { waiting_target: "minutes", received_at: call.received_at.iso8601 } }= call.handling_minutes
     - else
       = call.handling_minutes
-  %td.arrival.numeric{ data: { unit: (t(".to_arrival") if call.response_minutes) } }
+  %td.to-arrival.numeric{ data: { unit: (t(".to_arrival") if call.response_minutes) } }
     = call.response_minutes ? decimal(call.response_minutes) : dash
