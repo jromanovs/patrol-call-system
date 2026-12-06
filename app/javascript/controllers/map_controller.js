@@ -90,6 +90,9 @@ export default class extends Controller {
     this.map.on("style.load", () => this.overlay())
     this.map.on("move", () => this.markEdges())
     this.map.on("resize", () => this.markEdges())
+    // #217: once the map has drawn, and after every move, each label finds its
+    // side; in the next frame, when the marks stand at their new places.
+    for (const moment of [ "move", "resize", "idle" ]) this.map.on(moment, () => this.settleLabels())
     if (this.placesValue) this.watchPlaces()
     this.sync()
     if (this.fitValue) this.fit()
@@ -103,6 +106,7 @@ export default class extends Controller {
 
   disconnect() {
     clearInterval(this.clock)
+    cancelAnimationFrame(this.labelFrame)
     this.visit = null
     document.removeEventListener("turbo:morph", this.sync)
     document.removeEventListener("turbo:morph", this.recolour)
@@ -150,6 +154,7 @@ export default class extends Controller {
     for (const car of this.carTargets) this.place(this.cars.get(car.id) ?? this.addCar(car), car)
     this.drawWays()
     this.markEdges()
+    this.settleLabels()
   }
 
   // #168: the layers the map draws itself, under the marks: the sites without
@@ -274,6 +279,38 @@ export default class extends Controller {
       const far = document.createElement("i")
       far.textContent = distance
       plate.append(" ", far)
+    }
+  }
+
+  // #217: the label of a site stands at the right of its square, or at its
+  // left where the right has no room in the map or meets the attribution
+  // line, or under it where neither side has room; at the right when no
+  // place has room.
+  settleLabels() {
+    cancelAnimationFrame(this.labelFrame)
+    this.labelFrame = requestAnimationFrame(() => this.sideLabels())
+  }
+
+  sideLabels() {
+    if (!this.map) return
+
+    const map = this.canvasTarget.getBoundingClientRect()
+    const credit = this.canvasTarget.querySelector(".maplibregl-ctrl-attrib")?.getBoundingClientRect()
+    const meets = (one, other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom
+    for (const marker of this.markers.values()) {
+      const button = marker.getElement()
+      const label = button.querySelector(".map-number")
+      if (!label) continue
+
+      const square = button.getBoundingClientRect()
+      const middle = (square.top + square.bottom) / 2
+      const [ width, height, gap ] = [ label.offsetWidth, label.offsetHeight, 4 ]
+      const right = { left: square.right + gap, right: square.right + gap + width, top: middle - height / 2, bottom: middle + height / 2 }
+      const left = { ...right, left: square.left - gap - width, right: square.left - gap }
+      const centre = (square.left + square.right) / 2
+      const below = { left: centre - width / 2, right: centre + width / 2, top: square.bottom + gap, bottom: square.bottom + gap + height }
+      const free = (box) => box.left >= map.left && box.right <= map.right && box.bottom <= map.bottom && !(credit && meets(box, credit))
+      button.dataset.side = Object.entries({ right, left, below }).find(([ , box ]) => free(box))?.[0] ?? "right"
     }
   }
 

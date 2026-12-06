@@ -173,6 +173,19 @@
   }
 }
 
+// #217: a label without room at the right of its square stands at its left,
+// or under it where neither side has room.
+.map-marker[data-side="left"] .map-number {
+  right: calc(100% + 0.25rem);
+  left: auto;
+}
+
+.map-marker[data-side="below"] .map-number {
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
 .map-marker[data-sign="waiting"] .map-number {
   color: $mark-wait-text;
 }
