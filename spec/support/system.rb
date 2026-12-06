@@ -88,3 +88,12 @@ module FreshBrowser
 end
 
 Capybara::Selenium::Driver::ChromeDriver.prepend(FreshBrowser)
+
+# #224: a system example runs once, whatever ends it.
+module LostBrowser
+  def self.repeat(example) = example.run
+end
+
+RSpec.configure do |config|
+  config.around(:each, type: :system) { |example| LostBrowser.repeat(example) }
+end
