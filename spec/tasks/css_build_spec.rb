@@ -80,6 +80,15 @@ RSpec.describe "css:build", type: :task do
                 .to_h { |name, value| [ name, value.length == 4 ? value.gsub(/\h/) { |digit| digit * 2 } : value ] }
   end
 
+  # #225: the sources do not change within a run.
+  it "builds the stylesheet once for the examples of the file" do
+    Rails.application.load_tasks if Rake::Task.tasks.empty?
+    allow(Rake::Task["css:build"]).to receive(:invoke).and_call_original
+    2.times { built }
+
+    expect(Rake::Task["css:build"]).to have_received(:invoke).at_most(:once)
+  end
+
   it "compiles Sass, adds browser prefixes and minifies the result", :aggregate_failures do
     css = built
     expect(css).to include(".priority-label.priority-critical{", ".status-label.status-out-of-service{",
