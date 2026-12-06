@@ -57,6 +57,8 @@ RSpec.describe "css:build", type: :task do
     (lighter + 0.05) / (darker + 0.05)
   end
 
+  def meets(ratio, minimum) = ratio.round(2) >= minimum.to_f
+
   # The minifier joins equal declarations of neighbouring rules under one list
   # of selectors, so a rule is not always found as it is written.
   def declared(css, selector)
@@ -439,12 +441,18 @@ RSpec.describe "css:build", type: :task do
     expect([ declared(css, ".field-mended"), declared(css, ".field_with_errors") ]).to all(eq([ "display:contents" ]))
   end
 
+  # #145: WCAG compares the ratio as computed, without rounding: 4.499:1 does
+  # not meet 4.5:1 (Understanding Success Criterion 1.4.3).
+  it "fails a ratio just under its minimum, and meets one at it" do
+    expect([ meets(4.4999, 4.5), meets(4.5, 4.5) ]).to eq([ false, true ])
+  end
+
   sets.each do |theme, colours|
     pairs.each do |foreground, background, minimum|
       it "keeps #{foreground} on #{background} at #{minimum}:1 or more in the #{theme} colours" do
         ratio = contrast(colours.fetch(foreground), colours.fetch(background))
 
-        expect(ratio.round(2)).to be >= minimum.to_f
+        expect(meets(ratio, minimum)).to be(true)
       end
     end
   end
