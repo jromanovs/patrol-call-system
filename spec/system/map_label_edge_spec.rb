@@ -16,8 +16,16 @@ RSpec.describe "The label of a site at the edge of the map" do
       .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
   end
 
-  # What of each label of a site goes past the map or over its attribution.
+  # What of each label of a site goes past the map or over its attribution,
+  # once the map has stopped moving and every label has taken its side.
   def faults
+    expect(page).to have_no_css(".map-canvas .map-marker:not([data-side])")
+    page.document.synchronize(5) { measured.tap { |found| raise Capybara::ExpectationNotMet, found.join("; ") if found.any? } }
+  rescue Capybara::ExpectationNotMet
+    measured
+  end
+
+  def measured
     page.evaluate_script(<<~JS)
       (() => {
         const map = document.querySelector(".map-canvas").getBoundingClientRect()
