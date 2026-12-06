@@ -89,9 +89,30 @@ end
 
 Capybara::Selenium::Driver::ChromeDriver.prepend(FreshBrowser)
 
-# #224: a system example runs once, whatever ends it.
+# #224: under load headless Chrome is still lost now and then (#198), and the
+# example in which it is lost fails with no defect in the code. That example
+# runs once more, with a new browser and its records made anew; a second loss,
+# or any other failure, fails it as before.
 module LostBrowser
-  def self.repeat(example) = example.run
+  def self.repeat(example)
+    example.run
+    return unless lost?(example.exception)
+
+    Capybara.current_session.quit
+    example.reporter.message("Repeated with a new browser: #{example.full_description}")
+    # What RSpec keeps of the first run: its failure and the values of let.
+    # The wrapper an around hook gets passes on no display_exception=.
+    example.example.display_exception = nil
+    example.example_group_instance.__send__(:__init_memoized)
+    example.run
+  end
+
+  # The browser is lost in the example, in its hooks, or in both at once.
+  def self.lost?(error)
+    return true if error.is_a?(Selenium::WebDriver::Error::InvalidSessionIdError)
+
+    error.respond_to?(:all_exceptions) && error.all_exceptions.any? { |each| lost?(each) }
+  end
 end
 
 RSpec.configure do |config|
