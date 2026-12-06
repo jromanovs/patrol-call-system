@@ -57,7 +57,7 @@ RSpec.describe "css:build", type: :task do
     (lighter + 0.05) / (darker + 0.05)
   end
 
-  def meets(ratio, minimum) = ratio.round(2) >= minimum.to_f
+  def meets(ratio, minimum) = ratio >= minimum.to_f
 
   # The minifier joins equal declarations of neighbouring rules under one list
   # of selectors, so a rule is not always found as it is written.
@@ -452,7 +452,8 @@ RSpec.describe "css:build", type: :task do
       it "keeps #{foreground} on #{background} at #{minimum}:1 or more in the #{theme} colours" do
         ratio = contrast(colours.fetch(foreground), colours.fetch(background))
 
-        expect(meets(ratio, minimum)).to be(true)
+        # Cut down, not rounded, so that a failing ratio is never shown at its minimum.
+        expect(meets(ratio, minimum)).to be(true), "#{ratio.floor(2)}:1 is under #{minimum}:1"
       end
     end
   end
