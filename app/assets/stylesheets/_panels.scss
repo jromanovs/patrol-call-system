@@ -101,6 +101,22 @@ body:has(.panel-screen .thing-panel) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
+
+  h2 {
+    font-size: 1.25rem;
+  }
+}
+
+// The narrow layout of a list, beside a panel and below 64 rem, leaves out
+// the columns marked wide.
+.panel-screen:has(.thing-panel) .data-table .wide {
+  display: none;
+}
+
+@media (max-width: $folded) {
+  .data-table .wide {
+    display: none;
+  }
 }
 
 .panel-place {

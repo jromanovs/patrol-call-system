@@ -1,15 +1,18 @@
--# SRT-02, #182: the sites; a row pressed opens its site in the panel, a suspended contract is told after the name.
+-#
+  SRT-02, #182: the sites; a row pressed opens its site in the panel, a
+  suspended contract is told after the name. Beside a panel and below 64 rem
+  a site is its number, name, type and district.
 %table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
   %thead
     %tr
       %th= sort_link t("guarded_sites.index.contract"), "contract_number"
       %th= sort_link t("guarded_sites.index.name"), "name"
-      %th= sort_link t("guarded_sites.index.client"), "client_name"
-      %th= sort_link t("guarded_sites.index.address"), "address"
+      %th.wide= sort_link t("guarded_sites.index.client"), "client_name"
+      %th.wide= sort_link t("guarded_sites.index.address"), "address"
       %th= sort_link t("guarded_sites.index.type"), "site_type"
       %th= sort_link t("guarded_sites.index.district"), "district"
-      %th= sort_link t("guarded_sites.index.contract_status"), "contract_status"
-      %th= sort_link t("guarded_sites.index.start"), "contract_start_date"
+      %th.wide= sort_link t("guarded_sites.index.contract_status"), "contract_status"
+      %th.wide= sort_link t("guarded_sites.index.start"), "contract_start_date"
   %tbody
     - sites.each do |site|
       %tr{ aria: { current: ("true" if site == shown) } }
@@ -19,10 +22,10 @@
             class: "thing-link", data: { thing: site.id, turbo_frame: "_top", turbo_action: "replace" }
           - if site.suspended?
             %span.status-label.status-cancelled= enum_name(GuardedSite, :contract_status, "suspended")
-        %td{ data: { label: t("guarded_sites.index.client") } }= site.client_name
-        %td{ data: { label: t("guarded_sites.index.address") } }= site.address.full_address
+        %td.wide{ data: { label: t("guarded_sites.index.client") } }= site.client_name
+        %td.wide{ data: { label: t("guarded_sites.index.address") } }= site.address.full_address
         %td{ data: { label: t("guarded_sites.index.type") } }= enum_name(GuardedSite, :site_type, site.site_type)
         %td{ data: { label: t("guarded_sites.index.district") } }= enum_name(GuardedSite, :district, site.district)
-        %td{ data: { label: t("guarded_sites.index.contract_status") } }
+        %td.wide{ data: { label: t("guarded_sites.index.contract_status") } }
           = enum_name(GuardedSite, :contract_status, site.contract_status)
-        %td.numeric{ data: { label: t("guarded_sites.index.start") } }= l(site.contract_start_date)
+        %td.numeric.wide{ data: { label: t("guarded_sites.index.start") } }= l(site.contract_start_date)
