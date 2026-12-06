@@ -45,7 +45,6 @@ lv:
           Dispečers: izsaukumi, objekti un automašīnas. Maiņas vadītājs: arī dzēš izsaukumus. Administrators: arī
           lietotāji. Mobilā grupa: tikai savas automašīnas izsaukums
         patrol_car_id: "Tikai mobilajai grupai: automašīna, kuras izsaukumus tā apkalpo"
-        password: 12–72 rakstzīmes
         active: Neaktīvs lietotājs nevar ieiet
     create:
       created: Lietotājs izveidots

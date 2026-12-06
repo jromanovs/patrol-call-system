@@ -108,7 +108,9 @@ RSpec.describe "Users" do
 
     it "holds a password field in the form of a new user only", :aggregate_failures do
       get new_user_path
-      expect(response.parsed_body.at_css("main form #user_password_hint").text.squish).to eq("12 to 72 characters")
+      # #144: the limit as the profile tells it.
+      expect(response.parsed_body.at_css("main form #user_password_hint").text.squish)
+        .to eq(I18n.t("passwords.field.hints.password"))
 
       get edit_user_path(create(:user))
       expect(response.parsed_body.css("main form input[type=password]")).to be_empty

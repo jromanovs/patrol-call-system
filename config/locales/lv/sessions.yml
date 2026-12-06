@@ -6,7 +6,6 @@ lv:
       email_address: E-pasta adrese
       email_address_hint: "Piemērs: dispatcher@example.com"
       password: Parole
-      password_hint: 12–72 rakstzīmes
       submit: Ieiet
       alternative: vai
       google: Ieiet ar Google
