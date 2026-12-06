@@ -211,6 +211,7 @@ en:
         Set by the call type: panic and fire critical, intrusion high, tamper and client calls normal,
         power failure low. Change it if needed
       default_priority: Default for the call type
+      sos_priority: A crew's SOS is always critical
       description: Description
       description_hint: Up to 1000 characters
       register: Register call

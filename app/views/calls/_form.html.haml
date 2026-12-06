@@ -31,12 +31,21 @@
       = render "alarm_fields", form: form, call: call, active: alarm
     - if call.is_a?(ClientCall) || !call.persisted?
       = render "client_fields", form: form, call: call, active: !alarm
-    .field
-      = form.label :priority
-      %span.hint{ id: form.field_id(:priority, :hint) }= t(".priority_hint")
-      = field_error(call, :priority)
-      = form.select :priority, enum_options(Call, :priority).reverse, { include_blank: t(".default_priority") },
-        aria: { describedby: field_description(call, :priority) }, data: { call_form_target: "priority" }
+    - if call.is_a?(SosCall)
+      -# #143: a crew's SOS is critical at any time (BR-21); nothing is offered to choose.
+      .field
+        %span.field-name= Call.human_attribute_name(:priority)
+        %span.field-fact{ id: form.field_id(:priority, :fixed) }
+          %span.priority-label.priority-critical= enum_name(Call, :priority, "critical")
+          = t(".sos_priority")
+        = field_error(call, :priority)
+    - else
+      .field
+        = form.label :priority
+        %span.hint{ id: form.field_id(:priority, :hint) }= t(".priority_hint")
+        = field_error(call, :priority)
+        = form.select :priority, enum_options(Call, :priority).reverse, { include_blank: t(".default_priority") },
+          aria: { describedby: field_description(call, :priority) }, data: { call_form_target: "priority" }
     .field
       = form.label :description do
         = t(".description")
