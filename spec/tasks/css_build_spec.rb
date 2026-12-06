@@ -59,13 +59,17 @@ RSpec.describe "css:build", type: :task do
 
   def meets(ratio, minimum) = ratio >= minimum.to_f
 
-  # The stylesheet as the build writes it.
-  def built
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-    Rails.root.join("app/assets/builds/application.css").read
+  # The stylesheet as the build writes it, built once for the file (#225).
+  def self.built
+    @built ||= begin
+      Rails.application.load_tasks if Rake::Task.tasks.empty?
+      Rake::Task["css:build"].reenable
+      Rake::Task["css:build"].invoke
+      Rails.root.join("app/assets/builds/application.css").read
+    end
   end
+
+  def built = self.class.built
 
   # The minifier joins equal declarations of neighbouring rules under one list
   # of selectors, so a rule is not always found as it is written.
