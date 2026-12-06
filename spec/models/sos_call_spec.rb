@@ -15,6 +15,15 @@ RSpec.describe SosCall do
     expect(call).to have_attributes(guarded_site: nil, registered_by: nil, priority: "critical", status: "pending")
   end
 
+  # #143: critical at any time, not only when it is registered.
+  it "keeps no other priority than critical (BR-21)", :aggregate_failures do
+    call = create(:sos_call, raised_by: car)
+    call.priority = "high"
+
+    expect(call).not_to be_valid
+    expect(call.errors.full_messages_for(:priority)).to eq([ "Priority is always critical for a crew's SOS" ])
+  end
+
   it "leaves the other calls with their site and their registering user", :aggregate_failures do
     call = build(:alarm_call, guarded_site: nil, registered_by: nil)
 
@@ -236,7 +245,8 @@ RSpec.describe SosCall do
 
       expect { call.update!(description: "Yard of the tyre shop") }.not_to have_broadcasted_to("sos:en")
       expect { call.acknowledge(dispatcher) }.to have_broadcasted_to("sos:en")
-      expect { call.update!(priority: :high) }.not_to have_broadcasted_to("sos:en")
+      # #143: a change the strips do not show, after the acknowledgement.
+      expect { call.update!(description: "Gate 2") }.not_to have_broadcasted_to("sos:en")
     end
   end
 
