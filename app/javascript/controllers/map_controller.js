@@ -39,6 +39,9 @@ export default class extends Controller {
     const visit = this.visit = Symbol("visit")
     this.markers = new Map()
     this.cars = new Map()
+    // #208: the minutes of a waiting call beside its square follow the
+    // column, which counts them on once a minute (DYN-03).
+    this.clock = setInterval(() => this.recount(), 60_000)
     this.sync = this.sync.bind(this)
     this.show = this.show.bind(this)
     this.pick = this.pick.bind(this)
@@ -99,6 +102,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearInterval(this.clock)
     this.visit = null
     document.removeEventListener("turbo:morph", this.sync)
     document.removeEventListener("turbo:morph", this.recolour)
@@ -404,13 +408,29 @@ export default class extends Controller {
     if (!marker.getPopup().isOpen()) marker.togglePopup()
   }
 
+  // #208: the minutes since the call was received, put anew into the words
+  // the server wrote, beside the square and in its name.
+  recount() {
+    const now = Date.now()
+    for (const marker of this.markers.values()) {
+      if (!marker.waitingSince) continue
+
+      const minutes = String(Math.max(0, Math.floor((now - Date.parse(marker.waitingSince)) / 60_000)))
+      const button = marker.getElement()
+      const wait = button.querySelector(".map-number i")
+      if (wait) wait.textContent = wait.textContent.replace(/\d+/, minutes)
+      button.setAttribute("aria-label", button.getAttribute("aria-label").replace(/(^\S+ )\d+/, `$1${minutes}`))
+    }
+  }
+
   // #168: a square with the sign of where the car of its call is, and its
   // number beside it; a site without a call is a grey square with its number.
   draw(marker, site) {
-    const { latitude, longitude, priority, number, sign, wait, label, kind } = site.dataset
+    const { latitude, longitude, priority, number, sign, wait, label, kind, waitingSince } = site.dataset
     const button = marker.getElement()
     marker.setLngLat([ Number(longitude), Number(latitude) ])
     marker.number = number
+    marker.waitingSince = waitingSince
     button.dataset.priority = priority
     // BR-21: the place of a crew's SOS is a red plate with its words.
     if (kind) {

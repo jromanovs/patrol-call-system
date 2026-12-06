@@ -33,6 +33,9 @@ MapMarker = Data.define(:site, :call) do
   # #168: how long a call that waits for a car has waited, beside its number.
   def wait = (I18n.t("common.minutes", count: call.waiting_minutes) if call&.pending?)
 
+  # #208: since when the call waits, so that the page counts the minutes on.
+  def waiting_since = (call.received_at.iso8601 if call&.pending?)
+
   def arrival = call&.arrival
 
   # The marker's name says what its colour and signs show; the priority
