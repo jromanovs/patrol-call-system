@@ -174,6 +174,8 @@ en:
               not_for_sos: "is not one of a crew's SOS"
             reported_outcome:
               not_for_sos: "is not one of a crew's SOS"
+            priority:
+              always_critical: "is always critical for a crew's SOS"
         step_position:
           half_place: "Latitude and longitude come together"
         user:

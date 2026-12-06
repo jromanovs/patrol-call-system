@@ -198,9 +198,9 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
                                                        "data-map-open-value" => "map_sos_call_#{call.id}")
     end
 
-    it "keeps the mark red and named by the place of the signal, whatever the priority and the arrival",
-       :aggregate_failures do
-      call.update!(priority: :low)
+    # #143: the priority of an SOS is critical at any time (BR-21), so only the
+    # arrival can differ.
+    it "keeps the mark red and named by the place of the signal, whatever the arrival", :aggregate_failures do
       CallStep.new(call, dispatcher).dispatch(helper)
       CallStep.new(call, create(:user, :crew, patrol_car: helper)).arrive(position: { latitude: "56.96", longitude: "24.1" })
       get root_path
@@ -345,10 +345,11 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       expect(page.css("select[name=kind] option").map(&:text)).to eq([ "All", "Alarm", "Client call", "Crew's SOS" ])
     end
 
-    it "edit the priority and the description only", :aggregate_failures do
+    # #143: the priority is told, not chosen (BR-21).
+    it "edit the description only", :aggregate_failures do
       get edit_call_path(call)
       expect(page.at_css(".note").text.squish).to eq("Crew's SOS from P-12, received 03.10.2026 19:47")
-      expect(page.css("form.form [name^='call[']").map { |field| field["name"] }).to eq(%w[ call[priority] call[description] ])
+      expect(page.css("form.form [name^='call[']").map { |field| field["name"] }).to eq(%w[ call[description] ])
 
       patch call_path(call), params: { call: { description: "Yard of the tyre shop", caller_name: "Example Person",
                                                latitude: "1", raised_by_id: helper.id, signals: "9" } }

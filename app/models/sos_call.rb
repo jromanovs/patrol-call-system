@@ -7,6 +7,8 @@ class SosCall < Call
   STRIP = %w[ status acknowledged_at signals ].freeze
 
   validates :raised_by, presence: { message: :required }
+  # #143: critical at any time, not only when it is registered.
+  validates :priority, inclusion: { in: %w[ critical ], message: :always_critical }
   validates :latitude, numericality: { in: -90..90 }, allow_nil: true
   validates :longitude, numericality: { in: -180..180 }, allow_nil: true
   validate :place_whole

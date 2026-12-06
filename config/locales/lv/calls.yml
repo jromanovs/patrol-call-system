@@ -226,6 +226,7 @@ lv:
         Nosaka izsaukuma veids: panikas poga un ugunsgrēks — kritiska, ielaušanās — augsta, iekārtas atvēršana
         un klienta izsaukumi — parasta, elektroapgādes traucējums — zema. Ja nepieciešams, mainiet
       default_priority: Pēc izsaukuma veida (noklusējums)
+      sos_priority: Mobilās grupas SOS prioritāte vienmēr ir kritiska
       description: Apraksts
       description_hint: Līdz 1000 rakstzīmēm
       register: Reģistrēt izsaukumu

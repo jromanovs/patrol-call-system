@@ -22,13 +22,22 @@
   flex-direction: column;
   gap: 0.25rem;
 
-  label {
+  label,
+  .field-name {
     font-weight: 600;
   }
 
   .hint {
     color: $text-muted;
     font-size: 0.875rem;
+  }
+
+  // #143: a value told as a fact, where nothing is to be chosen.
+  .field-fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   input:not([type="checkbox"], [type="radio"]),
