@@ -1,0 +1,93 @@
+#!/bin/sh
+# The four schema files are written by Rails, never by hand (#156).
+#
+# db/schema.rb is built twice and the two are compared:
+#
+#   recorded - the committed db/schema.rb loaded into an empty database;
+#   made     - db/schema.rb of the base branch loaded, then the migrations of
+#              this branch run, and the result passed through a file once
+#              more, as the recorded one was.
+#
+# Both are dumped by the same generator. db/queue_schema.rb,
+# db/cache_schema.rb and db/cable_schema.rb have no migrations: each is the
+# file that the install of its gem writes, of the version in Gemfile.lock.
+#
+#   bin/schema-check                             # against origin/main
+#   SCHEMA_CHECK_BASE=<ref> bin/schema-check
+#   SCHEMA_CHECK_FILE=<file> bin/schema-check    # a copy, to see the check refuse
+#   SCHEMA_CHECK_SOLID=<folder> bin/schema-check # copies of the three Solid files
+#
+# The server: that of DATABASE_URL (CI), or the local PostgreSQL by its socket.
+set -eu
+
+base=${SCHEMA_CHECK_BASE:-origin/main}
+recorded=${SCHEMA_CHECK_FILE:-db/schema.rb}
+solid=${SCHEMA_CHECK_SOLID:-db}
+url=${DATABASE_URL:-postgres:///postgres}
+server=${url%/*}
+work=$(mktemp -d)
+databases='patrol_schema_check_recorded patrol_schema_check_made patrol_schema_check_passed'
+failed=0
+
+sql() { PGOPTIONS='-c client_min_messages=warning' psql "$server/postgres" -X -q -v ON_ERROR_STOP=1 -c "$1"; }
+# The generator itself, reading and writing files of the check instead of db/schema.rb
+load_into() { RAILS_ENV=test DATABASE_URL="$server/$1" SCHEMA="$2" bin/rails db:schema:load > /dev/null; }
+dump() { RAILS_ENV=test DATABASE_URL="$server/$1" SCHEMA="$2" bin/rails db:schema:dump; }
+
+# The databases and files of the check go with it, whatever ends it.
+trap 'for database in $databases; do sql "DROP DATABASE IF EXISTS $database" || true; done; rm -rf "$work"' EXIT
+
+for database in $databases; do
+  sql "DROP DATABASE IF EXISTS $database"
+  sql "CREATE DATABASE $database"
+done
+
+git show "$base:db/schema.rb" > "$work/base.rb"
+
+load_into patrol_schema_check_recorded "$recorded"
+dump patrol_schema_check_recorded "$work/recorded.rb"
+
+load_into patrol_schema_check_made "$work/base.rb"
+RAILS_ENV=test DATABASE_URL="$server/patrol_schema_check_made" SCHEMA="$work/migrated.rb" \
+  bin/rails db:migrate > "$work/migrate.log"
+dump patrol_schema_check_made "$work/migrated.rb"
+load_into patrol_schema_check_passed "$work/migrated.rb"
+dump patrol_schema_check_passed "$work/made.rb"
+
+if diff -u --label "made by the migrations from $base" --label "$recorded" "$work/made.rb" "$work/recorded.rb" > "$work/difference"; then
+  printf '%s is what the migrations make of %s\n' "$recorded" "$base"
+else
+  cat "$work/difference"
+  cat <<SAY
+
+$recorded is not what the migrations of this branch make of db/schema.rb of $base
+(lines "+" are in the committed file only). The file is written by the
+generator, never by hand: change the database by a migration, bring the
+development database to the migrations of the branch, and let
+bin/rails db:migrate write the file (#156).
+
+SAY
+  failed=1
+fi
+
+solid_failed=0
+for name in queue cache cable; do
+  gem=$(bundle info --path "solid_$name")
+  template="$gem/lib/generators/solid_$name/install/templates/db/${name}_schema.rb"
+  if ! diff -u --label "installed by solid_$name ${gem##*-}" "$template" "$solid/${name}_schema.rb"; then
+    cat <<SAY
+
+$solid/${name}_schema.rb is not what solid_$name ${gem##*-} installs
+(lines "+" are in the file only). Take the file of the gem as it is:
+cp $template $solid/${name}_schema.rb
+
+SAY
+    solid_failed=1
+  fi
+done
+if [ "$solid_failed" -eq 0 ]; then
+  printf '%s, %s and %s are as their gems install them\n' \
+    "$solid/queue_schema.rb" "$solid/cache_schema.rb" "$solid/cable_schema.rb"
+fi
+
+exit $((failed | solid_failed))
