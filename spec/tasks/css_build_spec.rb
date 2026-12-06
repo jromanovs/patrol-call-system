@@ -59,6 +59,14 @@ RSpec.describe "css:build", type: :task do
 
   def meets(ratio, minimum) = ratio >= minimum.to_f
 
+  # The stylesheet as the build writes it.
+  def built
+    Rails.application.load_tasks if Rake::Task.tasks.empty?
+    Rake::Task["css:build"].reenable
+    Rake::Task["css:build"].invoke
+    Rails.root.join("app/assets/builds/application.css").read
+  end
+
   # The minifier joins equal declarations of neighbouring rules under one list
   # of selectors, so a rule is not always found as it is written.
   def declared(css, selector)
@@ -73,11 +81,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "compiles Sass, adds browser prefixes and minifies the result", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include(".priority-label.priority-critical{", ".status-label.status-out-of-service{",
                            ".status-label.status-closed{", ".status-label.status-cancelled{")
     expect(css).to include(".field .hint{", ".data-table:where(:not(.compact)) td:before{", ".board{", ".summary{", ".map-canvas{")
@@ -95,39 +99,23 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "marks a call sent and not accepted, red after 5 minutes, and its row with it (CRW-06)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read)
+    expect(built)
       .to include('.arrival[data-arrival=sent]:before{content:"?"', '.arrival[data-arrival=unanswered]:before{content:"?"',
                   ".call-row:has(.call-row-alarm){background-color:var(--critical-row)}")
   end
 
   it "warns of an arrival far from the site, its row with it, and marks one without a position (CRW-09)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read)
+    expect(built)
       .to include('.arrival[data-arrival=far]:before{content:"!"', '.arrival[data-arrival=no-position]:before{content:"✓"',
                   ".call-row:has(.call-row-warning){background-color:var(--arrival-sent-fill)}")
   end
 
   it "shows the legend only to a user who opened it (DSP-05)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read).to include("html:not([data-legend=open]) #legend-panel{display:none}")
+    expect(built).to include("html:not([data-legend=open]) #legend-panel{display:none}")
   end
 
   it "opens the account menu and, in a window narrower than 64 rem, the sections as a card under the header (4.3)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     # A card: placed from the top of the page and scrolled inside itself in a low window.
     expect(css).to include(".account-menu:popover-open{position:absolute;display:flex;",
                            ".main-menu[popover]:popover-open{position:absolute;display:flex;",
@@ -142,11 +130,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "shows the Menu button only in a window narrower than 64 rem and keeps the theme and the account buttons last (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include("@media (max-width:63.99rem){.menu-button{display:flex}}")
     # USR-09: the theme button stands before the account button and takes the free width before the two.
     expect(declared(css, ".theme-button")).to eq([ "margin-left:auto", "anchor-name:--theme-button" ])
@@ -158,11 +142,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "keeps keyboard focus seen on the header and inside the cards, and marks a button whose menu is open (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include(".brand:focus-visible,.header-button:focus-visible{outline-color:var(--header-text)}",
                            ".main-menu a:focus-visible{outline-color:var(--header-text)}")
     [ ".account-menu a:focus-visible", ".account-menu button:focus-visible", ".theme-menu button:focus-visible",
@@ -176,11 +156,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "draws the language menu as the theme menu, and the code of the language on its button (USR-10)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     # The same card; each is tied to its own button.
     card = ->(menu) { declared(css, ".#{menu}-menu:popover-open").grep_v(/\Aposition-anchor:/) }
     expect(card.call("language")).to match_array(card.call("theme"))
@@ -193,11 +169,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "opens the theme menu as a card under the header, the present choice marked by more than a colour (USR-09)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     card = declared(css, ".theme-menu:popover-open")
     expect(card).to include("position:absolute", "display:flex", "flex-direction:column", "background-color:var(--surface)",
                             "max-height:calc(100dvh - 4.5rem)", "overflow-y:auto")
@@ -212,11 +184,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "hangs each menu of the header under its own button where the browser can tie the two (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     # Asked of the browser by the very thing the rule needs: a side of a box set by a side of another.
     tied = css[/@supports \(top:anchor\(bottom\)\)\{((?:[^{}]*\{[^{}]*\})*)\}/, 1].to_s
     %w[ theme language account ].each do |name|
@@ -231,11 +199,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "leaves a button of the header its icon, its code or its picture alone in a narrow window (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     narrow = css.scan(/@media \(max-width:47\.99rem\)\{((?:[^{}]*\{[^{}]*\})*)\}/).join
     expect(declared(narrow, ".header-button .chevron")).to eq([ "display:none" ])
     expect(declared(narrow, ".header-button .globe")).to eq([ "display:none" ])
@@ -245,72 +209,44 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "lets sections that do not fit go on to a second line, and draws only a window of 64 to 70 rem closer together (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include(".main-menu ul{display:flex;flex-wrap:wrap;")
     expect(css.scan(/@media ([^{]+)\{\.header-bar\{gap:([^;}]+)/))
       .to contain_exactly([ "(min-width:64rem) and (max-width:69.99rem)", "1.5rem" ], [ "(max-width:47.99rem)", ".25rem" ])
   end
 
   it "sets the groups of the account menu apart and names the administrator's one (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include(".account-menu ul+.account-group,.account-menu ul+ul{border-top:1px solid var(--divider-light)}")
     expect(css).to match(/\.account-group\{[^}]*color:var\(--text-muted\);[^}]*text-transform:uppercase/)
     expect(css).not_to include(".account-menu li+li{")
   end
 
   it "puts the settings side by side where the window has room for two (4.3)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read)
+    expect(built)
       .to include(".settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr));", ".settings .setting-card{margin:0}")
   end
 
   it "shows who the user is beside large initials, and each thing of theirs as a row with its action (USR-05)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read)
+    expect(built)
       .to include(".profile-card .avatar{width:6rem;height:6rem;font-size:2rem}",
                   ".profile-rows .row{display:grid;grid-template-columns:8.75rem 1fr auto;",
                   "@media (max-width:47.99rem){.profile-rows .row{grid-template-columns:1fr}}")
   end
 
   it "breaks a long address of the profile inside its card (4.3)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read).to match(/\.profile-who\{[^}]*overflow-wrap:anywhere/)
+    expect(built).to match(/\.profile-who\{[^}]*overflow-wrap:anywhere/)
   end
 
   it "fills the circle with a photo, hides what is marked hidden, and shows the picture large in its dialog (USR-07)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include(".avatar[hidden]{display:none}", ".picture-preview .avatar{width:9rem;height:9rem;font-size:3rem}",
                            ".user-cell .avatar{display:inline-flex;")
     expect(css).to match(/\.avatar\{[^}]*object-fit:cover/)
   end
 
   it "sets the warning of a dialog apart, and the card of a password beside the form of a user (USR-08)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(css).to include(".caution{margin:0 0 1rem;padding:.625rem .75rem;border:1px solid var(--arrival-sent-border);border-radius:.5rem;" \
                            "background-color:var(--arrival-sent-fill);color:var(--arrival-sent-text)}")
     # USR-06: among the fields of a form the form's own gap sets it apart.
@@ -321,32 +257,20 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "keeps the empty photo status out of the layout but read by a screen reader (CRW-10)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read).to include(".photo-status:empty{position:absolute;")
+    expect(built).to include(".photo-status:empty{position:absolute;")
   end
 
   # #168: an arrowhead, empty while free, filled on a call, red while its crew
   # asks for help, grey out of service.
   it "marks a car on the map by an arrowhead in the colour of its state (TRK-03)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    expect(Rails.root.join("app/assets/builds/application.css").read)
+    expect(built)
       .to include(".car-marker{", ".car-arrow{", ".car-marker[data-status=dispatched] .car-arrow,.car-marker[data-status=on-scene] .car-arrow{",
                   ".car-marker[data-status=out-of-service] .car-arrow{", ".car-marker[data-sos=true] .car-arrow{")
   end
 
   it "gives a page the light colours, and the dark ones where it is marked dark or follows a device that asks for dark (4.3)",
      :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     # #168: two colours of the old marks gone, eight of the new ones.
     expect(sets[:light].size).to eq(53)
     expect(properties(declared(css, ":root"))).to eq(sets[:light])
@@ -360,11 +284,7 @@ RSpec.describe "css:build", type: :task do
   end
 
   it "names a colour in every rule and writes its value in the sets alone (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    rules = Rails.root.join("app/assets/builds/application.css").read.gsub(/:root(:has\(body\[data-theme=[a-z]+\]\))?\{[^}]*\}/, "")
+    rules = built.gsub(/:root(:has\(body\[data-theme=[a-z]+\]\))?\{[^}]*\}/, "")
     # Shadows and the backdrop of a dialog: black or near black, mostly clear, the same in both sets.
     written = rules.scan(/#\h{3,8}\b|(?:rgb|hsl)a?\([^)]*\)/).uniq
     # #168: the marks of the map have no shadow; they stand on a border of paper.
@@ -377,11 +297,7 @@ RSpec.describe "css:build", type: :task do
   # The details of a site stand on the surface of the page's set, not on the
   # white of the map library, so that their text keeps its contrast in both.
   it "puts the details of a site on the map on the surface colour, the tip included (4.3)", :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     expect(declared(css, ".map-canvas .maplibregl-popup-content")).to eq([ "background-color:var(--surface)" ])
     sides = { "top" => "bottom", "top-left" => "bottom", "top-right" => "bottom", "bottom" => "top", "bottom-left" => "top",
               "bottom-right" => "top", "left" => "right", "right" => "left" }
@@ -393,10 +309,7 @@ RSpec.describe "css:build", type: :task do
 
   it "lets the card of a critical call that has just come in pulse three times, and not for a reader who asks for less motion (DYN-10)",
      :aggregate_failures do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     pulse = ".call-card.critical.fresh{animation:critical-arrival .9s ease-in-out 3}"
     calm = ".call-card.critical.fresh{animation:none}"
 
@@ -411,10 +324,7 @@ RSpec.describe "css:build", type: :task do
   # named, so the pulse comes from the shadow the card has and returns to it,
   # and the bar of a site chosen on the map, a shadow as well, stays.
   it "moves a frame of 3 px and a bar of 6 px in the colour of the critical priority, and names the peak alone (DYN-10)" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     colour = "var(--priority-critical-fill)"
 
     expect(css[/@keyframes critical-arrival\{((?:[^{}]*\{[^{}]*\})*)\}/, 1])
@@ -426,17 +336,14 @@ RSpec.describe "css:build", type: :task do
   # #177: the bar of the crew's step and SOS stays on top of a map that passes
   # under it, its credit and its buttons too.
   it "stands the bar of the crew above the controls of a map" do
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
     level = ->(selector) { declared(css, selector).grep(/\Az-index:/).first.to_s.delete_prefix("z-index:").to_i }
 
     expect(level.(".crew-bar")).to be > level.(".map-canvas .maplibregl-ctrl-bottom-right")
   end
 
   it "leaves the wrapper of a mended field out of the layout, as that of a wrong one" do
-    Rails.application.load_tasks if Rake::Task.tasks.empty?
-    Rake::Task["css:build"].reenable
-    Rake::Task["css:build"].invoke
-    css = Rails.root.join("app/assets/builds/application.css").read
+    css = built
 
     expect([ declared(css, ".field-mended"), declared(css, ".field_with_errors") ]).to all(eq([ "display:contents" ]))
   end
