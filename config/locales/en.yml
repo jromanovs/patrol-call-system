@@ -65,6 +65,7 @@ en:
         status: "Status"
       guarded_site:
         access_notes: "Access notes"
+        number: "Number"
         address: "Address"
         client_name: "Client"
         contract_number: "Contract number"
@@ -124,6 +125,10 @@ en:
           not_a_photo: "Photo must be a JPEG, PNG or WebP image of at most 5 MB"
         guarded_site:
           attributes:
+            number:
+              required: "is required: %{rule}"
+              not_fitting: "does not fit: %{rule}"
+              in_use: "%{value} is in use"
             address:
               not_existing: "is not an existing address in the register"
         patrol_car:
@@ -146,6 +151,8 @@ en:
         # beside its field without the name of the field.
         setting:
           attributes:
+            site_number_mask:
+              mask: "Use 9 for a figure, A for a letter, and hyphen, dot, slash and space, 1 to 20 signs"
             call_months:
               below_least: "Keep calls for at least %{months} months"
               above_most: "Keep calls for at most %{months} months"

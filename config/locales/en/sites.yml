@@ -14,6 +14,7 @@ en:
         accepted: "%{car} on the way"
         on_scene: "%{car} on site"
     index:
+      number: Number
       panel: Site
       title: Guarded sites
       new: New site

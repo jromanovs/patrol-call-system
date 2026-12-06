@@ -181,7 +181,7 @@ RSpec.describe "Calls list" do
       step(call, 30) { |steps| steps.close("false_alarm", "") }
 
       cells = rows(body).first.css("td").map { |cell| cell.text.squish }
-      expect(cells).to eq([ "18:30", "#{site.contract_number} Warehouse No. 3", "Alarm: fire, Zone 7", "Critical", "Closed",
+      expect(cells).to eq([ "18:30", "#{site.number} Warehouse No. 3", "Alarm: fire, Zone 7", "Critical", "Closed",
                             "P-12", "False alarm", "30", "17.0" ])
     end
 
@@ -254,7 +254,7 @@ RSpec.describe "Calls list" do
       page = body(call: call.id)
 
       expect(page.at_css("table.calls-table")).to be_present
-      expect(page.at_css("#call-panel h2").text.squish).to eq("Warehouse No. 3")
+      expect(page.at_css("#call-panel h2").text.squish).to eq("#{site.number} Warehouse No. 3")
       expect(page.at_css("#call-panel .call-panel-what").text.squish).to eq("Critical. Alarm: fire, Zone 7. Pending.")
       expect(page.at_css("#call-panel a.close-panel")["href"]).to eq(calls_path)
       expect(page.at_css("tr.call-line[aria-current=true] a.call-link")["data-call"]).to eq(call.id.to_s)
@@ -317,7 +317,7 @@ RSpec.describe "Calls list" do
     it "opens also at the old address of the call" do
       get call_path(call)
 
-      expect(response.parsed_body.at_css("#call-panel h2").text.squish).to eq("Warehouse No. 3")
+      expect(response.parsed_body.at_css("#call-panel h2").text.squish).to eq("#{site.number} Warehouse No. 3")
     end
 
     it "is empty without a call, and in the view Summary" do

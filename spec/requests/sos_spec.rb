@@ -287,7 +287,7 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
     before { sign_in_as(dispatcher) }
 
     # #179: the site of a row by its name, without its contract number.
-    def sites = page.css("tbody a.call-link").map { |link| link.css(".contract").each(&:remove) && link.text.squish }
+    def sites = page.css("tbody a.call-link").map { |link| link.css(".site-number").each(&:remove) && link.text.squish }
 
     it "show in the panel of the call who asked, the place, the signals and the acknowledgement", :aggregate_failures do
       call.acknowledge(dispatcher)

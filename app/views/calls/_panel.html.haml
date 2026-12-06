@@ -7,7 +7,9 @@
 - positions = call.step_positions.where(backup_id: nil).includes(:user).index_by(&:step)
 %section.call-panel{ aria: { labelledby: "call-panel-title" } }
   .call-panel-head
-    %h2#call-panel-title{ tabindex: "-1" }= call.place
+    %h2#call-panel-title{ tabindex: "-1" }
+      = site_number(site)
+      = call.place
     = link_to close_panel_path, class: "close-panel button button-secondary button-small",
       data: { turbo_action: "replace" } do
       = outline_icon("x-mark", 16)

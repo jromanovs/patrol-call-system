@@ -6,7 +6,8 @@
 - total = calls.count
 %section.thing-panel{ aria: { labelledby: "thing-panel-title" } }
   .panel-body
-    = render "panel_head", title: site.name, close: guarded_sites_path(request.query_parameters.except("site", "ask"))
+    = render "panel_head", title: site.name, number: site.number,
+      close: guarded_sites_path(request.query_parameters.except("site", "ask"))
     %p.panel-place= [ site.contract_number, address.full_address ].join(", ")
     - unless address.existing?
       %p.flash.flash-alert.address-warning{ role: "status" }

@@ -18,7 +18,7 @@
     - sites = statistics.false_alarm_sites
     - most = sites.map(&:last).max
     - sites.each do |site, count|
-      = render "calls/bar", name: "#{site.contract_number} #{site.name}", value: count, share: share_of(count, most),
+      = render "calls/bar", name: "#{site.number} #{site.name}", value: count, share: share_of(count, most),
         path: list_path(outcome: %w[ false_alarm ], site_id: site.id)
     - if sites.empty?
       %p= t(".no_sites")

@@ -33,7 +33,7 @@
       .site-chosen{ hidden: @call.guarded_site_id.blank?, data: { register_target: "chosen" } }
         .site-card{ data: { register_target: "card" } }
           - if (site = @call.guarded_site)
-            %strong.site-title #{site.contract_number} #{site.name}
+            %strong.site-title #{site.number} #{site.name}
             %span= site.address.full_address
         %button.button.button-secondary.button-small{ type: "button", data: { action: "register#change" } }
           = t(".change")

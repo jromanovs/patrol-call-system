@@ -91,7 +91,8 @@ RSpec.describe "API reading (API-01, API-02, API-09)" do
       expect(api_get(api_v1_call_path(call), user:))
         .to include("kind" => "alarm", "alarm_type" => "fire", "sensor_zone" => 7, "priority" => "critical",
                     "status" => "closed", "outcome" => "false_alarm",
-                    "site" => { "id" => office.id, "name" => "Office Centre", "contract_number" => office.contract_number },
+                    "site" => { "id" => office.id, "number" => office.number, "name" => "Office Centre",
+                                "contract_number" => office.contract_number },
                     "car" => { "id" => car.id, "call_sign" => "P-12" },
                     "received_at" => "2026-10-01T09:00:00+03:00", "closed_at" => "2026-10-01T09:30:00+03:00",
                     "response_minutes" => 17.0, "handling_minutes" => 30)

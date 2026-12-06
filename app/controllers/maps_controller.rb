@@ -11,7 +11,7 @@ class MapsController < ApplicationController
     sites = GuardedSite.active.joins(:address)
     return unless stale?(etag: [ sites.count, sites.maximum(:updated_at), sites.maximum("addresses.updated_at") ])
 
-    render json: sites.order(:id).pluck(:id, "addresses.longitude", "addresses.latitude", :contract_number, :name)
+    render json: sites.order(:id).pluck(:id, "addresses.longitude", "addresses.latitude", :number, :name)
                       .map { |id, longitude, latitude, number, name| [ id, longitude.to_f, latitude.to_f, number, name ] }
   end
 end

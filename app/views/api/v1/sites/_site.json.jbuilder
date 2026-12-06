@@ -1,4 +1,4 @@
-json.call(site, :id, :contract_number, :name, :client_name, :site_type, :district, :contract_status, :keyholder_phone,
+json.call(site, :id, :number, :contract_number, :name, :client_name, :site_type, :district, :contract_status, :keyholder_phone,
           :contract_start_date, :access_notes)
 json.address do
   json.call(site.address, :code, :full_address, :postal_code, :status)

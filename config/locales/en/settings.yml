@@ -2,6 +2,22 @@
 # are kept, and the question before a shorter period for positions.
 en:
   settings:
+    # #167: the format of the number of a site.
+    site_number:
+      told:
+        one: "%{count} sign as in %{mask}, 9 a figure, A a letter"
+        other: "%{count} signs as in %{mask}, 9 a figure, A a letter"
+    site_numbers:
+      title: Number of a site
+      site_number_mask: Mask
+      site_number_mask_hint: 9 a figure, A a letter; hyphen, dot, slash and space stand for themselves; up to 20 signs, e.g. 99999999
+      site_number_hint: Hint in words
+      site_number_hint_hint: "Shown at the number in the form of a site, up to 100 characters; empty: the mask is told"
+      now: "A site number is %{rule}. Numbers already given stay as they are."
+    keep_site_numbers:
+      kept:
+        one: "A site number is now %{count} sign as in %{mask}"
+        other: "A site number is now %{count} signs as in %{mask}"
     closer:
       title: Who closes a call
       dispatcher: The dispatcher

@@ -14,7 +14,7 @@ RSpec.describe "The places of the sites on the map of the board" do
     get places_map_path
 
     expect(response.media_type).to eq("application/json")
-    expect(response.parsed_body).to eq([ [ site.id, 24.104642, 56.9512, site.contract_number, "Demo Office 1" ] ])
+    expect(response.parsed_body).to eq([ [ site.id, 24.104642, 56.9512, site.number, "Demo Office 1" ] ])
   end
 
   it "answers again only when a site has changed", :aggregate_failures do

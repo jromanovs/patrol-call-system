@@ -24,7 +24,7 @@ RSpec.describe "Calls" do
       get new_call_path
 
       options = response.parsed_body.css("#call_guarded_site_id option").map(&:text).join(" | ")
-      expect(options).to include("Warehouse No. 3 · C-00042")
+      expect(options).to include("#{site.number} Warehouse No. 3")
       expect(options).not_to include("Closed Shop")
     end
 
@@ -141,7 +141,7 @@ RSpec.describe "Calls" do
       expect(card["class"]).to include("critical")
       expect(cells).to include("Priority" => "Critical.", "Call" => "Alarm: fire Zone 7", "Waiting" => "13 min 01.10.2026 15:32",
                                "Site" => "C-00042 · Jēkaba iela 11, Rīga, LV-1050")
-      expect(card.at_css("h3").text.squish).to eq("Warehouse No. 3")
+      expect(card.at_css("h3").text.squish).to eq("#{site.number} Warehouse No. 3")
     end
 
     it "offers Register call and Edit for every call (UPD-05)", :aggregate_failures do

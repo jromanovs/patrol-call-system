@@ -7,7 +7,7 @@ RSpec.describe "Registering a call in the column of the board" do
 
   let(:dispatcher) { create(:user, locale: "en") }
   let!(:site) do
-    create(:guarded_site, name: "Kekava Logistics Centre 12", contract_number: "C-90021",
+    create(:guarded_site, name: "Kekava Logistics Centre 12", number: "00090021", contract_number: "C-90021",
                           address: create(:address, full_address: "Rīgas iela 22, Ķekava, LV-2123", latitude: 56.9496, longitude: 24.1052))
   end
 
@@ -32,7 +32,7 @@ RSpec.describe "Registering a call in the column of the board" do
     expect(page.evaluate_script("document.activeElement.getAttribute('role')")).to eq("combobox")
 
     page.send_keys("Kek")
-    expect(column).to have_css("[role=option][aria-selected=true]", text: "C-90021")
+    expect(column).to have_css("[role=option][aria-selected=true]", text: "00090021")
     page.send_keys(:enter)
     expect(column).to have_css(".site-chosen", text: "Kekava Logistics Centre 12")
     expect(column).to have_button("Register and dispatch P-103", disabled: true).and have_text("Choose the type of alarm to register")
@@ -47,7 +47,7 @@ RSpec.describe "Registering a call in the column of the board" do
 
   it "tells the priority of the kind of call chosen: by the type of alarm, normal for a client call", :aggregate_failures do
     type("C-90021")
-    expect(column).to have_css("[role=option]", text: "C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
     type(:enter)
     column.find("label", text: "Intrusion").click
     expect(column).to have_text("Priority: High")
@@ -60,7 +60,7 @@ RSpec.describe "Registering a call in the column of the board" do
 
   it "keeps the form, and what was typed, over a refresh of the board" do
     type("Kek")
-    expect(column).to have_css("[role=option]", text: "C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
     page.execute_script("Turbo.session.refresh(location.href)")
     sleep 0.5
 
@@ -69,7 +69,7 @@ RSpec.describe "Registering a call in the column of the board" do
 
   it "closes the form by Cancel with a site chosen, and saves nothing", :aggregate_failures do
     type("C-90021")
-    expect(column).to have_css("[role=option]", text: "C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
     type(:enter)
     expect(column).to have_css(".site-chosen")
     column.click_link("Cancel")
@@ -83,7 +83,7 @@ RSpec.describe "Registering a call in the column of the board" do
     visit root_path
     click_link "Register call"
     type("C-90021")
-    expect(column).to have_css("[role=option]", text: "C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
     type(:enter)
     column.find("label", text: "Intrusion").tap { |label| label.scroll_to(label, align: :center) }.click
     bar = page.evaluate_script("document.querySelector('.register-actions').getBoundingClientRect().bottom")

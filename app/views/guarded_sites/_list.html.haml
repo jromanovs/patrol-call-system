@@ -1,11 +1,12 @@
 -#
   SRT-02, #182: the sites; a row pressed opens its site in the panel, a
   suspended contract is told after the name. Beside a panel and below 64 rem
-  a site is its number, name, type and district.
+  a site is its number (#167), name, type and district.
 %table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
   %thead
     %tr
-      %th= sort_link t("guarded_sites.index.contract"), "contract_number"
+      %th= sort_link t("guarded_sites.index.number"), "number"
+      %th.wide= sort_link t("guarded_sites.index.contract"), "contract_number"
       %th= sort_link t("guarded_sites.index.name"), "name"
       %th.wide= sort_link t("guarded_sites.index.client"), "client_name"
       %th.wide= sort_link t("guarded_sites.index.address"), "address"
@@ -16,7 +17,8 @@
   %tbody
     - sites.each do |site|
       %tr{ aria: { current: ("true" if site == shown) } }
-        %td{ data: { label: t("guarded_sites.index.contract") } }= site.contract_number
+        %td.site-number{ data: { label: t("guarded_sites.index.number") } }= site.number
+        %td.wide{ data: { label: t("guarded_sites.index.contract") } }= site.contract_number
         %td{ data: { label: t("guarded_sites.index.name") } }
           = link_to site.name, guarded_sites_path(request.query_parameters.except("site", "ask").merge(site: site.id)),
             class: "thing-link", data: { thing: site.id, turbo_frame: "_top", turbo_action: "replace" }

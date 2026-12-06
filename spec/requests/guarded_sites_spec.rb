@@ -14,7 +14,7 @@ RSpec.describe "Guarded sites" do
                           address: brivibas, site_type: :office, district: :centre, contract_start_date: "2026-01-15")
   end
   let(:fields) do
-    { contract_number: "C-00103", name: "Shop East", client_name: "Test Retail Ltd", address_id: brivibas.id,
+    { number: "00000103", contract_number: "C-00103", name: "Shop East", client_name: "Test Retail Ltd", address_id: brivibas.id,
       site_type: "shop", district: "east", keyholder_phone: "+37100000003", contract_start_date: "2026-05-01" }
   end
 

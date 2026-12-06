@@ -7,6 +7,12 @@
   .panel-body
     = render "panel_head", title: site.persisted? ? t(".edit_title") : t(".new_title")
     = render "error_summary", form: form, record: site
+    -# #167: the number by the format of the settings, told in its hint.
+    .field
+      = form.label :number
+      %span.hint{ id: form.field_id(:number, :hint) }= Setting.current.site_number_words
+      = field_error(site, :number)
+      = form.text_field :number, class: "code", maxlength: 20, autocomplete: "off", **marks.call(:number)
     .field
       = form.label :contract_number
       %span.hint{ id: form.field_id(:contract_number, :hint) }= t(".hints.contract_number")

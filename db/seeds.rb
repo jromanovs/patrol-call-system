@@ -21,13 +21,13 @@ addresses = [
 end
 
 [
-  { contract_number: "C-00011", name: "Demo Office 1", client_name: "Example Holding Ltd", address: 101_838_146,
+  { number: "00000001", contract_number: "C-00011", name: "Demo Office 1", client_name: "Example Holding Ltd", address: 101_838_146,
     site_type: :office, district: :centre, keyholder_phone: "+37100000011", contract_start_date: "2026-03-01" },
-  { contract_number: "C-00012", name: "Demo Shop 2", client_name: "Sample Retail Ltd", address: 101_816_555,
+  { number: "00000002", contract_number: "C-00012", name: "Demo Shop 2", client_name: "Sample Retail Ltd", address: 101_816_555,
     site_type: :shop, district: :centre, keyholder_phone: "+37100000012", contract_start_date: "2026-04-15" },
-  { contract_number: "C-00013", name: "Demo Warehouse 3", client_name: "Example Trade Ltd", address: 105_640_222,
+  { number: "00000003", contract_number: "C-00013", name: "Demo Warehouse 3", client_name: "Example Trade Ltd", address: 105_640_222,
     site_type: :warehouse, district: :south, keyholder_phone: "+37100000013", contract_start_date: "2026-05-20" },
-  { contract_number: "C-00014", name: "Demo Office 4", client_name: "Test Services Ltd", address: 101_818_438,
+  { number: "00000004", contract_number: "C-00014", name: "Demo Office 4", client_name: "Test Services Ltd", address: 101_818_438,
     site_type: :office, district: :west, keyholder_phone: "+37100000014", contract_start_date: "2026-02-01",
     contract_status: :suspended }
 ].each do |attributes|

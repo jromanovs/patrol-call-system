@@ -235,7 +235,7 @@ RSpec.describe "The column of calls on the main screen" do
           return Math.round(text.getBoundingClientRect().left)
         }
         return { brand: Math.round(document.querySelector(".brand").getBoundingClientRect().left),
-                 texts: [ ...document.querySelectorAll(".column-head h2, .call-lead h3, .call-row .call-place, h2.column-part") ].map(start) }
+                 texts: [ ...document.querySelectorAll(".column-head h2, .call-lead h3, .call-row .call-row-title, h2.column-part") ].map(start) }
       })()
     JS
   end

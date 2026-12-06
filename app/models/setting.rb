@@ -9,6 +9,10 @@ class Setting < ApplicationRecord
   # least and at most; the columns of the warning and of the overdue.
   MINUTES = 1..240
   WAITS = %i[ warn_minutes overdue_minutes ].freeze
+  # #167: the mask of the number of a site: 9 a figure, A a letter, and the
+  # separators hyphen, dot, slash and space for themselves; the database
+  # holds the same rule. A regular expression is not taken from the user.
+  MASK = %r{\A[9A./ -]{1,20}\z}
 
   # #178: who closes a call: the dispatcher on the report of the crew, or the
   # crew itself.
@@ -18,6 +22,8 @@ class Setting < ApplicationRecord
   validate { within(PERIODS, MONTHS, :months) }
   validate { within(WAITS, MINUTES, :minutes) }
   validate :overdue_after_warning
+  validates :site_number_mask, format: { with: MASK, message: :mask }
+  validates :site_number_hint, length: { maximum: 100 }
 
   # One row, by the index settings_one_row: a request that lost the race to
   # create it takes the winner's. The attempt has a transaction of its own, so
@@ -36,6 +42,18 @@ class Setting < ApplicationRecord
   # BR-23: the first day whose calls are still kept; a call received before
   # it can be deleted.
   def calls_kept_from = Time.zone.today << call_months
+
+  # #167: a number fits the mask when it has its length and every sign fits
+  # its place.
+  def site_number_pattern
+    signs = site_number_mask.chars.map { |sign| { "9" => "\\d", "A" => "\\p{L}" }.fetch(sign) { Regexp.escape(sign) } }
+    Regexp.new("\\A#{signs.join}\\z")
+  end
+
+  # The format in words: the administrator's own, or the mask told.
+  def site_number_words
+    site_number_hint.presence || I18n.t("settings.site_number.told", count: site_number_mask.length, mask: site_number_mask)
+  end
 
   private
 

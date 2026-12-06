@@ -2,6 +2,26 @@
 # are kept, and the question before a shorter period for positions.
 ru:
   settings:
+    # #167: the format of the number of a site.
+    site_number:
+      told:
+        one: "%{count} знак, как %{mask}: 9 цифра, A буква"
+        few: "%{count} знака, как %{mask}: 9 цифра, A буква"
+        many: "%{count} знаков, как %{mask}: 9 цифра, A буква"
+        other: "%{count} знака, как %{mask}: 9 цифра, A буква"
+    site_numbers:
+      title: Номер объекта
+      site_number_mask: Маска
+      site_number_mask_hint: 9 цифра, A буква; дефис, точка, косая черта и пробел означают сами себя; до 20 знаков, напр. 99999999
+      site_number_hint: Подсказка словами
+      site_number_hint_hint: "Показывается у номера в форме объекта, до 100 символов; пусто: называется маска"
+      now: "Номер объекта: %{rule}. Уже выданные номера остаются как есть."
+    keep_site_numbers:
+      kept:
+        one: "Номер объекта теперь %{count} знак, как %{mask}"
+        few: "Номер объекта теперь %{count} знака, как %{mask}"
+        many: "Номер объекта теперь %{count} знаков, как %{mask}"
+        other: "Номер объекта теперь %{count} знака, как %{mask}"
     closer:
       title: Кто закрывает вызов
       dispatcher: Диспетчер

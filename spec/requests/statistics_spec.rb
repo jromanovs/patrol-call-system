@@ -94,7 +94,7 @@ RSpec.describe "Statistics" do
 
       expect(body.css("#by-day .day-bar").size).to eq(30)
       expect(body.at_css("#by-day .day-bar[aria-label^='04.12.2026']")["aria-label"]).to eq("04.12.2026: 1 call")
-      expect(bars(body, "false-alarm-sites")).to eq([ [ "#{site.contract_number} Warehouse No. 3", "1" ] ])
+      expect(bars(body, "false-alarm-sites")).to eq([ [ "#{site.number} Warehouse No. 3", "1" ] ])
     end
 
     it "open the list with that choice", :aggregate_failures do
