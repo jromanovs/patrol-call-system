@@ -33,7 +33,7 @@
     - unless user.persisted?
       .field
         = form.label :password
-        %span.hint{ id: form.field_id(:password, :hint) }= t(".hints.password")
+        %span.hint{ id: form.field_id(:password, :hint) }= t("passwords.field.hints.password")
         = field_error(user, :password)
         = form.password_field :password, autocomplete: "new-password", maxlength: 72,
           **marks.call(:password)

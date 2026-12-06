@@ -6,7 +6,6 @@ ru:
       email_address: Адрес электронной почты
       email_address_hint: "Пример: dispatcher@example.com"
       password: Пароль
-      password_hint: От 12 до 72 символов
       submit: Войти
       alternative: или
       google: Войти через Google

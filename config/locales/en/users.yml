@@ -45,7 +45,6 @@ en:
           Dispatcher: calls, sites and cars. Supervisor: also deletes calls. Administrator: also users.
           Crew: the call of its car only
         patrol_car_id: "For a crew only: the car whose calls it works"
-        password: 12 to 72 characters
         active: An inactive user cannot sign in
     create:
       created: User created
