@@ -9,8 +9,11 @@ class CallStatistics
   ACCEPTANCE = Arel.sql("EXTRACT(EPOCH FROM calls.accepted_at - calls.dispatched_at) / 60")
   OWN = Arel.sql("EXTRACT(EPOCH FROM calls.arrived_at - calls.received_at) / 60")
   FURTHER = Arel.sql("EXTRACT(EPOCH FROM backups.arrived_at - calls.received_at) / 60")
-  # #179: the day a call was received, in Riga time.
-  DAY = Arel.sql("(calls.received_at AT TIME ZONE 'UTC' AT TIME ZONE '#{Time.zone.tzinfo.identifier}')::date")
+  # #179: the day a call was received, in the time zone of the application;
+  # the times are kept in UTC.
+  DAY = [ "UTC", Time.zone.tzinfo.identifier ].inject(Call.arel_table[:received_at]) do |time, zone|
+    Arel::Nodes::NamedFunction.new("timezone", [ Arel::Nodes.build_quoted(zone), time ])
+  end.then { |time| Arel::Nodes::NamedFunction.new("date", [ time ]) }
 
   FalseAlarms = Data.define(:count, :closed) do
     def share = closed.zero? ? nil : (count * 100.0 / closed).round(1)
