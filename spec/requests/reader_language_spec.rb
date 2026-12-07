@@ -42,7 +42,7 @@ RSpec.describe "A text sent to other people is in the language of its reader (US
       sign_in_as(create(:user, :crew, patrol_car: car, locale: "lv"))
 
       expect { post crew_sos_path, params: { latitude: 56.95, longitude: 24.1, accuracy: 12 } }
-        .to have_broadcasted_to("sos:en").with(a_string_including("SOS from P-12", "No sound yet"))
+        .to have_broadcasted_to("sos:en").with(a_string_including("SOS from P-12", "Sound is off: press anywhere"))
         .and have_broadcasted_to("sos:lv").with(a_string_including("SOS no P-12", "Skaņas vēl nav"))
         .and have_broadcasted_to("sos:ru").with(a_string_including("SOS от P-12", "Звука пока нет"))
     end
@@ -52,7 +52,7 @@ RSpec.describe "A text sent to other people is in the language of its reader (US
       sign_in_as(create(:user, locale: "ru"))
 
       expect { post call_acknowledgement_path(call) }
-        .to have_broadcasted_to("sos:en").with(no_strip_but("No sound yet"))
+        .to have_broadcasted_to("sos:en").with(no_strip_but("Sound is off: press anywhere"))
         .and have_broadcasted_to("sos:lv").with(no_strip_but("Skaņas vēl nav"))
         .and have_broadcasted_to("sos:ru").with(no_strip_but("Звука пока нет"))
     end
@@ -69,7 +69,7 @@ RSpec.describe "A text sent to other people is in the language of its reader (US
       sign_in_as(create(:user, :crew, patrol_car: car, locale: "lv"))
 
       expect { post crew_sos_path, params: { latitude: 56.95, longitude: 24.1, accuracy: 12 } }
-        .to have_broadcasted_to("sos").with(a_string_including("SOS from P-12", "No sound yet"))
+        .to have_broadcasted_to("sos").with(a_string_including("SOS from P-12", "Sound is off: press anywhere"))
     end
 
     it "leaves the language of the request that caused it as it was" do
