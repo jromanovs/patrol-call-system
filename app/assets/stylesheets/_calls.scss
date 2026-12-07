@@ -334,9 +334,10 @@
     margin-right: 0.25rem;
   }
 
+  // #248: the sign stands at the first line of words that wrap.
   .call-mark {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.25rem;
     color: $arrival-sent-text;
     font-weight: 600;
