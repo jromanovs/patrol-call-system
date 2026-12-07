@@ -87,6 +87,12 @@
   }
 }
 
+// #254: the hint of a group of choices looks as the hint of a field.
+fieldset > .hint {
+  color: $text-muted;
+  font-size: 0.875rem;
+}
+
 .field-checkbox {
   flex-direction: row;
   align-items: flex-start;
