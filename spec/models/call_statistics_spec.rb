@@ -35,9 +35,10 @@ RSpec.describe CallStatistics do
       record("Alpha", :high, :pending)
     end
 
-    it "counts the calls in each status, in the alphabet of the names, and in total (CALC-01)", :aggregate_failures do
-      expect(statistics.by_status).to eq([ [ "accepted", 0 ], [ "cancelled", 1 ], [ "closed", 2 ], [ "dispatched", 0 ], [ "on_scene", 1 ],
-                                           [ "pending", 1 ] ])
+    # #246: the states follow the life of a call, not the alphabet of their names.
+    it "counts the calls in each status, in the order of the life of a call, and in total (CALC-01)", :aggregate_failures do
+      expect(statistics.by_status).to eq([ [ "pending", 1 ], [ "dispatched", 0 ], [ "accepted", 0 ], [ "on_scene", 1 ], [ "closed", 2 ],
+                                           [ "cancelled", 1 ] ])
       expect(statistics.total).to eq(5)
     end
 
