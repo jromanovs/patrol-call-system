@@ -22,7 +22,8 @@
       - view_links.each do |label, path, current|
         = link_to label, path, aria: { current: ("page" if current) }
     .actions
-      = link_to t(".register"), new_call_path, class: "button"
+      -# #244: the form of the board's column, open on the board.
+      = link_to t(".register"), root_path(register: 1), class: "button"
   = render "calls/filter_line", filter: @filter
 = render "calls/chosen"
 - if @filter.short_text?
