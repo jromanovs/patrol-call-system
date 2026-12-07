@@ -8,6 +8,17 @@ RSpec.describe GuardedSite do
     it { is_expected.to validate_uniqueness_of(:contract_number).case_insensitive }
     it { is_expected.to allow_value("C-00042").for(:contract_number) }
     it { is_expected.not_to allow_value("C-0042", "X-00042", "C-000420").for(:contract_number) }
+
+    # #245: the refusal names the format, as the hint of the field does.
+    it "names the format of a contract number it refuses, in English, Latvian and Russian" do
+      site = build(:guarded_site, contract_number: "C-42")
+      words = %w[ en lv ru ].map { |locale| I18n.with_locale(locale) { site.tap(&:validate).errors.full_messages_for(:contract_number) } }
+
+      expect(words).to eq([ [ "Contract number must be written as C and 5 digits, e.g. C-00042" ],
+                            [ "Līguma numurs jāraksta kā C un 5 cipari, piem., C-00042" ],
+                            [ "Номер договора нужно писать как латинская C, дефис и 5 цифр, напр., C-00042" ] ])
+    end
+
     it { is_expected.to validate_length_of(:name).is_at_least(2).is_at_most(100) }
     it { is_expected.to validate_length_of(:client_name).is_at_least(2).is_at_most(100) }
     it { is_expected.to belong_to(:address) }

@@ -25,7 +25,7 @@ RSpec.describe "Field checks before a form is sent (DYN-09)" do
 
     expect(listening?(form)).to be(true)
     expect(carried(form, "guarded_site_contract_number"))
-      .to eq("data-check-pattern" => "^C-\\d{5}$", "data-check-message" => "Contract number is invalid")
+      .to eq("data-check-pattern" => "^C-\\d{5}$", "data-check-message" => "Contract number must be written as C and 5 digits, e.g. C-00042")
     expect(carried(form, "guarded_site_keyholder_phone"))
       .to eq("data-check-pattern" => "^\\+\\d{8,15}$", "data-check-message" => "Keyholder phone must be written as + and 8 to 15 digits, e.g. +37100000001",
                 "data-check-trim" => "true", "data-check-separators" => "true")
