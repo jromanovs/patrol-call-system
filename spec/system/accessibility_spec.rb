@@ -42,7 +42,8 @@ RSpec.describe "Accessibility of the main screens" do
       {
         "the board with its map (DSP-05)" => -> { root_path },
         "the list of calls" => -> { calls_path },
-        "the form of a new call" => -> { new_call_path },
+        # #244: the form of a new call lives in the column of the board.
+        "the board with the form of a new call open" => -> { root_path(register: 1) },
         "the page of a call" => -> { call_path(sent) },
         "the list of sites" => -> { guarded_sites_path },
         "the page of a site" => -> { guarded_site_path(site) },
