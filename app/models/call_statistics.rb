@@ -36,9 +36,10 @@ class CallStatistics
 
   def total = @calls.count
 
-  def by_status = counted(:status, Call.statuses)
+  # #246: the states in the order of the life of a call, as Call declares them.
+  def by_status = counted(:status, Call.statuses.keys)
 
-  def by_outcome = counted(:outcome, Call.outcomes)
+  def by_outcome = counted(:outcome, Call.outcomes.keys.sort_by { |value| I18n.t("enums.call.outcome.#{value}") })
 
   # #178: the closed calls the dispatcher closed on a report of the crew, and
   # those of them closed with another outcome than reported.
@@ -108,12 +109,11 @@ class CallStatistics
     end
   end
 
-  # Every value of the enumeration in the alphabet of its name, in the
-  # language in use, with zeros.
+  # Every value given, in the order given, with zeros. The outcomes come in
+  # the alphabet of their names, in the language in use.
   def counted(attribute, values)
     counts = @calls.group(attribute).count
-    named = values.keys.sort_by { |value| I18n.t("enums.call.#{attribute}.#{value}") }
-    named.map { |value| [ value, counts.fetch(value, 0) ] }
+    values.map { |value| [ value, counts.fetch(value, 0) ] }
   end
 
   def minutes(average) = average&.round(1)&.to_f
