@@ -35,7 +35,12 @@ export default class extends Controller {
 
   unlock() {
     const output = audio()
-    if (output.state === "running") return
+    // #230: the line of the header may have started the sound in this very
+    // press, when its controller loaded first; the hint still goes after it.
+    if (output.state === "running") {
+      if (!this.hintTarget.hidden) this.pressing = true
+      return
+    }
 
     this.pressing = true
     output.resume().then(() => {
