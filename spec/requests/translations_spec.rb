@@ -140,8 +140,9 @@ RSpec.describe "Texts from the translation files" do
       expect(left_on(root_path)).to be_empty
     end
 
-    it "the calls: the list, a call, its form" do
-      expect(left_on(calls_path, call_path(call), new_call_path, edit_call_path(call))).to be_empty
+    # #244: a new call is registered in the column of the board.
+    it "the calls: the list, a call, its form, the board with the form open" do
+      expect(left_on(calls_path, call_path(call), edit_call_path(call), root_path(register: 1))).to be_empty
     end
 
     it "the dialogs of a call that waits: send a car, cancel; and of the old calls" do

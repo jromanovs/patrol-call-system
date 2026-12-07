@@ -47,16 +47,15 @@ RSpec.describe "Field checks before a form is sent (DYN-09)" do
     )
   end
 
-  # DYN-04: the form of a call holds the fields of both types.
+  # #244: the changes of an alarm call and of a client call.
   it "gives the form of a call the rules of the sensor zone and of the caller's phone, beside its own script", :aggregate_failures do
-    create(:guarded_site)
-    form = page(new_call_path)
+    form = page(edit_call_path(create(:alarm_call)))
 
     expect(listening?(form)).to be(true)
     expect(form.at_css("form.form")["data-controller"].split).to include("call-form")
     expect(carried(form, "call_sensor_zone"))
       .to eq("data-check-least" => "1", "data-check-most" => "99", "data-check-message" => "Sensor zone must be from 1 to 99")
-    expect(carried(form, "call_caller_phone"))
+    expect(carried(page(edit_call_path(create(:client_call))), "call_caller_phone"))
       .to eq("data-check-pattern" => "^\\+\\d{8,15}$", "data-check-message" => "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001",
                 "data-check-trim" => "true", "data-check-separators" => "true")
   end
