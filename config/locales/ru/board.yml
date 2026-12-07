@@ -131,4 +131,5 @@ ru:
       acknowledge: Подтвердить получение
       dispatch: Отправить машину
     strips:
-      no_sound: "Звука пока нет: щёлкните мышью или нажмите клавишу на этой странице"
+      # #247: the words of the line under the header, which tells the same.
+      no_sound: "Звук выключен: нажмите в любом месте страницы"

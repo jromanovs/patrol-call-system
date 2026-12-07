@@ -130,4 +130,5 @@ en:
       acknowledge: Acknowledge
       dispatch: Dispatch a car
     strips:
-      no_sound: "No sound yet: click or press a key on this page"
+      # #247: the words of the line under the header, which tells the same.
+      no_sound: "Sound is off: press anywhere on the page"
