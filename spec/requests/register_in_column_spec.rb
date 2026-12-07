@@ -35,6 +35,23 @@ RSpec.describe "Registering a call in the column of the board" do
     expect(page.at_css("turbo-frame#register a[href='#{root_path}'][data-turbo-frame=_top]").text.squish).to eq("Cancel")
   end
 
+  # #254: the column is the only form that registers a call, so it holds what
+  # the former page held: a label and a hint at every field (DSP-04), and the
+  # caller's phone checked in the browser in the words of the server (DYN-09).
+  describe "what the form says of its fields" do
+    let(:form) { get(new_call_path, headers: frame) && page.at_css("turbo-frame#register form") }
+
+    it "gives every field a label and a hint (DSP-04)" do
+      expect(fields_without_label_or_hint(form)).to eq([])
+    end
+
+    it "checks the caller's phone in the browser as the server does (DYN-09)", :aggregate_failures do
+      expect(form["data-controller"].split).to include("check")
+      expect(form.at_css("#call_caller_phone")["data-check-message"])
+        .to eq("Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001")
+    end
+  end
+
   describe "the sites that match what is typed" do
     def options(text)
       get search_guarded_sites_path(q: text), headers: frame
@@ -113,6 +130,16 @@ RSpec.describe "Registering a call in the column of the board" do
       expect(response).to have_http_status(:unprocessable_content)
       expect(page.at_css("turbo-frame#register .error-summary, turbo-frame#register .field-error")).to be_present
       expect(Call.count).to eq(0)
+    end
+
+    # #254, ADD-06: the time is a fact with Edit until it is refused.
+    it "opens the field of a refused time, with its message at it", :aggregate_failures do
+      post calls_path, params: { call: fields.merge(received_at: 1.hour.from_now.strftime("%Y-%m-%dT%H:%M")), column: "1" },
+                       headers: frame
+
+      expect(page.at_css("details[open] #call_received_at")&.to_h&.slice("aria-invalid", "aria-describedby"))
+        .to eq("aria-invalid" => "true", "aria-describedby" => "call_received_at_hint call_received_at_error")
+      expect(page.at_css("details[open] #call_received_at_error.field-error")&.text).to eq("Time received cannot be in the future")
     end
   end
 end

@@ -58,6 +58,31 @@ RSpec.describe "Registering a call in the column of the board" do
     expect(column).to have_text("Priority: High")
   end
 
+  # #254: the browser checks the caller's phone when its field is left, in the
+  # words of the server (DYN-09).
+  it "tells a wrong phone of the caller at its field when the field is left", :aggregate_failures do
+    type("C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
+    type(:enter)
+    column.find("label", text: "Client call").click
+    column.fill_in("Caller phone", with: "2934").send_keys(:tab)
+
+    expect(column.find("#call_caller_phone_error")).to have_text("Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001")
+    expect(column.find_field("Caller phone")["aria-invalid"]).to eq("true")
+  end
+
+  # #254: Edit puts the field of a fact in its place, labelled, with the focus.
+  it "opens the time by Edit as a field with its label and hint, the focus in it", :aggregate_failures do
+    type("C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
+    type(:enter)
+    column.find("summary", text: "Time received").click
+
+    expect(page.evaluate_script("document.activeElement.id")).to eq("call_received_at")
+    expect(column).to have_field("Time received").and have_no_css("summary", text: "Time received")
+    expect(column).to have_text("Riga time, now or earlier, e.g. 01.10.2026 15:32")
+  end
+
   it "keeps the form, and what was typed, over a refresh of the board" do
     type("Kek")
     expect(column).to have_css("[role=option]", text: "00090021")
