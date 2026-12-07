@@ -31,8 +31,8 @@ class PatrolCar < ApplicationRecord
   # DYN-02: every open board reloads after any change of a car.
   broadcasts_refreshes_to ->(_car) { :board }
 
-  validates :call_sign, uniqueness: true, format: { with: /\A[A-Z]{1,3}-\d{1,3}\z/ }
-  validates :plate_number, uniqueness: true, format: { with: /\A[A-Z0-9-]{2,10}\z/ }
+  validates :call_sign, uniqueness: true, format: { with: /\A[A-Z]{1,3}-\d{1,3}\z/, message: :call_sign }
+  validates :plate_number, uniqueness: true, format: { with: /\A[A-Z0-9-]{2,10}\z/, message: :plate_number }
   validates :model, presence: true, length: { in: 2..50 }
   validates :crew_size, numericality: { only_integer: true, in: 1..4, message: :out_of_range }
   validate :without_active_call, if: -> { will_save_change_to_status?(to: "out_of_service") }

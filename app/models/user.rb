@@ -42,7 +42,7 @@ class User < ApplicationRecord
 
   validates :name, presence: true, length: { in: 2..100 }
   validates :email_address, presence: true, uniqueness: { case_sensitive: false },
-                            format: { with: URI::MailTo::EMAIL_REGEXP }
+                            format: { with: URI::MailTo::EMAIL_REGEXP, message: :email_address }
   validates :password, length: { minimum: 12 }, allow_nil: true
   validates :google_uid, uniqueness: true, allow_nil: true
   # A picture being attached is checked; one being taken away has nothing to

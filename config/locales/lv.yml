@@ -104,6 +104,9 @@ lv:
         phone: "jāraksta kā + un 8–15 cipari, piem., +37100000001"
         # #245: a contract number refused by its form, in the words of the hint of its field.
         contract_number: "jāraksta kā C un 5 cipari, piem., C-00042"
+        call_sign: "jāraksta kā 1–3 lielie burti, defise un 1–3 cipari, piem., P-12"
+        plate_number: "jāraksta kā 2–10 burti, cipari un defises, piem., ZZ-0001"
+        email_address: "jāraksta kā vārds@domēns, piem., dispatcher@example.com"
         # A status that may not follow the present one, of a call or of a car.
         not_next: "nevar mainīties no „%{from}” uz „%{to}”"
       models:
