@@ -32,10 +32,13 @@ RSpec.describe "The label of a site at the edge of the map" do
         const map = document.querySelector(".map-canvas").getBoundingClientRect()
         const credit = document.querySelector(".maplibregl-ctrl-attrib")?.getBoundingClientRect()
         const meets = (one, other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom
-        return [ ...document.querySelectorAll(".map-canvas .map-marker .map-number, .map-canvas .car-marker .map-number") ].flatMap((label) => {
+        const labels = [ ...document.querySelectorAll(".map-canvas .map-marker .map-number, .map-canvas .car-marker .map-number") ]
+        return labels.flatMap((label, index) => {
           const box = label.getBoundingClientRect()
           const out = box.left < map.left - 1 || box.right > map.right + 1 || box.top < map.top - 1 || box.bottom > map.bottom + 1
-          return [ out && `${label.textContent} past the map`, credit && meets(box, credit) && `${label.textContent} over the attribution` ].filter(Boolean)
+          // #243: nor over another label.
+          const over = labels.slice(index + 1).filter((other) => meets(box, other.getBoundingClientRect())).map((other) => `${label.textContent} over ${other.textContent}`)
+          return [ out && `${label.textContent} past the map`, credit && meets(box, credit) && `${label.textContent} over the attribution`, ...over ].filter(Boolean)
         })
       })()
     JS
@@ -65,8 +68,9 @@ RSpec.describe "The label of a site at the edge of the map" do
 
   # #243: the board fits its map to its cars and the sites of its calls, so the
   # car farthest east stands at the right edge and the one farthest south at
-  # the lower edge, by the attribution.
-  [ [ 1280, 800 ], [ 393, 852 ] ].each do |width, height|
+  # the lower edge, by the attribution; at 320 px the label of the car east
+  # meets that of the site.
+  [ [ 1280, 800 ], [ 393, 852 ], [ 320, 640 ] ].each do |width, height|
     it "keeps the labels of the cars at the edges of the board's map whole and clear of the attribution at #{width} px" do
       create(:alarm_call, guarded_site: create(:guarded_site, address: create(:address, latitude: 56.9496, longitude: 24.1052)))
       create(:car_position, patrol_car: create(:patrol_car, call_sign: "P-12", position_source: :traccar), latitude: 56.9500, longitude: 24.1900)
