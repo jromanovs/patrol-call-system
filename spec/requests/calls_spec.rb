@@ -11,31 +11,34 @@ RSpec.describe "Calls" do
 
   before { sign_in_as(dispatcher) }
 
-  describe "the call form" do
-    it "gives every field a label and a hint (DSP-04)" do
-      get new_call_path
+  # #244: a new call is registered in the column of the board, whose search
+  # offers only the sites with an active contract (register_in_column_spec.rb);
+  # the form of a call is now that of its changes.
+  describe "the form of the changes of a call" do
+    it "gives every field a label and a hint, for an alarm call and a client call (DSP-04)", :aggregate_failures do
+      [ create(:alarm_call, guarded_site: site), create(:client_call, guarded_site: site) ].each do |call|
+        get edit_call_path(call)
 
-      expect(fields_without_label_or_hint(response.parsed_body)).to be_empty
+        expect(fields_without_label_or_hint(response.parsed_body)).to be_empty
+      end
     end
 
-    it "offers only sites with an active contract (BR-1)", :aggregate_failures do
-      site
-      create(:guarded_site, :suspended, name: "Closed Shop")
-      get new_call_path
-
-      options = response.parsed_body.css("#call_guarded_site_id option").map(&:text).join(" | ")
-      expect(options).to include("#{site.number} Warehouse No. 3")
-      expect(options).not_to include("Closed Shop")
-    end
-
-    it "follows the call type and knows the BR-2 defaults (DYN-04)", :aggregate_failures do
-      get new_call_path
+    it "knows the BR-2 defaults of the alarm types (DYN-04)" do
+      get edit_call_path(create(:alarm_call, guarded_site: site))
 
       form = response.parsed_body.at_css("form[data-controller~='call-form']")
       expect(JSON.parse(form["data-call-form-priorities-value"])).to eq(AlarmCall::PRIORITIES)
+    end
+  end
+
+  describe "the form of the column of the board (#174, #244)" do
+    it "offers both call types, the client's fields closed until that type is chosen", :aggregate_failures do
+      get new_call_path, headers: { "Turbo-Frame" => "register" }
+
+      form = response.parsed_body.at_css("#register-form")
       expect(form.css("input[name='call[kind]']").map { |radio| radio["value"] }).to eq(%w[alarm client])
-      expect(form.at_css("fieldset[data-call-form-target='client']")).to have_attributes(attributes: include("disabled", "hidden"))
-      expect(form.at_css("fieldset[data-call-form-target='alarm']")["disabled"]).to be_nil
+      expect(form.at_css("fieldset.register-client")).to have_attributes(attributes: include("disabled", "hidden"))
+      expect(form.at_css("fieldset.register-alarm")["disabled"]).to be_nil
     end
   end
 
@@ -49,21 +52,15 @@ RSpec.describe "Calls" do
                                                 registered_by: dispatcher)
     end
 
-    it "refuses zones 0 and 100 with a message at the field and saves nothing (ADD-06)", :aggregate_failures do
-      %w[0 100].each do |zone|
-        expect { post calls_path, params: { call: fields.merge(sensor_zone: zone) } }.not_to change(Call, :count)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body.at_css("#call_sensor_zone_error")&.text).to eq("Sensor zone must be from 1 to 99")
-      end
-    end
-
+    # #244: the column saves a call with a zone out of range without the zone,
+    # and says so (register_in_column_spec.rb); the model refuses the zone.
     it "refuses a time of receipt one minute ahead (ADD-06)", :aggregate_failures do
       freeze_time do
         received_at = 1.minute.from_now.strftime("%Y-%m-%dT%H:%M")
-        expect { post calls_path, params: { call: fields.merge(received_at:) } }.not_to change(Call, :count)
+        expect { post calls_path, params: { call: fields.merge(received_at:), column: "1" } }.not_to change(Call, :count)
 
-        expect(response.parsed_body.at_css("#call_received_at_error")&.text).to eq("Time received cannot be in the future")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.at_css(".error-summary").text).to include("Time received cannot be in the future")
       end
     end
   end
@@ -86,11 +83,11 @@ RSpec.describe "Calls" do
 
     it "refuses a wrong phone and a short name with messages at the fields", :aggregate_failures do
       wrong = client_fields.merge(caller_phone: "12345", caller_name: "X")
-      expect { post calls_path, params: { call: wrong } }.not_to change(Call, :count)
+      expect { post calls_path, params: { call: wrong, column: "1" } }.not_to change(Call, :count)
 
       expect(response.parsed_body.at_css("#call_caller_phone_error")).to be_present
       expect(response.parsed_body.at_css("#call_caller_name_error")).to be_present
-      expect(response.parsed_body.at_css("fieldset[data-call-form-target='client']")["disabled"]).to be_nil
+      expect(response.parsed_body.at_css("fieldset.register-client")["disabled"]).to be_nil
     end
   end
 
