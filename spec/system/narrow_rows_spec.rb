@@ -40,6 +40,20 @@ RSpec.describe "Narrow rows" do
     JS
   end
 
+  # Where each piece of the text of an element begins, in the order of the document.
+  def word_tops(selector)
+    page.evaluate_script(<<~JS)
+      (() => { const walker = document.createTreeWalker(document.querySelector(#{selector.to_json}), NodeFilter.SHOW_TEXT)
+               const range = document.createRange(); const tops = []
+               for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                 if (!node.textContent.trim()) continue
+                 range.selectNodeContents(node)
+                 tops.push(Math.round([ ...range.getClientRects() ].filter((rect) => rect.width > 1)[0].top))
+               }
+               return tops })()
+    JS
+  end
+
   def walked(widths, height = 900)
     widths.select do |width|
       emulate_screen(width, height)
@@ -66,11 +80,7 @@ RSpec.describe "Narrow rows" do
     expect(walked((768..1440).step(8)) { lines("tr.call-line", distance) }).to eq([])
     # The words of the mark read in their order: none of them stands above the first.
     emulate_screen(1240, 900)
-    tops = page.evaluate_script(<<~JS)
-      (() => { const mark = document.querySelector("tr.call-line .call-mark"); const range = document.createRange()
-               return [ ...mark.querySelectorAll("*") ].concat([ mark ]).flatMap((element) => [ ...element.childNodes ]).filter((node) => node.nodeType === 3 && node.textContent.trim())
-                 .map((node) => { range.selectNodeContents(node); return Math.round(range.getClientRects()[0].top) }) })()
-    JS
+    tops = word_tops("tr.call-line .call-mark")
     expect(tops).to eq(tops.sort)
     # Beside a call that has arrived, Close panel keeps its one line too.
     expect(lines(".close-panel")).to eq([ 1 ])
