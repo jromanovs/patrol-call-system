@@ -660,7 +660,7 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 
 - **CALC-01** Calls by state and by outcome
   - Input data: Period (default: the last 30 days) and optionally the FLT-01 filters
-  - Expected result: The number of calls in each status and, among the closed calls, in each outcome, plus the total; the calls of each day of a period of up to 92 days; how many calls the dispatcher closed on a report of the crew, and how many of them with another outcome than reported
+  - Expected result: The number of calls in each status, in the order of the life of a call (pending, dispatched, accepted, on scene, closed, cancelled), and, among the closed calls, in each outcome, plus the total; the calls of each day of a period of up to 92 days; how many calls the dispatcher closed on a report of the crew, and how many of them with another outcome than reported
 - **CALC-02** Average response time
   - Input data: Period and filters
   - Expected result: The average of the response time (2.10), to the first car that arrived, over the calls of the period that have an arrival, in minutes with one decimal. Shown overall, and per priority and per car as bars on one scale; per car, each car has its own arrivals, as the own car of a call or as a further car, from the receipt of the call. With no arrivals in the period, a dash is shown, not an error. Next to it, the number of accepted calls and their average acceptance time `accepted_at − dispatched_at` (2.10), or that none was accepted
