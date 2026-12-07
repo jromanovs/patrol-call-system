@@ -5,6 +5,7 @@ require "rails_helper"
 # how many are older than they are kept for.
 RSpec.describe "The summary of a supervisor" do
   include_context "without the seeded records"
+
   include AltchaHelpers
 
   let(:password) { "correct-horse-battery" }
