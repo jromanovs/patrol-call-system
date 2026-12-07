@@ -55,7 +55,7 @@ RSpec.describe "Narrow rows" do
     expect(walked((300..460).step(2)) { lines("[data-waiting-target=minutes]") }).to eq([])
   end
 
-  it "keeps the distance of an arrival far from the site with its unit, at every width from 768 to 1440 px" do
+  it "keeps the distance of an arrival far from the site with its unit, at every width from 768 to 1440 px", :aggregate_failures do
     call = create(:alarm_call, guarded_site: site)
     CallStep.new(call, create(:user)).dispatch(car)
     CallStep.new(call.reload, create(:user, :crew, patrol_car: car)).arrive(position: { latitude: "56.9518", longitude: "24.1052" })
@@ -64,15 +64,25 @@ RSpec.describe "Narrow rows" do
     distance = page.find("tr.call-line", text: "from the site").text[/\d+ m/]
 
     expect(walked((768..1440).step(8)) { lines("tr.call-line", distance) }).to eq([])
+    # The words of the mark read in their order: none of them stands above the first.
+    emulate_screen(1240, 900)
+    tops = page.evaluate_script(<<~JS)
+      (() => { const mark = document.querySelector("tr.call-line .call-mark"); const range = document.createRange()
+               return [ ...mark.querySelectorAll("*") ].concat([ mark ]).flatMap((element) => [ ...element.childNodes ]).filter((node) => node.nodeType === 3 && node.textContent.trim())
+                 .map((node) => { range.selectNodeContents(node); return Math.round(range.getClientRects()[0].top) }) })()
+    JS
+    expect(tops).to eq(tops.sort)
+    # Beside a call that has arrived, Close panel keeps its one line too.
+    expect(lines(".close-panel")).to eq([ 1 ])
   end
 
-  it "keeps the label of Close panel on one line at 320, 393 and 1280 px" do
+  it "keeps the label of Close panel on one line at 320, 393, 1240 and 1280 px" do
     call = create(:alarm_call, guarded_site: site)
     CallStep.new(call, create(:user)).dispatch(car)
     visit calls_path(call: call.id)
     expect(page).to have_css("#call-panel")
 
-    expect(walked([ 320, 393, 1280 ]) { lines("#call-panel .panel-head .button") }).to eq([])
+    expect(walked([ 320, 393, 1240, 1280 ]) { lines(".close-panel") }).to eq([])
   end
 
   it "keeps a gap between the alarm types and the zone in the form of the column, at 320 and 1280 px" do
