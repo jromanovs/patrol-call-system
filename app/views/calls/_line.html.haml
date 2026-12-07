@@ -15,7 +15,8 @@
     - if mark
       %span.call-mark
         = outline_icon("exclamation-triangle", 16)
-        = mark
+        -# #248: the words in one element beside the sign, so that they wrap in their order.
+        %span= mark
   %td.priority
     %span{ class: "priority-label priority-#{call.priority}" }= enum_name(Call, :priority, call.priority)
   %td.state

@@ -96,6 +96,12 @@ body:has(.panel-screen .thing-panel) {
   }
 }
 
+// #248: the label of Close panel on one line; the title beside it wraps.
+.close-panel {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .panel-head {
   display: flex;
   align-items: flex-start;
