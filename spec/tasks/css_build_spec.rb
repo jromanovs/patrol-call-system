@@ -78,6 +78,13 @@ RSpec.describe "css:build", type: :task do
        .flat_map { |_, declarations| declarations.split(";") }
   end
 
+  # The rules of one condition, wherever the minifier put them: cssnano 10
+  # writes "@media(" with no space and joins the blocks of one condition into
+  # one, later in the file (#238).
+  def within(css, rule, condition)
+    css.scan(/#{Regexp.escape(rule)}\s*#{Regexp.escape(condition)}\{((?:[^{}]*\{[^{}]*\})*)\}/).join
+  end
+
   # The custom properties a rule gives, each colour written in full.
   def properties(declarations)
     declarations.filter_map { |declaration| declaration.match(/\A--([a-z-]+):(#\h{3,6})\z/)&.captures }
@@ -133,10 +140,10 @@ RSpec.describe "css:build", type: :task do
     expect(css).to include(".account-menu:popover-open{position:absolute;display:flex;",
                            ".main-menu[popover]:popover-open{position:absolute;display:flex;",
                            "max-height:calc(100dvh - 4.5rem);overflow-y:auto;",
-                           "inset:3.875rem max(1.5rem,(100% - 87.5rem)/2) auto auto;", ".account-menu:popover-open{right:.375rem}",
+                           "inset:3.875rem max(1.5rem,50% - 43.75rem) auto auto;", ".account-menu:popover-open{right:.375rem}",
                            "inset:3.875rem auto auto 1.5rem;", ".main-menu[popover]:popover-open{left:.375rem}")
     # Closed: the sections hidden in a window narrower than 64 rem; nothing shows the account menu.
-    expect(css).to include("@media (max-width:63.99rem){.main-menu[popover]{display:none}}")
+    expect(declared(within(css, "@media", "(max-width:63.99rem)"), ".main-menu[popover]")).to eq([ "display:none" ])
     expect(css).not_to include(".account-menu{")
     expect(css).to include(".menu-button+.brand .icon{display:none}", ".brand:first-child{margin-left:.625rem}")
     expect(css).to match(/\.avatar\{[^}]*border-radius:50%;background-color:var\(--accent\);color:var\(--on-accent\)/)
@@ -144,7 +151,7 @@ RSpec.describe "css:build", type: :task do
 
   it "shows the Menu button only in a window narrower than 64 rem and keeps the theme and the account buttons last (4.3)", :aggregate_failures do
     css = built
-    expect(css).to include("@media (max-width:63.99rem){.menu-button{display:flex}}")
+    expect(declared(within(css, "@media", "(max-width:63.99rem)"), ".menu-button")).to eq([ "display:flex" ])
     # USR-09: the theme button stands before the account button and takes the free width before the two.
     expect(declared(css, ".theme-button")).to eq([ "margin-left:auto", "anchor-name:--theme-button" ])
     expect(declared(css, ".account-button")).to eq([ "anchor-name:--account-button" ])
@@ -178,7 +185,7 @@ RSpec.describe "css:build", type: :task do
     expect(declared(css, ".language-button:has(+.language-menu:popover-open)")).to eq([ "background-color:var(--header-active)" ])
     # Medium beside its icon and its chevron; alone on the button in a narrow window, bold as before.
     expect(declared(css, ".language-code")).to contain_exactly("font-size:.875rem", "font-weight:500", "font-weight:700")
-    expect(css).to include("@media (max-width:47.99rem){.language-code{font-weight:700}}")
+    expect(declared(within(css, "@media", "(max-width:47.99rem)"), ".language-code")).to eq([ "font-weight:700" ])
   end
 
   it "opens the theme menu as a card under the header, the present choice marked by more than a colour (USR-09)", :aggregate_failures do
@@ -199,7 +206,7 @@ RSpec.describe "css:build", type: :task do
   it "hangs each menu of the header under its own button where the browser can tie the two (4.3)", :aggregate_failures do
     css = built
     # Asked of the browser by the very thing the rule needs: a side of a box set by a side of another.
-    tied = css[/@supports \(top:anchor\(bottom\)\)\{((?:[^{}]*\{[^{}]*\})*)\}/, 1].to_s
+    tied = within(css, "@supports", "(top:anchor(bottom))")
     %w[ theme language account ].each do |name|
       expect(declared(css, ".#{name}-button")).to include("anchor-name:--#{name}-button")
       expect(declared(tied, ".#{name}-menu:popover-open")).to include("position-anchor:--#{name}-button", "inset:anchor(bottom) anchor(right) auto auto",
@@ -207,13 +214,14 @@ RSpec.describe "css:build", type: :task do
     end
     # A button of 2.75rem stands in the middle of a header of 3.5rem: its lower edge and .75rem make the 3.875rem
     # at which a menu stands elsewhere. The rule of the tie comes after the rules of that place, the narrow one too.
-    expect(css.index("@supports (top:anchor(bottom))")).to be > css.rindex("inset:3.875rem max(1.5rem,(100% - 87.5rem)/2) auto auto")
-    expect(css.index("@supports (top:anchor(bottom))")).to be > css.rindex("right:.375rem")
+    tie = css.index(/@supports\s*\(top:anchor\(bottom\)\)/)
+    expect(tie).to be > css.rindex("inset:3.875rem max(1.5rem,50% - 43.75rem) auto auto")
+    expect(tie).to be > css.rindex("right:.375rem")
   end
 
   it "leaves a button of the header its icon, its code or its picture alone in a narrow window (4.3)", :aggregate_failures do
     css = built
-    narrow = css.scan(/@media \(max-width:47\.99rem\)\{((?:[^{}]*\{[^{}]*\})*)\}/).join
+    narrow = within(css, "@media", "(max-width:47.99rem)")
     expect(declared(narrow, ".header-button .chevron")).to eq([ "display:none" ])
     expect(declared(narrow, ".header-button .globe")).to eq([ "display:none" ])
     # The stroke of the set, given after the stroke of the application's own icons.
@@ -224,7 +232,7 @@ RSpec.describe "css:build", type: :task do
   it "lets sections that do not fit go on to a second line, and draws only a window of 64 to 70 rem closer together (4.3)", :aggregate_failures do
     css = built
     expect(css).to include(".main-menu ul{display:flex;flex-wrap:wrap;")
-    expect(css.scan(/@media ([^{]+)\{\.header-bar\{gap:([^;}]+)/))
+    expect(css.scan(/@media\s*([^{]+)\{\.header-bar\{gap:([^;}]+)/))
       .to contain_exactly([ "(min-width:64rem) and (max-width:69.99rem)", "1.5rem" ], [ "(max-width:47.99rem)", ".25rem" ])
   end
 
@@ -243,8 +251,8 @@ RSpec.describe "css:build", type: :task do
   it "shows who the user is beside large initials, and each thing of theirs as a row with its action (USR-05)" do
     expect(built)
       .to include(".profile-card .avatar{width:6rem;height:6rem;font-size:2rem}",
-                  ".profile-rows .row{display:grid;grid-template-columns:8.75rem 1fr auto;",
-                  "@media (max-width:47.99rem){.profile-rows .row{grid-template-columns:1fr}}")
+                  ".profile-rows .row{display:grid;grid-template-columns:8.75rem 1fr auto;")
+    expect(declared(within(built, "@media", "(max-width:47.99rem)"), ".profile-rows .row")).to eq([ "grid-template-columns:1fr" ])
   end
 
   it "breaks a long address of the profile inside its card (4.3)" do
@@ -288,7 +296,7 @@ RSpec.describe "css:build", type: :task do
     expect(sets[:light].size).to eq(53)
     expect(properties(declared(css, ":root"))).to eq(sets[:light])
     expect(properties(declared(css, ":root:has(body[data-theme=dark])"))).to eq(sets[:dark])
-    device = css[/@media \(prefers-color-scheme:dark\)\{:root:has\(body\[data-theme=system\]\)\{([^}]*)\}\}/, 1].to_s.split(";")
+    device = declared(within(css, "@media", "(prefers-color-scheme:dark)"), ":root:has(body[data-theme=system])")
     expect(properties(device)).to eq(sets[:dark])
     # The browser draws its own parts of a page to match: fields, lists, scroll bars.
     expect(declared(css, ":root")).to include("color-scheme:light")
@@ -327,7 +335,7 @@ RSpec.describe "css:build", type: :task do
     calm = ".call-card.critical.fresh{animation:none}"
 
     expect(css).to include(pulse)
-    expect(css.scan(/@media \(prefers-reduced-motion:reduce\)\{(?:[^{}]*\{[^{}]*\})*\}/).join).to include(calm)
+    expect(within(css, "@media", "(prefers-reduced-motion:reduce)")).to include(calm)
     # Of two rules of the same weight the later one holds.
     expect(css.index(calm)).to be > css.index(pulse)
   end
