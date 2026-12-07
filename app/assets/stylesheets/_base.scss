@@ -604,3 +604,8 @@ main {
   text-align: left;
   cursor: pointer;
 }
+
+// #248: a number and its unit, a short phrase that is not to be broken.
+.nowrap {
+  white-space: nowrap;
+}

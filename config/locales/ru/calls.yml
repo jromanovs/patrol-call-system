@@ -154,7 +154,7 @@ ru:
       handling: Обработка, мин
       arrival: До прибытия, мин
     line:
-      far: Прибыл в %{distance} от объекта
+      far_html: Прибыл в %{distance} от объекта
       late: Принят после напоминаний
       to_arrival: мин до прибытия
     panel:
