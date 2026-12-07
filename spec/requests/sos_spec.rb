@@ -70,7 +70,14 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       strips = page.at_css("#sos-strips")
       expect(strips.to_h).to include("data-controller" => "sos", "data-sos-interval-value" => "5")
       hint = strips.at_css("[data-sos-target=hint]")
-      expect([ hint.text.squish, hint.key?("hidden") ]).to eq([ "No sound yet: click or press a key on this page", true ])
+      # #247: the words of the line under the header, which tells the same.
+      expect([ hint.text.squish, hint.key?("hidden") ]).to eq([ "Sound is off: press anywhere on the page", true ])
+    end
+
+    it "says that the sound is held back in the words of the line under the header, in Latvian and Russian (#247)" do
+      expect(%w[ lv ru ].map { |locale| [ I18n.t("sos_calls.strips.no_sound", locale:), I18n.t("application.sound_line.off", locale:) ] })
+        .to eq([ [ "Skaņa izslēgta: nospiediet jebkur lapā", "Skaņa izslēgta: nospiediet šeit vai jebkur lapā" ],
+                 [ "Звук выключен: нажмите в любом месте страницы", "Звук выключен: нажмите здесь или в любом месте страницы" ] ])
     end
 
     it "is gone once the signal is acknowledged, comes back with a further signal, and goes with the call",
