@@ -896,6 +896,16 @@ turbo-frame#register {
   min-height: 2.25rem;
 }
 
+// #254: the kinds with their hint take a line of their own under the title.
+.register-kind {
+  order: 1;
+  flex-basis: 100%;
+
+  .hint {
+    flex-basis: 100%;
+  }
+}
+
 .register-types .types {
   margin-top: 0.25rem;
 }
@@ -999,10 +1009,13 @@ turbo-frame#register {
     }
   }
 
+  details[open] > summary {
+    display: none;
+  }
+
   select,
   input {
     min-height: 2.75rem;
-    margin: 0.25rem 0 0.5rem;
   }
 }
 

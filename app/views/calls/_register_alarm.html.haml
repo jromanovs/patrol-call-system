@@ -6,11 +6,13 @@
   %legend.visually-hidden= t("calls.kinds.alarm")
   %fieldset.register-types
     %legend= AlarmCall.human_attribute_name(:alarm_type)
+    %span.hint{ id: form.field_id(:alarm_type, :hint) }= t("calls.alarm_fields.alarm_type_hint")
     = field_error(call, :alarm_type)
     .types
       - AlarmCall.alarm_types.each_key do |type|
         = form.radio_button :alarm_type, type, checked: call.alarm_type == type,
-          data: { action: "register#typed", priority: enum_name(Call, :priority, AlarmCall::PRIORITIES[type]) }
+          data: { action: "register#typed", priority: enum_name(Call, :priority, AlarmCall::PRIORITIES[type]) },
+          aria: { describedby: field_description(call, :alarm_type) }
         = form.label :alarm_type, enum_name(AlarmCall, :alarm_type, type), value: type
   .field
     = form.label :sensor_zone do
