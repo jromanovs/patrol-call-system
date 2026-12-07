@@ -55,12 +55,14 @@ RSpec.describe "FieldFault" do
   end
 
   # A field given a rule in a form without values here would be judged by the
-  # browser with nothing to say that the server judges it the same way.
+  # browser with nothing to say that the server judges it the same way. A
+  # field may carry its rule in more than one form: the caller's phone in the
+  # form of a call and in the column of the board (#254).
   it "holds values for every field that carries a rule in a form", :aggregate_failures do
     views = Rails.root.glob("app/views/**/*.haml").map(&:read)
     drawn = views.flat_map { |view| view.scan(/field_check\((\w+), :(\w+)\)/) }
 
-    expect(drawn.map { |model, attribute| [ model.constantize, attribute.to_sym ] }).to match_array(samples.keys)
+    expect(drawn.uniq.map { |model, attribute| [ model.constantize, attribute.to_sym ] }).to match_array(samples.keys)
     expect(views.sum { |view| view.scan("field_check(").size }).to eq(drawn.size)
   end
 
