@@ -137,6 +137,15 @@ export default class extends Controller {
     this.priorityTarget.textContent = this.formTarget.dataset.kind === "client" ? client : type?.dataset.priority ?? alarm
   }
 
+  // #254: Edit of a fact puts its field in its place. The fact hides once it
+  // is open, so the focus goes to the field, not to the page.
+  edit(event) {
+    event.preventDefault()
+    const fact = event.currentTarget.closest("details")
+    fact.open = true
+    fact.querySelector("select, input").focus()
+  }
+
   // A zone outside the range is told at the field; the call is still saved,
   // without it.
   zoned() {

@@ -307,6 +307,8 @@ lv:
       zone_error: "Zona %{zone} netiek pieņemta: zonas ir no %{least} līdz %{most}. Izsaukums tiks saglabāts bez zonas."
       by_type: pēc trauksmes veida
       opened: "%{time}, kad forma tika atvērta"
+      received_at_hint: Rīgas laiks, tagad vai agrāk, piem., 01.10.2026 15:32
+      kind_hint: "Trauksme: signāls no signalizācijas sistēmas. Klienta izsaukums: klients zvana uz dispečeru centru"
       why_site: Izvēlieties objektu, lai reģistrētu
       why_type: Izvēlieties trauksmes veidu, lai reģistrētu
       no_car: "Nav brīvu automašīnu: izsaukums gaidīs grupu."

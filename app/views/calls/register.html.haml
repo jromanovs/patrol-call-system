@@ -9,7 +9,8 @@
   .column-register#register-form{ data: { controller: "register", register_search_value: search_guarded_sites_path,
     action: "turbo:submit-start->register#release" } }
     = form_with model: @call, scope: :call, url: calls_path, class: "register-form",
-      data: { register_target: "form", kind: alarm ? "alarm" : "client", car: "none" } do |form|
+      data: { register_target: "form", kind: alarm ? "alarm" : "client", car: "none", controller: "check",
+              action: "focusout->check#leave input->check#mend" } do |form|
       = hidden_field_tag :column, "1", id: nil
       = form.hidden_field :guarded_site_id, data: { register_target: "site" }
       .register-head
@@ -17,8 +18,10 @@
         %fieldset.register-kind{ hidden: @call.guarded_site_id.blank?, data: { register_target: "kinds" } }
           %legend.visually-hidden= t("calls.form.kind")
           - call_kinds(CallsController::KINDS.keys).each do |label, value|
-            = form.radio_button :kind, value, checked: (value == "alarm") == alarm, data: { action: "register#kind" }
+            = form.radio_button :kind, value, checked: (value == "alarm") == alarm, data: { action: "register#kind" },
+              aria: { describedby: form.field_id(:kind, :hint) }
             = form.label :kind, label, value: value
+          %span.hint{ id: form.field_id(:kind, :hint) }= t(".kind_hint")
         = link_to t(".cancel"), root_path, class: "button button-secondary button-small register-cancel",
           data: { turbo_frame: "_top", action: "register#release" }
       = render "error_summary", form: form, record: @call
@@ -42,29 +45,45 @@
         %legend.visually-hidden= t("calls.kinds.client")
         .field
           = form.label :caller_name
+          %span.hint{ id: form.field_id(:caller_name, :hint) }= t("calls.client_fields.caller_name_hint")
           = field_error(@call, :caller_name)
-          = form.text_field :caller_name, autocomplete: "off"
+          = form.text_field :caller_name, autocomplete: "off",
+            aria: { describedby: field_description(@call, :caller_name) }
         .field
           = form.label :caller_phone
+          %span.hint{ id: form.field_id(:caller_phone, :hint) }= t("calls.client_fields.caller_phone_hint")
           = field_error(@call, :caller_phone)
-          = form.telephone_field :caller_phone, autocomplete: "off"
+          = form.telephone_field :caller_phone, autocomplete: "off", data: field_check(ClientCall, :caller_phone),
+            aria: { describedby: field_description(@call, :caller_phone) }
+      -# #254: a fact with Edit, which puts the field in its place; a refused
+        value opens its field with the message at it.
       .register-facts
-        %details
-          %summary
+        %details{ open: @call.errors.include?(:priority) }
+          %summary{ data: { action: "click->register#edit" } }
             %span
               %strong #{Call.human_attribute_name(:priority)}:
               %span{ data: { register_target: "priority", alarm: t(".by_type"),
                              client: enum_name(Call, :priority, "normal") } }
                 = alarm ? t(".by_type") : enum_name(Call, :priority, "normal")
             %span.button.button-secondary.button-small= t("common.edit")
-          = form.select :priority, enum_options(Call, :priority).reverse,
-            { include_blank: t("calls.form.default_priority") }, aria: { label: Call.human_attribute_name(:priority) }
-        %details
-          %summary
+          .field
+            = form.label :priority
+            %span.hint{ id: form.field_id(:priority, :hint) }= t("calls.form.priority_hint")
+            = field_error(@call, :priority)
+            = form.select :priority, enum_options(Call, :priority).reverse,
+              { include_blank: t("calls.form.default_priority") },
+              aria: { describedby: field_description(@call, :priority) }
+        %details{ open: @call.errors.include?(:received_at) }
+          %summary{ data: { action: "click->register#edit" } }
             %span
               %strong #{Call.human_attribute_name(:received_at)}:
               = t(".opened", time: l(@call.received_at, format: "%H:%M"))
             %span.button.button-secondary.button-small= t("common.edit")
-          = form.datetime_field :received_at, value: @call.received_at&.strftime("%Y-%m-%dT%H:%M"),
-            aria: { label: Call.human_attribute_name(:received_at) }
+          .field
+            = form.label :received_at
+            %span.hint{ id: form.field_id(:received_at, :hint) }= t(".received_at_hint")
+            = field_error(@call, :received_at)
+            = form.datetime_field :received_at, value: @call.received_at&.strftime("%Y-%m-%dT%H:%M"),
+              aria: { describedby: field_description(@call, :received_at),
+                      invalid: ("true" if @call.errors.include?(:received_at)) }
       = render "register_actions"
