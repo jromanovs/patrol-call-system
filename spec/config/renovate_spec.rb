@@ -10,4 +10,18 @@ RSpec.describe "RenovateSchedule" do
     expect(settings.values_at("schedule", "timezone")).to eq([ [ "* * * * 1" ], "Europe/Riga" ])
     expect(settings["extends"]).not_to include("schedule:weekly")
   end
+
+  # #161: Renovate reads no version of an ARG that FROM uses with a suffix
+  # (node:$NODE_VERSION-slim), and moved the checks alone to Node.js 26 and
+  # Ruby 4. Rules of its own find them in the Dockerfile under the names of
+  # the checks, so that one pull request moves both.
+  it "finds the versions of Node.js and Ruby of the Dockerfile under the names of the checks", :aggregate_failures do
+    dockerfile = Rails.root.join("Dockerfile").read
+    managers = settings.fetch("customManagers", []).index_by { |manager| manager["depNameTemplate"] }
+    found = managers.transform_values { |manager| manager["matchStrings"].flat_map { |pattern| dockerfile.scan(Regexp.new(pattern)) }.flatten }
+
+    expect(managers.transform_values { |manager| manager.values_at("customType", "managerFilePatterns", "datasourceTemplate", "versioningTemplate") })
+      .to eq("node" => [ "regex", [ "/^Dockerfile$/" ], "node-version", "node" ], "ruby" => [ "regex", [ "/^Dockerfile$/" ], "ruby-version", "ruby" ])
+    expect(found).to eq("node" => [ dockerfile[/^ARG NODE_VERSION=(\S+)$/, 1] ], "ruby" => [ Rails.root.join(".ruby-version").read.strip ])
+  end
 end
