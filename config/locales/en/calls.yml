@@ -195,18 +195,11 @@ en:
       too_long: Calls by day are shown for a period of up to %{count} days.
       sites: Sites with the most false alarms
       no_sites: No false alarms in the period
-    new:
-      title: Register a call
     edit:
       title: Edit call
       about: "%{call}, received %{time}"
     form:
       kind: Call type
-      kind_hint: "Alarm: a signal from the alarm system. Client call: the client phones the centre"
-      site: Site
-      site_hint: Sites with an active contract, e.g. Warehouse No. 3 · C-00042
-      choose_site: Choose a site
-      received_at_hint: Riga time, now or earlier, e.g. 01.10.2026 15:32
       priority_hint: >-
         Set by the call type: panic and fire critical, intrusion high, tamper and client calls normal,
         power failure low. Change it if needed
@@ -214,7 +207,6 @@ en:
       sos_priority: A crew's SOS is always critical
       description: Description
       description_hint: Up to 1000 characters
-      register: Register call
       save: Save call
     alarm_fields:
       alarm_type_hint: Intrusion, fire, panic button, tampering or power failure

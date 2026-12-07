@@ -11,7 +11,6 @@ class CallsController < ApplicationController
               CallFilter::LISTS.index_with { [] } ].freeze
   PAGE = 25
 
-  before_action :set_sites, only: %i[ new create ]
   before_action :set_call, only: %i[ show edit update destroy ]
 
   # FLT-01 ... FLT-03, SRT-01, DYN-06; #179: the screen of calls, its list or
@@ -24,10 +23,14 @@ class CallsController < ApplicationController
   # DSP-02: the old address of a call opens the screen with it in the panel.
   def show = screen(@call)
 
+  # #174, #244: the form of a new call lives in the column of the board, where
+  # a site is found while it is typed; asked as a page, its address leads to
+  # the board with the form open.
   def new
     @call = authorize AlarmCall.new
-    # #174: Register call on the board opens the form in the column.
-    render :register if turbo_frame_request_id == "register"
+    return redirect_to root_path(register: 1) unless turbo_frame_request_id == "register"
+
+    render :register
   end
 
   def create
@@ -38,7 +41,7 @@ class CallsController < ApplicationController
     if @call.save
       registered(zone)
     else
-      render params[:column] ? :register : :new, status: :unprocessable_content
+      render :register, status: :unprocessable_content
     end
   end
 
@@ -132,11 +135,6 @@ class CallsController < ApplicationController
   helper_method :default_sort
 
   def default_direction = "desc"
-
-  # BR-1: only a site with an active contract can receive a call.
-  def set_sites
-    @sites = GuardedSite.active.order(:name)
-  end
 
   def set_call
     @call = authorize Call.find(params.expect(:id))

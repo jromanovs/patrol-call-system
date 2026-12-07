@@ -1,36 +1,14 @@
--# DYN-04: one form for both call types; the other type's fields are hidden and disabled, so they are not sent.
+-# UPD-05: the changes of a call; a new call is registered in the column of the board (#174, #244).
 - alarm = call.is_a?(AlarmCall)
-= form_with model: call, scope: :call, url: call.persisted? ? call_path(call) : calls_path, class: "form",
+= form_with model: call, scope: :call, url: call_path(call), class: "form",
   data: { controller: "call-form check", action: "focusout->check#leave input->check#mend",
           call_form_priorities_value: AlarmCall::PRIORITIES.to_json } do |form|
   = render "error_summary", form: form, record: call
   .form-card.form
-    - unless call.persisted?
-      %fieldset.field
-        %legend= t(".kind")
-        %span.hint#kind-hint= t(".kind_hint")
-        .choices
-          - call_kinds(CallsController::KINDS.keys).each do |label, value|
-            %span.choice
-              = form.radio_button :kind, value, checked: (value == "alarm") == alarm,
-                aria: { describedby: "kind-hint" }, data: { action: "call-form#toggle" }
-              = form.label :kind, label, value: value
-      .field
-        = form.label :guarded_site_id, t(".site")
-        %span.hint{ id: form.field_id(:guarded_site_id, :hint) }= t(".site_hint")
-        = field_error(call, :guarded_site_id)
-        = form.collection_select :guarded_site_id, sites, :id, :label, { include_blank: t(".choose_site") },
-          aria: { describedby: field_description(call, :guarded_site_id) }
-      .field
-        = form.label :received_at
-        %span.hint{ id: form.field_id(:received_at, :hint) }= t(".received_at_hint")
-        = field_error(call, :received_at)
-        = form.datetime_field :received_at, value: call.received_at&.strftime("%Y-%m-%dT%H:%M"),
-          aria: { describedby: field_description(call, :received_at) }
-    - if alarm || !call.persisted?
-      = render "alarm_fields", form: form, call: call, active: alarm
-    - if call.is_a?(ClientCall) || !call.persisted?
-      = render "client_fields", form: form, call: call, active: !alarm
+    - if alarm
+      = render "alarm_fields", form: form, call: call
+    - if call.is_a?(ClientCall)
+      = render "client_fields", form: form, call: call
     - if call.is_a?(SosCall)
       -# #143: a crew's SOS is critical at any time (BR-21); nothing is offered to choose.
       .field
@@ -55,4 +33,4 @@
       = field_error(call, :description)
       = form.text_area :description, rows: 3, aria: { describedby: field_description(call, :description) }
     %div
-      = form.submit t(call.persisted? ? ".save" : ".register"), class: "button"
+      = form.submit t(".save"), class: "button"
