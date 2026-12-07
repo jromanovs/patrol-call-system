@@ -70,7 +70,8 @@ RSpec.describe "CheckController" do
 
   let(:untouched) { { messages: [], own: nil, role: nil, above: nil, invalid: nil, described: "field_hint", wrapper: "field" } }
   let(:said) do
-    { messages: [ "Call sign is invalid" ], own: "true", role: "status", above: true, invalid: "true",
+    # #245: the message of the model names the format.
+    { messages: [ "Call sign must be written as 1 to 3 capital letters, a hyphen and 1 to 3 digits, e.g. P-12" ], own: "true", role: "status", above: true, invalid: "true",
       described: "field_hint field_error", wrapper: "field" }
   end
 
