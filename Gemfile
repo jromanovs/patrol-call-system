@@ -32,7 +32,7 @@ gem "jbuilder"
 gem "bcrypt", "~> 3.1.7"
 
 # Proof-of-work check on the sign-in form [https://altcha.org]
-gem "altcha", "~> 2.0"
+gem "altcha", "~> 3.0"
 
 # Sign-in with Google
 gem "omniauth", "~> 2.1"

@@ -77,7 +77,7 @@ GEM
       uri (>= 0.13.1)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
-    altcha (2.0.1)
+    altcha (3.1.0)
       base64
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
@@ -513,7 +513,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  altcha (~> 2.0)
+  altcha (~> 3.0)
   axe-core-rspec (~> 4.14)
   bcrypt (~> 3.1.7)
   bootsnap
@@ -573,7 +573,7 @@ CHECKSUMS
   activestorage (8.1.4.1) sha256=0f4e2f114f3584723a80a2c089aacc6170e765a0b2c385c9782e26ed78f05c66
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
-  altcha (2.0.1) sha256=96ba11e14914f133a27148a5516605871e2f432aaba4491c40fb4348bcaf646f
+  altcha (3.1.0) sha256=5df1b644208a7966a2dd676bdabe47440a74b7068e2e7f34c5b873c504bd2204
   anonymous_loader (0.1.5) sha256=c96a4a1b5f49f320037fae63e931ac15b3823686e4f0ee6f24f75a0ade4227cb
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   auth-sanitizer (0.2.5) sha256=eec0f5ee354931a1431be6f7025bc38d03db1731a2185726cbe6248e49bee177
