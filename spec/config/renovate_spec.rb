@@ -11,6 +11,15 @@ RSpec.describe "RenovateSchedule" do
     expect(settings["extends"]).not_to include("schedule:weekly")
   end
 
+  # #241: Ruby 4 and openssl 4 are held until 21.12.2026; Renovate closes
+  # their pull requests by itself, and offers them again once the rule goes.
+  it "holds the major updates of Ruby and of openssl" do
+    held = settings["packageRules"].select { |rule| rule["enabled"] == false && rule["matchUpdateTypes"] == [ "major" ] }
+
+    expect(held.map { |rule| rule["matchDepNames"] || rule["matchPackageNames"] })
+      .to include([ "ruby", "docker.io/library/ruby" ], [ "openssl" ])
+  end
+
   # #161: Renovate reads no version of an ARG that FROM uses with a suffix
   # (node:$NODE_VERSION-slim), and moved the checks alone to Node.js 26 and
   # Ruby 4. Rules of its own find them in the Dockerfile under the names of
