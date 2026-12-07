@@ -55,6 +55,8 @@ bin/dev
 bin/ci
 ```
 
+Among its steps `bin/schema-check` holds the schema files to their generators: `db/schema.rb` is what the migrations of the branch make of that of `origin/main`, and `db/queue_schema.rb`, `db/cache_schema.rb` and `db/cable_schema.rb` are the files their gems install, of the versions in `Gemfile.lock`. A refused `db/schema.rb` is written again by `bin/rails db:migrate`, never by hand.
+
 On GitHub two workflows run for every pull request and after every push to `main`. `CI` runs `bin/ci`. `Image` builds the image of the application for the server. After a push to `main` the image of the record `main` then points at is kept in the container registry of GitHub under the name of that record; two merges one after the other each get their image. A pull request only shows that the image still builds.
 
 ## Dependency updates
