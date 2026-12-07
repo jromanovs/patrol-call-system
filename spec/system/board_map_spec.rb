@@ -35,13 +35,15 @@ RSpec.describe "The marks of the map on the main screen" do
   end
 
   # Runs a script with the map controller as `map` once the map has drawn
-  # what it was asked, and gives back what the script returns.
+  # what it was asked, and gives back what the script returns. #230: the map
+  # is asked at every frame, not waited for by one event of idle, which
+  # does not come again when the map is ready without a new frame.
   def on_map(script)
     page.evaluate_async_script(<<~JS)
       const done = arguments[0]
       const map = Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller~='map']"), "map").map
       const ask = () => { #{script} }
-      const wait = () => (map.loaded() && !map.isMoving() ? done(ask()) : map.once("idle", () => done(ask())))
+      const wait = () => (map.loaded() && !map.isMoving() ? done(ask()) : requestAnimationFrame(wait))
       setTimeout(wait, 0)
     JS
   rescue Selenium::WebDriver::Error::ScriptTimeoutError
