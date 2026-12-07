@@ -9,7 +9,7 @@ class GuardedSite < ApplicationRecord
   enum :district, { centre: 0, north: 1, south: 2, east: 3, west: 4 }, validate: true
   enum :contract_status, { active: 0, suspended: 1 }, validate: true
 
-  validates :contract_number, presence: true, uniqueness: { case_sensitive: false }, format: { with: /\AC-\d{5}\z/ }
+  validates :contract_number, presence: true, uniqueness: { case_sensitive: false }, format: { with: /\AC-\d{5}\z/, message: :contract_number }
   # #167: a number of its own; a new or changed number follows the format of
   # the settings, a number given before stays as it is.
   normalizes :number, with: ->(number) { number.strip }

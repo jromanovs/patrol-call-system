@@ -102,6 +102,8 @@ ru:
       messages:
         # A phone refused by its form, in the words of the hint of its field (#194).
         phone: "нужно писать как + и от 8 до 15 цифр, напр., +37100000001"
+        # #245: a contract number refused by its form, in the words of the hint of its field.
+        contract_number: "нужно писать как латинская C, дефис и 5 цифр, напр., C-00042"
         # A status that may not follow the present one, of a call or of a car.
         not_next: "нельзя изменить с «%{from}» на «%{to}»"
       models:

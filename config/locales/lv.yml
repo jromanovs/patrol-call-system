@@ -102,6 +102,8 @@ lv:
       messages:
         # A phone refused by its form, in the words of the hint of its field (#194).
         phone: "jāraksta kā + un 8–15 cipari, piem., +37100000001"
+        # #245: a contract number refused by its form, in the words of the hint of its field.
+        contract_number: "jāraksta kā C un 5 cipari, piem., C-00042"
         # A status that may not follow the present one, of a call or of a car.
         not_next: "nevar mainīties no „%{from}” uz „%{to}”"
       models:
