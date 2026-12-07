@@ -37,9 +37,9 @@ RSpec.describe "Field checks before a form is sent (DYN-09)" do
 
     expect(listening?(form)).to be(true)
     expect(carried(form, "patrol_car_call_sign"))
-      .to eq("data-check-pattern" => "^[A-Z]{1,3}-\\d{1,3}$", "data-check-message" => "Call sign is invalid")
+      .to eq("data-check-pattern" => "^[A-Z]{1,3}-\\d{1,3}$", "data-check-message" => "Call sign must be written as 1 to 3 capital letters, a hyphen and 1 to 3 digits, e.g. P-12")
     expect(carried(form, "patrol_car_plate_number")).to eq(
-      "data-check-pattern" => "^[A-Z0-9-]{2,10}$", "data-check-message" => "Plate number is invalid",
+      "data-check-pattern" => "^[A-Z0-9-]{2,10}$", "data-check-message" => "Plate number must be written as 2 to 10 letters, digits and hyphens, e.g. ZZ-0001",
       "data-check-trim" => "true", "data-check-upper" => "true"
     )
     expect(carried(form, "patrol_car_crew_size")).to eq(

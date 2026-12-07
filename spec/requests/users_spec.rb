@@ -55,7 +55,7 @@ RSpec.describe "Users" do
       expect(page.css(".error-summary a").map { |link| link["href"] }).to eq([ "#user_email_address" ])
       field = page.at_css("#user_email_address")
       expect(field["aria-describedby"].split).to include("user_email_address_error")
-      expect(page.at_css(".field-error#user_email_address_error").text).to eq("Email address is invalid")
+      expect(page.at_css(".field-error#user_email_address_error").text).to eq("Email address must be written as name@domain, e.g. dispatcher@example.com")
     end
 
     it "gives every field of the user form a label and a hint", :aggregate_failures do

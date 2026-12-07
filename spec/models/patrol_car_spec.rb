@@ -13,6 +13,21 @@ RSpec.describe PatrolCar do
     it { is_expected.to define_enum_for(:district).with_values(centre: 0, north: 1, south: 2, east: 3, west: 4) }
     it { is_expected.to define_enum_for(:status).with_values(available: 0, dispatched: 1, on_scene: 2, out_of_service: 3) }
     it { is_expected.to have_many(:calls).dependent(:restrict_with_error) }
+
+    # #245: a refusal names the format, as the hint of the field does.
+    it "names the format of a call sign and of a plate number it refuses, in English, Latvian and Russian" do
+      car = build(:patrol_car, call_sign: "p12", plate_number: "A")
+      words = %w[ en lv ru ].map { |locale| I18n.with_locale(locale) { car.tap(&:validate).errors.full_messages_for(:call_sign) + car.errors.full_messages_for(:plate_number) } }
+
+      expect(words).to eq([
+        [ "Call sign must be written as 1 to 3 capital letters, a hyphen and 1 to 3 digits, e.g. P-12",
+          "Plate number must be written as 2 to 10 letters, digits and hyphens, e.g. ZZ-0001" ],
+        [ "Izsaukuma signāls jāraksta kā 1–3 lielie burti, defise un 1–3 cipari, piem., P-12",
+          "Reģistrācijas numurs jāraksta kā 2–10 burti, cipari un defises, piem., ZZ-0001" ],
+        [ "Позывной нужно писать как от 1 до 3 заглавных латинских букв, дефис и от 1 до 3 цифр, напр., P-12",
+          "Номерной знак нужно писать как от 2 до 10 латинских букв, цифр и дефисов, напр., ZZ-0001" ]
+      ])
+    end
   end
 
   it "shares the status-transition interface with calls (BR-5)", :aggregate_failures do
