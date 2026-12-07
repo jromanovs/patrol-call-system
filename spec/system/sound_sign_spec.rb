@@ -59,6 +59,25 @@ RSpec.describe "The sign of a held sound" do
     expect(page).to have_css("#register-form").and have_no_css(".sos-hint")
   end
 
+  # #230: which controller handles a press first depends on which of them
+  # loaded first. When the line of the header comes first, the sound may run
+  # at once, and the strip meets in the same press a sound that runs. The
+  # strip is connected again here, so that its handlers come last.
+  it "lets the hint of the strip go after a press that finds the sound running" do
+    create(:sos_call, raised_by: create(:patrol_car))
+    sign_in_as(create(:user, locale: "en"))
+    visit root_path
+    expect(page).to have_css(".sos-hint").and have_css(".sound-line")
+    page.execute_script(<<~JS)
+      const strip = Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller~='sos']"), "sos")
+      strip.disconnect()
+      strip.connect()
+    JS
+    click_link "Register call"
+
+    expect(page).to have_css("#register-form").and have_no_css(".sos-hint").and have_no_css(".sound-line")
+  end
+
   it "stands under the header on a narrow window too, until the first tap" do
     sign_in_as(create(:user, locale: "en"))
     emulate_screen(393, 852)
