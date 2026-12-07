@@ -24,7 +24,8 @@ module CallScreenHelper
   # last reminder (CRW-06, CRW-09).
   def call_mark_words(call)
     position = call.arrival_position
-    if position&.far? then t("calls.line.far", distance: distance_words(position.distance))
+    # #248: the distance stays with its unit where the row is narrow.
+    if position&.far? then t("calls.line.far_html", distance: tag.span(distance_words(position.distance), class: "nowrap"))
     elsif call.accepted_late? then t("calls.line.late")
     end
   end

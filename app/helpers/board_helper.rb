@@ -13,7 +13,8 @@ module BoardHelper
   # DYN-03: minutes inside a sentence, which the waiting controller counts on
   # from the time given.
   def counted_minutes(count, since)
-    tag.span(t("common.minutes", count:), data: { waiting_target: "minutes", received_at: since.iso8601 })
+    # #248: the minutes stay with their number where the row is narrow.
+    tag.span(t("common.minutes", count:), class: "nowrap", data: { waiting_target: "minutes", received_at: since.iso8601 })
   end
 
   # The id of the mark a call has on the map: its site's, or a crew's SOS its own.

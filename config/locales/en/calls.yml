@@ -132,7 +132,7 @@ en:
       handling: Handling, min
       arrival: To arrival, min
     line:
-      far: Arrived %{distance} from the site
+      far_html: Arrived %{distance} from the site
       late: Accepted after the reminders
       to_arrival: min to arrival
     panel:
