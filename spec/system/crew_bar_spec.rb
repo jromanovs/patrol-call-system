@@ -23,6 +23,8 @@ RSpec.describe "The bar of the crew screen" do
 
   def bottom(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().bottom")
 
+  def left(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().left")
+
   def network(offline)
     page.driver.browser.execute_cdp("Network.emulateNetworkConditions", offline:, latency: 0, downloadThroughput: -1, uploadThroughput: -1)
   end
@@ -36,6 +38,24 @@ RSpec.describe "The bar of the crew screen" do
       expect(bottom(".crew-bar")).to be_within(1).of(height)
       expect(page.evaluate_script("scrollY")).to eq(0)
     end
+  end
+
+  # #249: SOS stands at the left in every state, as the bar is meant, also
+  # after the report, when no step stands beside it.
+  it "keeps SOS at the left whether a step stands beside it or not, on two phones" do
+    phones = { 393 => 852, 320 => 640 }
+    sos = lambda do
+      phones.map do |width, height|
+        emulate_screen(width, height)
+        visit crew_path
+        left(".crew-bar .button-sos")
+      end
+    end
+    beside = sos.call
+    CallStep.new(call.reload, create(:user)).arrive
+    CallStep.new(call.reload, create(:user, :crew, patrol_car: car)).report("false_alarm", "")
+
+    expect(sos.call).to eq(beside)
   end
 
   it "takes one step for two presses in a row on the main button" do

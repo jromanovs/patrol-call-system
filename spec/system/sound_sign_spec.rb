@@ -78,6 +78,20 @@ RSpec.describe "The sign of a held sound" do
     expect(page).to have_css("#register-form").and have_no_css(".sos-hint").and have_no_css(".sound-line")
   end
 
+  # #249: the press that takes the line away opens the menu of its button,
+  # whichever button of the header it is.
+  %w[ language theme account ].each do |menu|
+    it "opens the #{menu} menu with the first press, the line shown" do
+      create(:sos_call, raised_by: create(:patrol_car))
+      sign_in_as(create(:user, :supervisor, locale: "en"))
+      visit calls_path(view: "summary", period: "7")
+      expect(page).to have_css(".sound-line")
+      find(".#{menu}-button").click
+
+      expect(page).to have_css("##{menu}-menu:popover-open").and have_no_css(".sound-line")
+    end
+  end
+
   it "stands under the header on a narrow window too, until the first tap" do
     sign_in_as(create(:user, locale: "en"))
     emulate_screen(393, 852)
