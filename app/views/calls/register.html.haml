@@ -5,6 +5,9 @@
   the main one sends the car the site is offered with the call. The browser
   keeps the form over a refresh of the board (register controller).
 - alarm = @call.is_a?(AlarmCall)
+-# #254: the priority as it was asked for, so that a refused form keeps it by the type unless one was chosen.
+- chosen = params.dig(:call, :priority).presence
+- by_type = (enum_name(Call, :priority, AlarmCall::PRIORITIES[@call.alarm_type]) if alarm && @call.alarm_type)
 = turbo_frame_tag "register" do
   .column-register#register-form{ data: { controller: "register", register_search_value: search_guarded_sites_path,
     action: "turbo:submit-start->register#release" } }
@@ -58,20 +61,20 @@
       -# #254: a fact with Edit, which puts the field in its place; a refused
         value opens its field with the message at it.
       .register-facts
-        %details{ open: @call.errors.include?(:priority) }
+        %details{ open: @call.errors.include?(:priority) || chosen.present? }
           %summary{ data: { action: "click->register#edit" } }
             %span
               %strong #{Call.human_attribute_name(:priority)}:
               %span{ data: { register_target: "priority", alarm: t(".by_type"),
                              client: enum_name(Call, :priority, "normal") } }
-                = alarm ? t(".by_type") : enum_name(Call, :priority, "normal")
+                = alarm ? by_type || t(".by_type") : enum_name(Call, :priority, "normal")
             %span.button.button-secondary.button-small= t("common.edit")
           .field
             = form.label :priority
             %span.hint{ id: form.field_id(:priority, :hint) }= t("calls.form.priority_hint")
             = field_error(@call, :priority)
             = form.select :priority, enum_options(Call, :priority).reverse,
-              { include_blank: t("calls.form.default_priority") },
+              { include_blank: t("calls.form.default_priority"), selected: chosen },
               aria: { describedby: field_description(@call, :priority) }
         %details{ open: @call.errors.include?(:received_at) }
           %summary{ data: { action: "click->register#edit" } }
