@@ -10,6 +10,17 @@ RSpec.describe User do
     it { is_expected.to validate_uniqueness_of(:email_address).case_insensitive }
     it { is_expected.to allow_value("dispatcher@example.com").for(:email_address) }
     it { is_expected.not_to allow_value("dispatcher").for(:email_address) }
+
+    # #245: a refusal names the format, as the hint of the field shows it.
+    it "names the format of an e-mail address it refuses, in English, Latvian and Russian" do
+      user = build(:user, email_address: "dispatcher")
+      words = %w[ en lv ru ].map { |locale| I18n.with_locale(locale) { user.tap(&:validate).errors.full_messages_for(:email_address) } }
+
+      expect(words).to eq([ [ "Email address must be written as name@domain, e.g. dispatcher@example.com" ],
+                            [ "E-pasta adrese jāraksta kā vārds@domēns, piem., dispatcher@example.com" ],
+                            [ "Адрес электронной почты нужно писать как имя@домен, напр., dispatcher@example.com" ] ])
+    end
+
     it { is_expected.to validate_length_of(:password).is_at_least(12) }
     it { is_expected.to validate_uniqueness_of(:google_uid).allow_nil }
     it { is_expected.to define_enum_for(:role).with_values(dispatcher: 0, supervisor: 1, administrator: 2, crew: 3) }

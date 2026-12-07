@@ -4,7 +4,7 @@ RSpec.describe FieldChecksHelper do
   describe "#field_check (DYN-09)" do
     it "gives a field with a format the pattern as a browser reads it, and the server's own message", :aggregate_failures do
       expect(helper.field_check(GuardedSite, :contract_number))
-        .to eq(check_pattern: "^C-\\d{5}$", check_message: "Contract number is invalid")
+        .to eq(check_pattern: "^C-\\d{5}$", check_message: "Contract number must be written as C and 5 digits, e.g. C-00042")
       expect(helper.field_check(GuardedSite, :keyholder_phone))
         .to eq(check_pattern: "^\\+\\d{8,15}$", check_message: "Keyholder phone must be written as + and 8 to 15 digits, e.g. +37100000001",
                 check_trim: true, check_separators: true)
@@ -12,14 +12,14 @@ RSpec.describe FieldChecksHelper do
         .to eq(check_pattern: "^\\+\\d{8,15}$", check_message: "Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001",
                 check_trim: true, check_separators: true)
       expect(helper.field_check(PatrolCar, :call_sign))
-        .to eq(check_pattern: "^[A-Z]{1,3}-\\d{1,3}$", check_message: "Call sign is invalid")
+        .to eq(check_pattern: "^[A-Z]{1,3}-\\d{1,3}$", check_message: "Call sign must be written as 1 to 3 capital letters, a hyphen and 1 to 3 digits, e.g. P-12")
     end
 
     # The server trims a plate number and writes it in capitals before it
     # judges it: the browser is told to do the same.
     it "tells the browser what the server does to a value before judging it" do
       expect(helper.field_check(PatrolCar, :plate_number))
-        .to eq(check_pattern: "^[A-Z0-9-]{2,10}$", check_message: "Plate number is invalid", check_trim: true, check_upper: true)
+        .to eq(check_pattern: "^[A-Z0-9-]{2,10}$", check_message: "Plate number must be written as 2 to 10 letters, digits and hyphens, e.g. ZZ-0001", check_trim: true, check_upper: true)
     end
 
     it "gives a field with limits its least and its most, and the server's own message", :aggregate_failures do
