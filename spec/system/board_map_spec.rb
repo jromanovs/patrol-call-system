@@ -44,6 +44,22 @@ RSpec.describe "The marks of the map on the main screen" do
       const wait = () => (map.loaded() && !map.isMoving() ? done(ask()) : map.once("idle", () => done(ask())))
       setTimeout(wait, 0)
     JS
+  rescue Selenium::WebDriver::Error::ScriptTimeoutError
+    raise "the map did not become idle: #{map_state}"
+  end
+
+  # #230: what the map was doing when it did not become idle.
+  def map_state
+    page.evaluate_script(<<~JS)
+      (() => {
+        const map = Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller~='map']"), "map").map
+        const canvas = map.getCanvas()
+        const gl = canvas.getContext("webgl2") || canvas.getContext("webgl")
+        const waiting = Object.keys(map.getStyle().sources).filter((id) => !map.isSourceLoaded(id))
+        return JSON.stringify({ loaded: map.loaded(), style: map.isStyleLoaded(), tiles: map.areTilesLoaded(),
+                                moving: map.isMoving(), lost: gl?.isContextLost(), waiting })
+      })()
+    JS
   end
 
   # A feature that crosses the edge of a tile is found once in each tile.
