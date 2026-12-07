@@ -83,6 +83,18 @@ RSpec.describe "Registering a call in the column of the board" do
     expect(column).to have_text("Riga time, now or earlier, e.g. 01.10.2026 15:32")
   end
 
+  # #254: the hint of a group of buttons looks as the hint of a field.
+  it "draws the hints of the call types and of the alarm types as the hint of a field" do
+    type("C-90021")
+    expect(column).to have_css("[role=option]", text: "00090021")
+    type(:enter)
+    looks = %w[ call_kind_hint call_alarm_type_hint zone-hint ].map do |id|
+      page.evaluate_script("(() => { const style = getComputedStyle(document.getElementById(#{id.to_json})); return [ style.color, style.fontSize ] })()")
+    end
+
+    expect(looks).to eq([ looks.last ] * 3)
+  end
+
   it "keeps the form, and what was typed, over a refresh of the board" do
     type("Kek")
     expect(column).to have_css("[role=option]", text: "00090021")
