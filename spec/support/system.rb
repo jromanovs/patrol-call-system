@@ -2,10 +2,14 @@ require "axe-rspec"
 require "capybara/selenium/driver"
 require "capybara/selenium/driver_specializations/chrome_driver"
 
-# System tests run in headless Chrome at the size of a dispatcher's screen.
+# System tests run in headless Chrome at the size of a dispatcher's screen,
+# without sound: the strips of an SOS sound every few seconds, and the
+# examples run on a machine where people work.
 RSpec.configure do |config|
   config.before(:each, type: :system) do
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ]
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ] do |options|
+      options.add_argument("--mute-audio")
+    end
   end
 end
 
