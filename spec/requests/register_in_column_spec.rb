@@ -141,5 +141,22 @@ RSpec.describe "Registering a call in the column of the board" do
         .to eq("aria-invalid" => "true", "aria-describedby" => "call_received_at_hint call_received_at_error")
       expect(page.at_css("details[open] #call_received_at_error.field-error")&.text).to eq("Time received cannot be in the future")
     end
+
+    # #254: a refused form keeps the priority as it was asked for: by the type
+    # unless one was chosen, so that another type still gives its own.
+    it "keeps the priority by the type after a refusal, and tells it", :aggregate_failures do
+      post calls_path, params: { call: fields.merge(priority: "", received_at: 1.day.from_now.strftime("%Y-%m-%dT%H:%M")), column: "1" },
+                       headers: frame
+
+      expect(page.at_css("#call_priority option[selected]")&.[]("value")).to be_nil
+      expect(page.at_css(".register-facts details:not([open]) summary").text.squish).to eq("Priority: High Edit")
+    end
+
+    it "keeps a chosen priority open in its field after a refusal" do
+      post calls_path, params: { call: fields.merge(priority: "critical", received_at: 1.day.from_now.strftime("%Y-%m-%dT%H:%M")), column: "1" },
+                       headers: frame
+
+      expect(page.at_css("details[open] #call_priority option[selected]")&.[]("value")).to eq("critical")
+    end
   end
 end
