@@ -297,21 +297,29 @@ export default class extends Controller {
     const map = this.canvasTarget.getBoundingClientRect()
     const credit = this.canvasTarget.querySelector(".maplibregl-ctrl-attrib")?.getBoundingClientRect()
     const meets = (one, other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom
-    for (const marker of this.markers.values()) {
+    // #243: the label of a car beside its arrowhead as well as that of a site,
+    // and none over another mark or over a label placed before it.
+    const marks = [ ...this.markers.values(), ...this.cars.values() ]
+    const squares = marks.map((marker) => marker.getElement().getBoundingClientRect())
+    const placed = []
+    marks.forEach((marker, index) => {
       const button = marker.getElement()
       const label = button.querySelector(".map-number")
-      if (!label) continue
+      if (!label) return
 
-      const square = button.getBoundingClientRect()
+      const square = squares[index]
       const middle = (square.top + square.bottom) / 2
       const [ width, height, gap ] = [ label.offsetWidth, label.offsetHeight, 4 ]
       const right = { left: square.right + gap, right: square.right + gap + width, top: middle - height / 2, bottom: middle + height / 2 }
       const left = { ...right, left: square.left - gap - width, right: square.left - gap }
       const centre = (square.left + square.right) / 2
       const below = { left: centre - width / 2, right: centre + width / 2, top: square.bottom + gap, bottom: square.bottom + gap + height }
-      const free = (box) => box.left >= map.left && box.right <= map.right && box.bottom <= map.bottom && !(credit && meets(box, credit))
-      button.dataset.side = Object.entries({ right, left, below }).find(([ , box ]) => free(box))?.[0] ?? "right"
-    }
+      const clear = (box) => !squares.some((other, at) => at !== index && meets(box, other)) && !placed.some((other) => meets(box, other))
+      const free = (box) => box.left >= map.left && box.right <= map.right && box.bottom <= map.bottom && !(credit && meets(box, credit)) && clear(box)
+      const [ side, box ] = Object.entries({ right, left, below }).find(([ , each ]) => free(each)) ?? [ "right", right ]
+      button.dataset.side = side
+      placed.push(box)
+    })
   }
 
   // #168: a label at the edge of the map for each site of an active call and
