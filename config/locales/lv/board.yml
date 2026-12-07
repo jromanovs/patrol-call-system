@@ -130,4 +130,5 @@ lv:
       acknowledge: Apstiprināt
       dispatch: Nosūtīt grupu
     strips:
-      no_sound: "Skaņas vēl nav: noklikšķiniet vai nospiediet taustiņu šajā lapā"
+      # #247: the words of the line under the header, which tells the same.
+      no_sound: "Skaņa izslēgta: nospiediet jebkur lapā"
