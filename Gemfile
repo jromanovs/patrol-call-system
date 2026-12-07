@@ -47,7 +47,7 @@ gem "web-push", "~> 3.1"
 # web-push asks for openssl >= 3.0, which would bring openssl 4.0; the Ruby
 # binding stays the one Ruby 3.4 ships and moves with Ruby. Lift this line
 # when Ruby is upgraded.
-gem "openssl", "~> 3.3.3"
+gem "openssl", "~> 4.0.0"
 
 # Reads the State Address Register file (ADD-09); since Ruby 3.4 csv is not a
 # default gem and must be listed here
