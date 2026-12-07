@@ -41,6 +41,18 @@
       "enabled": false
     },
     {
+      "description": "Ruby 4 is held until 21.12.2026 (#241): a major version of Ruby changes what the examples do not see; Renovate closes its pull request and offers it again once this rule goes",
+      "matchDepNames": ["ruby", "docker.io/library/ruby"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "openssl 4 waits for Ruby 4 (#241), as the comment of the Gemfile says",
+      "matchPackageNames": ["openssl"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "A major version of PostgreSQL needs the data upgraded on the server, where config/deploy.yml names postgres:17 and Renovate does not read it",
       "matchDepNames": ["postgres"],
       "matchUpdateTypes": ["major"],
