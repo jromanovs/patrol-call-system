@@ -1,7 +1,8 @@
 require "rails_helper"
 
 # #217: the label of a site beside its square stays whole inside the map and
-# clear of the attribution line, on the board and on the crew's phone.
+# clear of the attribution line, on the board and on the crew's phone. #243:
+# so does the label of a car beside its arrowhead.
 RSpec.describe "The label of a site at the edge of the map" do
   include_context "without the seeded records"
 
@@ -16,10 +17,10 @@ RSpec.describe "The label of a site at the edge of the map" do
       .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
   end
 
-  # What of each label of a site goes past the map or over its attribution,
-  # once the map has stopped moving and every label has taken its side.
+  # What of each label of a site or of a car goes past the map or over its
+  # attribution, once the map has stopped moving and every label has taken its side.
   def faults
-    expect(page).to have_no_css(".map-canvas .map-marker:not([data-side])")
+    expect(page).to have_no_css(".map-canvas .map-marker:not([data-side]), .map-canvas .car-marker:not([data-side])")
     page.document.synchronize(5) { measured.tap { |found| raise Capybara::ExpectationNotMet, found.join("; ") if found.any? } }
   rescue Capybara::ExpectationNotMet
     measured
@@ -31,7 +32,7 @@ RSpec.describe "The label of a site at the edge of the map" do
         const map = document.querySelector(".map-canvas").getBoundingClientRect()
         const credit = document.querySelector(".maplibregl-ctrl-attrib")?.getBoundingClientRect()
         const meets = (one, other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom
-        return [ ...document.querySelectorAll(".map-canvas .map-marker .map-number") ].flatMap((label) => {
+        return [ ...document.querySelectorAll(".map-canvas .map-marker .map-number, .map-canvas .car-marker .map-number") ].flatMap((label) => {
           const box = label.getBoundingClientRect()
           const out = box.left < map.left - 1 || box.right > map.right + 1 || box.top < map.top - 1 || box.bottom > map.bottom + 1
           return [ out && `${label.textContent} past the map`, credit && meets(box, credit) && `${label.textContent} over the attribution` ].filter(Boolean)
@@ -60,5 +61,22 @@ RSpec.describe "The label of a site at the edge of the map" do
 
     expect(page).to have_css(".map-canvas .map-marker", text: "RIX-NORD/2026-0042-B")
     expect(faults).to eq([])
+  end
+
+  # #243: the board fits its map to its cars and the sites of its calls, so the
+  # car farthest east stands at the right edge and the one farthest south at
+  # the lower edge, by the attribution.
+  [ [ 1280, 800 ], [ 393, 852 ] ].each do |width, height|
+    it "keeps the labels of the cars at the edges of the board's map whole and clear of the attribution at #{width} px" do
+      create(:alarm_call, guarded_site: create(:guarded_site, address: create(:address, latitude: 56.9496, longitude: 24.1052)))
+      create(:car_position, patrol_car: create(:patrol_car, call_sign: "P-12", position_source: :traccar), latitude: 56.9500, longitude: 24.1900)
+      create(:car_position, patrol_car: create(:patrol_car, call_sign: "P-07", position_source: :traccar), latitude: 56.9100, longitude: 24.1500)
+      emulate_screen(width, height)
+      sign_in_as(create(:user, locale: "en"))
+      visit root_path
+
+      expect(page).to have_css(".map-canvas .car-marker", text: "P-12").and have_css(".map-canvas .car-marker", text: "P-07")
+      expect(faults).to eq([])
+    end
   end
 end
