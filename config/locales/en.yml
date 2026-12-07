@@ -104,6 +104,9 @@ en:
         phone: "must be written as + and 8 to 15 digits, e.g. +37100000001"
         # #245: a contract number refused by its form, in the words of the hint of its field.
         contract_number: "must be written as C and 5 digits, e.g. C-00042"
+        call_sign: "must be written as 1 to 3 capital letters, a hyphen and 1 to 3 digits, e.g. P-12"
+        plate_number: "must be written as 2 to 10 letters, digits and hyphens, e.g. ZZ-0001"
+        email_address: "must be written as name@domain, e.g. dispatcher@example.com"
         # A status that may not follow the present one, of a call or of a car.
         not_next: "cannot change from %{from} to %{to}"
       models:
