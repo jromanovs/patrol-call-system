@@ -9,7 +9,7 @@
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=3.4.13
-ARG NODE_VERSION=24.13.0
+ARG NODE_VERSION=24.23.0
 
 # Node.js is taken from its official image, by version: the build downloads
 # nothing by hand, so it also passes when GitHub does not answer.
