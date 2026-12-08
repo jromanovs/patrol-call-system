@@ -2,7 +2,7 @@
   HND-01, HND-03: the handovers of a call: to whom, or from whom, and where
   each stands; Withdraw while it can be withdrawn, Accept and Refuse while a
   partner's offer waits.
-- handovers = call.handovers.includes(:partner).order(:offered_at)
+- handovers = (local_assigns[:handovers] || call.handovers).includes(:partner).order(:offered_at)
 - if handovers.any?
   %section.handovers{ aria: { label: t("calls.handovers.title") } }
     %ul

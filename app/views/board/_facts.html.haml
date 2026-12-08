@@ -27,6 +27,8 @@
     .car-state{ data: { label: t(".further_car") } }= render "board/backup", call:, backup:
   - if sos
     = render "board/signal", call: call
+  = render "calls/handovers", call: call
   .row-actions{ data: { label: t("common.actions") } }
     = render "board/steps", call: call
+    = render "calls/hand_over_link", call: call
     = render "board/changes", call: call

@@ -28,6 +28,7 @@
     = render "board/signal", call: call
   %p.wait-words= render "board/wait_words", setting: setting
   %p.call-offer= offer_words(offer)
+  = render "calls/handovers", call: call, handovers: call.handovers.sent
   .row-actions{ data: { label: t("common.actions") } }
     - if offer
       .offer-actions
@@ -43,7 +44,5 @@
         = t("calls.steps.dispatch")
     - if call.handovers.received.offered.exists?
       = render "calls/handover_answer", call: call
-    - if Partner.offered_for(call).any?
-      = link_to t("board.lead.hand_over"), new_call_handover_path(call), class: "button button-secondary button-small",
-        data: { turbo_frame: "modal" }
+    = render "calls/hand_over_link", call: call
     = render "board/changes", call: call
