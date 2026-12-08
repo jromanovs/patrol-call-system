@@ -204,6 +204,33 @@ RSpec.describe "Guarded sites" do
       expect(response.parsed_body.at_css("#guarded_site_keyholder_phone")["value"]).to eq("12345")
     end
 
+    it "keeps the number in the monitoring software after the contract number, and shows it in the panel (EXT-02)",
+       :aggregate_failures do
+      get new_guarded_site_path
+      labels = response.parsed_body.css("#thing-panel form .field > label").map { |label| label.text.squish }
+      expect(labels.first(3)).to eq([ "Number", "Contract number", "Number in the monitoring software" ])
+      expect(response.parsed_body.at_css("#guarded_site_site_ref_hint").text.squish)
+        .to eq("As the monitoring software names the site, 1 to 20 characters, e.g. 88-0417. Empty when the software sends no calls for it")
+
+      post guarded_sites_path, params: { guarded_site: fields.merge(site_ref: "88-0417") }
+      site = GuardedSite.find_by!(contract_number: "C-00103")
+      get guarded_site_path(site)
+      details = response.parsed_body.css("#thing-panel dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] }
+      expect([ site.site_ref, details["In the monitoring software"] ]).to eq([ "88-0417", "88-0417" ])
+
+      get guarded_site_path(north)
+      expect(response.parsed_body.css("#thing-panel dl.details dt").map(&:text)).not_to include("In the monitoring software")
+    end
+
+    it "refuses a number in the monitoring software another site has, naming that site (EXT-02)", :aggregate_failures do
+      create(:guarded_site, name: "Demo Office 9", site_ref: "88-0417")
+      post guarded_sites_path, params: { guarded_site: fields.merge(site_ref: "88-0417") }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.at_css("#guarded_site_site_ref_error").text.squish)
+        .to eq("Number in the monitoring software is taken by Demo Office 9")
+    end
+
     it "refuses an address the register does not mark existing (BR-11)" do
       post guarded_sites_path, params: { guarded_site: fields.merge(address_id: create(:address, status: :erroneous).id) }
 

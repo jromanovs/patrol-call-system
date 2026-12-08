@@ -37,6 +37,12 @@ RSpec.describe "API reading (API-01, API-02, API-09)" do
                                              "longitude" => address.longitude.to_f, "status" => "existing" })
     end
 
+    it "gives the number of a site in the monitoring software, null when it has none (API-02, EXT-02)", :aggregate_failures do
+      expect(api_get(api_v1_site_path(office), user:)).to include("site_ref" => nil)
+      office.update!(site_ref: "88-0417")
+      expect(api_get(api_v1_site_path(office), user:)).to include("site_ref" => "88-0417")
+    end
+
     it "answers 404 for a site that does not exist (API-02)", :aggregate_failures do
       body = api_get(api_v1_site_path(0), user:)
 
@@ -98,10 +104,15 @@ RSpec.describe "API reading (API-01, API-02, API-09)" do
                     "response_minutes" => 17.0, "handling_minutes" => 30, "origin" => "user")
     end
 
-    it "gives where a call came from and filters by it (API-01, API-02, BR-24)", :aggregate_failures do
-      sent = create(:alarm_call, guarded_site: shop, registered_by: nil, origin: :system)
+    it "gives where a call came from, the external system and its number of the alarm, and filters by it (API-01, API-02, BR-24)",
+       :aggregate_failures do
+      sent = create(:alarm_call, :from_system, guarded_site: shop, external_system: create(:external_system, name: "Demo Monitor"),
+                                               external_id: "A-2026-000417")
 
-      expect(api_get(api_v1_call_path(sent), user:)).to include("origin" => "system", "registered_by" => nil)
+      expect(api_get(api_v1_call_path(sent), user:))
+        .to include("origin" => "system", "registered_by" => nil, "external_system" => "Demo Monitor", "external_id" => "A-2026-000417")
+      expect(api_get(api_v1_call_path(create(:alarm_call, guarded_site: shop)), user:))
+        .to include("external_system" => nil, "external_id" => nil)
       expect(api_get(api_v1_calls_path, user:, params: { origin: %w[ system ] })["calls"].pluck("id")).to eq([ sent.id ])
     end
 

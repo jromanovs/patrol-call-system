@@ -45,7 +45,7 @@ RSpec.describe CallFilter do
   end
 
   it "narrows by origin, one or several (FLT-01, BR-24)", :aggregate_failures do
-    sent = create(:alarm_call, guarded_site: centre, registered_by: nil, origin: :system, received_at: riga(2026, 10, 3, 9, 0))
+    sent = create(:alarm_call, :from_system, guarded_site: centre, received_at: riga(2026, 10, 3, 9, 0))
     sos = create(:sos_call, received_at: riga(2026, 10, 3, 10, 0))
 
     expect(found(origin: "system")).to eq([ sent ])

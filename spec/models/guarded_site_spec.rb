@@ -31,6 +31,45 @@ RSpec.describe GuardedSite do
     it { is_expected.to validate_length_of(:access_notes).is_at_most(500) }
   end
 
+  describe "number in the monitoring software (EXT-02)" do
+    it "is optional, and an empty one is none", :aggregate_failures do
+      site = create(:guarded_site, site_ref: "  ")
+
+      expect(site.site_ref).to be_nil
+      expect(create(:guarded_site, site_ref: nil)).to be_valid
+    end
+
+    it { is_expected.to validate_length_of(:site_ref).is_at_most(20) }
+
+    it "is kept without the spaces typed around it" do
+      expect(create(:guarded_site, site_ref: " 88-0417 ").site_ref).to eq("88-0417")
+    end
+
+    it "is refused when another site has it in any letter case, naming that site", :aggregate_failures do
+      create(:guarded_site, name: "Demo Office 9", site_ref: "ab-0417")
+      site = build(:guarded_site, site_ref: "AB-0417")
+
+      expect(site).not_to be_valid
+      expect(site.errors.full_messages_for(:site_ref)).to eq([ "Number in the monitoring software is taken by Demo Office 9" ])
+    end
+
+    it "finds its site in any letter case, and none for an empty number", :aggregate_failures do
+      site = create(:guarded_site, site_ref: "ab-0417")
+      create(:guarded_site, site_ref: nil)
+
+      expect(described_class.find_by_ref("AB-0417")).to eq(site)
+      expect([ described_class.find_by_ref(""), described_class.find_by_ref(nil), described_class.find_by_ref([ "x" ]) ])
+        .to eq([ nil, nil, nil ])
+    end
+
+    it "is held unique by the database too" do
+      create(:guarded_site, site_ref: "ab-0417")
+      site = create(:guarded_site)
+
+      expect { described_class.where(id: site.id).update_all(site_ref: "AB-0417") }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
+
   # #194: a refusal of the keyholder's phone names the form the field takes,
   # as its hint does, in every language of the pages.
   # #194: a phone is written down as the client dictates it, in groups.

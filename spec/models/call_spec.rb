@@ -47,7 +47,7 @@ RSpec.describe Call do
 
       expect(own).not_to be_valid
       expect(own.errors.of_kind?(:registered_by, :blank)).to be(true)
-      expect(build(:alarm_call, registered_by: nil, origin: :system)).to be_valid
+      expect(build(:alarm_call, :from_system)).to be_valid
       expect(build(:client_call, registered_by: nil, origin: :partner)).to be_valid
     end
 
@@ -58,13 +58,58 @@ RSpec.describe Call do
 
     it "is held by the database too", :aggregate_failures do
       own = create(:alarm_call)
-      sent = create(:alarm_call, registered_by: nil, origin: :system)
+      sent = create(:alarm_call, :from_system)
 
       expect { described_class.transaction(requires_new: true) { own.update_columns(registered_by_id: nil) } }
         .to raise_error(ActiveRecord::StatementInvalid, /calls_site/)
       expect { described_class.transaction(requires_new: true) { described_class.where(id: own.id).update_all(origin: 3) } }
         .to raise_error(ActiveRecord::StatementInvalid, /calls_origin/)
       expect(sent.reload.registered_by).to be_nil
+    end
+  end
+
+  describe "external system (EXT-02, BR-25)" do
+    let(:system) { create(:external_system) }
+
+    it "is needed with the number of the alarm for a call of the origin system", :aggregate_failures do
+      call = build(:alarm_call, registered_by: nil, origin: :system)
+
+      expect(call).not_to be_valid
+      expect(call.errors.details.slice(:external_system, :external_id))
+        .to eq(external_system: [ { error: :blank } ], external_id: [ { error: :blank } ])
+    end
+
+    it "is not given to a call of any other origin", :aggregate_failures do
+      call = build(:alarm_call, external_system: system, external_id: "A-1")
+
+      expect(call).not_to be_valid
+      expect(call.errors.details.slice(:external_system, :external_id))
+        .to eq(external_system: [ { error: :present } ], external_id: [ { error: :present } ])
+    end
+
+    it { is_expected.to validate_length_of(:external_id).is_at_most(100) }
+
+    it "takes a number once from one system, and the same number from another", :aggregate_failures do
+      create(:alarm_call, :from_system, external_system: system, external_id: "A-7")
+
+      expect(build(:alarm_call, :from_system, external_system: system, external_id: "A-7")).not_to be_valid
+      expect(build(:alarm_call, :from_system, external_id: "A-7")).to be_valid
+    end
+
+    it "is never changed once the call is registered" do
+      call = create(:alarm_call, :from_system)
+
+      expect { call.update(external_id: "A-8") }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+    end
+
+    it "is held by the database too", :aggregate_failures do
+      call = create(:alarm_call, :from_system, external_id: "A-9")
+      twin = create(:alarm_call, :from_system, external_system: call.external_system, external_id: "A-10")
+
+      expect { described_class.transaction(requires_new: true) { described_class.where(id: call.id).update_all(external_id: nil) } }
+        .to raise_error(ActiveRecord::StatementInvalid, /calls_external/)
+      expect { described_class.transaction(requires_new: true) { described_class.where(id: twin.id).update_all(external_id: "A-9") } }
+        .to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
 
