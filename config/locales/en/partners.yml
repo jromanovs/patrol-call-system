@@ -73,7 +73,7 @@ en:
         arrival_minutes: Warn when its crew has not arrived in so many minutes, 1 to 1440
         completion_minutes: Warn when it has not completed in so many minutes, 1 to 1440
         sites_kept_months: How long its sites stay after it is made inactive, 0 to 120 months
-      always_given: "Always given: the number of the site, its address and coordinates."
+      always_given: "Always given: the address and coordinates of the site, and its number as the reference the partner's installation matches it by; its people see the number only when Site number is ticked."
       given_when_ticked: Given when ticked
       on_its_list:
         one: "%{count} site on its list"

@@ -75,7 +75,7 @@ lv:
         arrival_minutes: Brīdināt, ja tā ekipāža nav ieradusies tik minūtēs, no 1 līdz 1440
         completion_minutes: Brīdināt, ja tas nav pabeidzis tik minūtēs, no 1 līdz 1440
         sites_kept_months: Cik ilgi tā objekti paliek pēc tam, kad tas padarīts neaktīvs, no 0 līdz 120 mēnešiem
-      always_given: "Vienmēr dod: objekta numuru, adresi un koordinātas."
+      always_given: "Vienmēr dod: objekta adresi un koordinātas un tā numuru kā atsauci, pēc kuras partnera instalācija to atpazīst; tā darbinieki numuru redz tikai, ja atzīmēts “Objekta numurs”."
       given_when_ticked: Dod, ja atzīmēts
       on_its_list:
         zero: "%{count} objektu tā sarakstā"

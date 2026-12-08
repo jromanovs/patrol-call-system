@@ -123,10 +123,12 @@ class Partner < ApplicationRecord
 
   def tell_rules = tell("partner.rules", slice(*RULES))
 
-  def tell_sites_again = listed_sites.each { |site| tell_site(site) }
+  # Read again: the list may have been loaded before a site was put on it.
+  def tell_sites_again = listed_sites.reload.each { |site| tell_site(site) }
 
-  # BR-27: the number of the site, its address and coordinates always; the
-  # rest as the ticks say.
+  # BR-27: the address and coordinates always, and the number of the site as
+  # the reference its installation matches the site by; the number to be seen
+  # there and the rest as the ticks say.
   def site_message(site)
     message = { "site_ref" => site.number, "address_text" => site.address.full_address, "latitude" => site.address.latitude.to_s,
                 "longitude" => site.address.longitude.to_s, "details" => site_details(site) }
@@ -137,6 +139,7 @@ class Partner < ApplicationRecord
 
   def site_details(site)
     details = shared_fields.include?("site_name") ? { "name" => site.name, "site_type" => site.site_type } : {}
+    details["number"] = site.number if shared_fields.include?("site_number")
     details.merge(site.slice(*(%w[ access_notes keyholder_phone client_name contract_number ] & shared_fields)))
   end
 
