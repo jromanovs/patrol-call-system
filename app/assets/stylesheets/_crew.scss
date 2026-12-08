@@ -40,12 +40,16 @@
     min-width: 0;
   }
 
+  // #288: the widest system font (DejaVu Sans of Linux) keeps the longest
+  // word of a step, "результат", inside its button at 320 px.
   .button {
     flex: 1;
     gap: 0.5rem;
     min-width: 0;
     min-height: 4rem;
-    font-size: 1.25rem;
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+    font-size: clamp(1.0625rem, 5.6vw, 1.25rem);
   }
 }
 
