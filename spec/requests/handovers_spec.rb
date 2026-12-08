@@ -233,6 +233,8 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
         .to eq(%w[ 56.9561 24.1235 00014177 partner waiting ])
       expect(mark["data-label"]).to eq("Demo Shop 14, high call from Demo Security One, waiting for a car")
       expect(page.at_css(".map-ways li")["data-to"]).to eq("[24.1235,56.9561]")
+      # #293: a call without a zone says its kind alone.
+      expect(mark.at_css(".map-popup > p").text.squish).to eq("Alarm: intrusion")
       expect(page.at_css("#legend-panel").text.squish)
         .to include("Dashed frame: a call from a partner, at the place it gave, named by its number of the site or by the street")
     end
