@@ -1,0 +1,5 @@
+-# BR-21: a crew asks for help; the place is where its signal came from.
+%p.crew-address
+  = t("crews.show.signal_times", first: l(call.received_at, format: "%H:%M"),
+    last: l(call.signalled_at, format: "%H:%M"))
+%p.secondary #{call.summary} · #{call.place_detail}

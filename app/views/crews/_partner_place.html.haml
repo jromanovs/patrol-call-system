@@ -1,0 +1,17 @@
+-#
+  HND-06, BR-27: a call taken from a partner, its site as the partner's
+  rules give it: what is not given is not shown.
+- given = call.partner_given
+%p= from_partner_words(call)
+%p.crew-address= given["address_text"]
+%p.secondary= [ given["contract_number"], "#{call.summary}, #{call.detail}" ].compact_blank.join(" · ")
+- if given["keyholder_phone"].present? || given["access_notes"].present?
+  %dl.crew-details
+    - if given["keyholder_phone"].present?
+      %div
+        %dt= t("crews.show.keyholder")
+        %dd= link_to given["keyholder_phone"], "tel:#{given['keyholder_phone']}"
+    - if given["access_notes"].present?
+      %div
+        %dt= t("crews.show.access")
+        %dd= given["access_notes"]

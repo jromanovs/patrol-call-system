@@ -57,11 +57,7 @@
             %dt= t(".access")
             %dd= site.access_notes.presence || "—"
       - else
-        -# BR-21: a crew asks for help; the place is where its signal came from.
-        %p.crew-address
-          = t(".signal_times", first: l(@call.received_at, format: "%H:%M"),
-            last: l(@call.signalled_at, format: "%H:%M"))
-        %p.secondary #{@call.summary} · #{@call.place_detail}
+        = render (@call.from_partner? ? "crews/partner_place" : "crews/signal_place"), call: @call
       = render "board/arrival", call: @call, live: true
       -# BR-22: the other cars sent to the same call.
       - others = [ @call.patrol_car, *@call.backups.reject(&:released_at).map(&:patrol_car) ] - [ @car ]
