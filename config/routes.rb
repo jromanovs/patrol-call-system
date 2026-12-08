@@ -111,6 +111,9 @@ Rails.application.routes.draw do
   # USR-10: the language of the pages for the user.
   resource :language, path: "profile/language", only: :update
 
+  # PRT-05: the address where the installation of a partner sends its messages.
+  post "exchange/v1/messages" => "exchange#create", as: :exchange_messages
+
   # 4.2: the API, with the personal API key of the user (BR-13).
   namespace :api do
     namespace :v1, defaults: { format: :json } do

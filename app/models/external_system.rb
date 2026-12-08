@@ -17,7 +17,7 @@ class ExternalSystem < ApplicationRecord
   validates :name, presence: true, length: { in: 2..100 }, uniqueness: { case_sensitive: false }
   # EVT-01: where the events go; none, and the software reads them (EVT-05).
   normalizes :events_url, with: ->(url) { url.strip.presence }
-  validate :events_url_of_a_host, if: :events_url
+  validates :events_url, https_address: true, allow_nil: true
 
   # EXT-01: the systems by name, for a text of 2 characters or more and a state.
   def self.list(text: nil, state: nil)
@@ -53,18 +53,6 @@ class ExternalSystem < ApplicationRecord
   def kept_reason = I18n.t("models.external_system.kept_by_calls", count: calls.count)
 
   private
-
-  # https, or on a local installation http of this computer, for the test
-  # program (bin/event-receiver).
-  def events_url_of_a_host
-    address = URI.parse(events_url)
-    local = Rails.env.local? && address.scheme == "http" && address.hostname.in?(%w[ 127.0.0.1 localhost ::1 ])
-    return if events_url.length <= 500 && address.hostname.present? && (address.scheme == "https" || local)
-
-    errors.add(:events_url, :address)
-  rescue URI::InvalidURIError
-    errors.add(:events_url, :address)
-  end
 
   def without_calls
     return unless calls.exists?

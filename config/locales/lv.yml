@@ -66,6 +66,13 @@ lv:
         received_at: "Saņemšanas laiks"
         sensor_zone: "Sensora zona"
         status: "Statuss"
+      partner:
+        name: "Nosaukums"
+        registration_number: "Reģistrācijas numurs"
+        base_url: "Tā instalācijas adrese"
+        cooperation: "Sadarbība"
+        outbound_key_given: "Partnera atslēga"
+        outbound_secret_given: "Partnera paraksta noslēpums"
       external_system:
         events_url: "Notikumu adrese"
         name: "Nosaukums"
@@ -109,6 +116,8 @@ lv:
         role: "Loma"
     errors:
       messages:
+        # EVT-01, PRT-02: the address of another installation or program.
+        address: "jāsākas ar https:// un jānosauc resursdators, līdz 500 rakstzīmēm"
         # A phone refused by its form, in the words of the hint of its field (#194).
         phone: "jāraksta kā + un 8–15 cipari, piem., +37100000001"
         # #245: a contract number refused by its form, in the words of the hint of its field.
@@ -139,10 +148,12 @@ lv:
               in_future: "nevar būt nākotnē"
         call_photo:
           not_a_photo: "Fotoattēlam jābūt JPEG, PNG vai WebP attēlam, ne lielākam par 5 MB"
-        external_system:
+        partner:
           attributes:
-            events_url:
-              address: "jāsākas ar https:// un jānosauc resursdators, līdz 500 rakstzīmēm"
+            registration_number:
+              eleven_digits: "jābūt 11 cipariem"
+            outbound_secret_given:
+              whsec: "jābūt whsec_ un vismaz 24 baitu Base64"
         guarded_site:
           attributes:
             site_ref:

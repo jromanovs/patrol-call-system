@@ -54,7 +54,7 @@ RSpec.describe "The exchange between two installations" do
 
     expect(given.details).to eq("keyholder_phone" => "+37100000078")
     expect(given.site_files.map(&:caption)).to eq([ "Entrance from the yard" ])
-    expect(given.site_files.sole.file.download).to eq(site.site_files.sole.file.download)
+    expect(given.site_files.sole.file.download).to eq(SiteFile.find_by!(guarded_site: site).file.download)
   end
 
   it "makes a site taken off the list inactive there" do

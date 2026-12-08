@@ -6,6 +6,10 @@ class GuardedSite < ApplicationRecord
   has_many :calls, dependent: :restrict_with_error
   # FIL-01: its pictures go with a site that is deleted, their files too.
   has_many :site_files, -> { order(:id) }, dependent: :destroy, inverse_of: :guarded_site
+  # PRT-07: the partners whose lists hold the site; taken off them when it goes.
+  has_many :site_shares, dependent: :destroy
+  has_many :partners, through: :site_shares
+  after_update_commit :tell_partners
 
   enum :site_type, { apartment: 0, house: 1, office: 2, shop: 3, warehouse: 4 }, validate: true
   enum :district, { centre: 0, north: 1, south: 2, east: 3, west: 4 }, validate: true
@@ -81,6 +85,9 @@ class GuardedSite < ApplicationRecord
   end
 
   def label = "#{number} #{name}"
+
+  # PRT-07: a change of a site on a partner's list follows it there.
+  def tell_partners = partners.select(&:site_list?).each { |partner| partner.tell_site(self) }
 
   # DEL-02: why a site with calls stays (BR-9).
   def kept_reason = I18n.t("models.guarded_site.kept_by_calls", count: calls.count)

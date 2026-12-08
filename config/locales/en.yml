@@ -66,6 +66,13 @@ en:
         received_at: "Time received"
         sensor_zone: "Sensor zone"
         status: "Status"
+      partner:
+        name: "Name"
+        registration_number: "Registration number"
+        base_url: "Address of its installation"
+        cooperation: "Cooperation"
+        outbound_key_given: "Key from the partner"
+        outbound_secret_given: "Signing secret from the partner"
       external_system:
         events_url: "Address for events"
         name: "Name"
@@ -109,6 +116,8 @@ en:
         role: "Role"
     errors:
       messages:
+        # EVT-01, PRT-02: the address of another installation or program.
+        address: "must begin with https:// and name a host, up to 500 characters"
         # A phone refused by its form, in the words of the hint of its field (#194).
         phone: "must be written as + and 8 to 15 digits, e.g. +37100000001"
         # #245: a contract number refused by its form, in the words of the hint of its field.
@@ -139,10 +148,12 @@ en:
               in_future: "cannot be in the future"
         call_photo:
           not_a_photo: "Photo must be a JPEG, PNG or WebP image of at most 5 MB"
-        external_system:
+        partner:
           attributes:
-            events_url:
-              address: "must begin with https:// and name a host, up to 500 characters"
+            registration_number:
+              eleven_digits: "must be 11 digits"
+            outbound_secret_given:
+              whsec: "must be whsec_ and Base64 of 24 bytes or more"
         guarded_site:
           attributes:
             site_ref:
