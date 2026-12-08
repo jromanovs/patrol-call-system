@@ -1,0 +1,47 @@
+@use "colors" as *;
+
+// EXP-01: the call-outs of partners. The filters share their rows in a narrow
+// window; the totals and the two actions stand on one line when it fits.
+.call-outs-filters .field {
+  flex: 1 1 9rem;
+  min-width: 9rem;
+}
+
+.call-outs-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.call-outs-totals {
+  margin: 0;
+  font-weight: 600;
+}
+
+// EXP-04: a row that differs from the partner's says how, in words too.
+.call-outs tr.differs td {
+  background-color: $arrival-sent-fill;
+}
+
+.difference {
+  display: block;
+  color: $arrival-sent-text;
+}
+
+.only-at-partner {
+  margin-top: 1.5rem;
+
+  h2 {
+    font-size: 1.125rem;
+  }
+}

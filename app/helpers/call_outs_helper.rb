@@ -9,6 +9,11 @@ module CallOutsHelper
     [ t("call_outs.index.count", count:), parts.join(", ") ].compact_blank.join(": ")
   end
 
+  # DSP-01: the column a cell shows as a card in a narrow window.
+  def call_out_cell(column) = { label: t("call_outs.index.columns.#{column}") }
+
+  def clock(time) = time ? l(time, format: "%H:%M") : "-"
+
   def comparison_words(comparison, compared)
     partner = comparison.partner.name
     return t("call_outs.index.not_answered", partner:) unless compared
