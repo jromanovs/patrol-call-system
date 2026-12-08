@@ -67,6 +67,7 @@ lv:
         sensor_zone: "Sensora zona"
         status: "Statuss"
       external_system:
+        events_url: "Notikumu adrese"
         name: "Nosaukums"
       guarded_site:
         site_ref: "Numurs pults programmā"
@@ -136,6 +137,10 @@ lv:
               in_future: "nevar būt nākotnē"
         call_photo:
           not_a_photo: "Fotoattēlam jābūt JPEG, PNG vai WebP attēlam, ne lielākam par 5 MB"
+        external_system:
+          attributes:
+            events_url:
+              address: "jāsākas ar https:// un jānosauc resursdators, līdz 500 rakstzīmēm"
         guarded_site:
           attributes:
             site_ref:
@@ -217,3 +222,5 @@ lv:
     formats:
       # BR-10: DD.MM.YYYY HH:MM
       default: "%d.%m.%Y %H:%M"
+      # EVT-06: the time of a request of the exchange, to the second.
+      seconds: "%d.%m.%Y %H:%M:%S"

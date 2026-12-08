@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_062039) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_072615) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -151,6 +151,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_062039) do
     t.index ["patrol_car_id", "recorded_at"], name: "index_car_positions_on_patrol_car_id_and_recorded_at"
   end
 
+  create_table "exchange_records", force: :cascade do |t|
+    t.bigint "external_system_id", null: false
+    t.integer "direction", null: false
+    t.string "kind", null: false
+    t.integer "status"
+    t.string "reference"
+    t.datetime "at", null: false
+    t.index ["at"], name: "index_exchange_records_on_at"
+    t.index ["external_system_id", "at"], name: "index_exchange_records_on_external_system_id_and_at"
+  end
+
   create_table "external_systems", force: :cascade do |t|
     t.string "name", limit: 100, null: false
     t.string "api_key_digest"
@@ -159,6 +170,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_062039) do
     t.datetime "last_used_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "events_url", limit: 500
+    t.string "secret_seed"
     t.index "lower((name)::text)", name: "index_external_systems_on_lower_name", unique: true
     t.index ["api_key_digest"], name: "index_external_systems_on_api_key_digest", unique: true
   end
@@ -182,6 +195,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_062039) do
     t.index "lower((number)::text)", name: "index_guarded_sites_on_lower_number", unique: true
     t.index "lower((site_ref)::text)", name: "index_guarded_sites_on_lower_site_ref", unique: true
     t.index ["address_id"], name: "index_guarded_sites_on_address_id"
+  end
+
+  create_table "outbound_events", force: :cascade do |t|
+    t.bigint "external_system_id", null: false
+    t.string "kind", null: false
+    t.jsonb "body", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "next_attempt_at"
+    t.datetime "delivered_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_system_id", "id"], name: "index_outbound_events_on_external_system_id_and_id"
   end
 
   create_table "patrol_cars", force: :cascade do |t|
@@ -321,7 +347,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_062039) do
   add_foreign_key "calls", "users", column: "registered_by_id"
   add_foreign_key "calls", "users", column: "reported_by_id"
   add_foreign_key "car_positions", "patrol_cars"
+  add_foreign_key "exchange_records", "external_systems"
   add_foreign_key "guarded_sites", "addresses"
+  add_foreign_key "outbound_events", "external_systems"
   add_foreign_key "push_subscriptions", "sessions"
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_errors_occurrences", "solid_errors", column: "error_id"

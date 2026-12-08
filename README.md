@@ -47,6 +47,12 @@ bin/alarm-sender http://localhost:3000 88-0417
 
 `bin/alarm-sender` stands in for the alarm monitoring software (EXT-02, EXT-03). It sends one alarm, an intrusion in zone 1, for the site whose _Number in the monitoring software_ is the second argument, and then the same alarm again; the second sending must give the call of the first and create nothing. A third argument names the number of the alarm; without it one is made of the time. The key of an external system, issued on _External systems_ in the account menu of an administrator, is asked for without echo, or read from the standard input. It ends with 0 when both sendings came as they should, with 1 otherwise, and with 2 when an argument is missing.
 
+```sh
+bin/event-receiver 9292 --fail 2
+```
+
+`bin/event-receiver` stands in for the software that takes the events of its calls (EVT-01 ... EVT-03). It listens at `http://127.0.0.1:9292/events`, the _Address for events_ of the external system on a local installation, checks the signature of each event with the signing secret it asks for without echo, and says what it received. `--fail N` answers `500` to the first N events, so that the sending again can be seen; `--once` stops after the first event taken, or refused for its signature.
+
 ## Errors of production
 
 Every error reported to `Rails.error`, an exception raised in a request or a job among them, is kept in the tables `solid_errors` of the primary database with its class, message, the number of times it happened and the last time. `/errors` lists them to a signed-in administrator; another user is refused, a visitor is sent to the sign-in. An error marked resolved there loses its occurrences older than 30 days. Nothing is sent by e-mail. The log of the container (`bin/kamal app logs`) still holds what never reached Rails.

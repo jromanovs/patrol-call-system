@@ -1,0 +1,32 @@
+# EVT-06: the record of the exchange with the external systems.
+en:
+  exchange_records:
+    index:
+      title: Record of the exchange
+      kept:
+        one: "Kept as long as calls are: %{count} month"
+        other: "Kept as long as calls are: %{count} months"
+      system: System
+      from: From
+      to: To
+      day_hint: A day, Riga time
+      answer: Answer
+      answer_hint: Any, or not answered 2xx
+      answers:
+        any: Any
+        failed: Failed or refused
+      empty: No request yet.
+      none_matches: No request matches.
+      rows: Rows %{first} to %{last} of %{count}
+      time: Time
+      way: Way
+      what: What
+      of_what: Of what
+      ways:
+        received: Received
+        sent: Sent
+      failed: Failed
+      no_answer: No answer
+      pages: Pages of the record
+      newer: Newer
+      older: Older

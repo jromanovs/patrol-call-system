@@ -79,6 +79,15 @@ module Api
         render :show
       end
 
+      # EVT-06: the call and the alarm a request of an external system was about.
+      def exchange_reference
+        return "call #{@call.id}" if action_name == "show" && @call
+        return unless action_name == "create"
+
+        [ ("call #{@call.id}" if @call&.persisted?), ("alarm #{params[:external_id]}" if params[:external_id].present?) ]
+          .compact.join(", ").presence
+      end
+
       def earlier
         number = params.permit(:external_id)[:external_id]
         Current.external_system.calls.find_by(external_id: number.to_s) if number.present?

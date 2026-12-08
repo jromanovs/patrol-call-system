@@ -56,7 +56,8 @@ class ExternalSystemsController < ApplicationController
   # no key (as TrackingsController#issue_key).
   def issue
     replaced = @system.api_key_digest.present?
-    flash[:external_key] = { "system" => @system.id, "key" => @system.issue_api_key, "replaced" => replaced }
+    key = @system.issue_api_key
+    flash[:external_key] = { "system" => @system.id, "key" => key, "secret" => @system.signing_secret, "replaced" => replaced }
     redirect_to external_systems_path(system: @system.id), status: :see_other
   end
 
@@ -76,5 +77,5 @@ class ExternalSystemsController < ApplicationController
     @system = authorize ExternalSystem.find(params.expect(:id))
   end
 
-  def system_params = params.expect(external_system: %i[ name active ])
+  def system_params = params.expect(external_system: %i[ name events_url active ])
 end

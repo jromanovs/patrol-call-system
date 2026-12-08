@@ -1,0 +1,33 @@
+# EVT-06: the record of the exchange with the external systems.
+lv:
+  exchange_records:
+    index:
+      title: Apmaiņas žurnāls
+      kept:
+        zero: "Glabā tik ilgi kā izsaukumus: %{count} mēnešu"
+        one: "Glabā tik ilgi kā izsaukumus: %{count} mēnesi"
+        other: "Glabā tik ilgi kā izsaukumus: %{count} mēnešus"
+      system: Sistēma
+      from: No
+      to: Līdz
+      day_hint: Diena, Rīgas laikā
+      answer: Atbilde
+      answer_hint: Jebkura, vai ne 2xx
+      answers:
+        any: Jebkura
+        failed: Nepiegādāti vai atteikti
+      empty: Pieprasījumu vēl nav.
+      none_matches: Neviens pieprasījums neatbilst.
+      rows: Rindas %{first}–%{last} no %{count}
+      time: Laiks
+      way: Virziens
+      what: Kas
+      of_what: Par ko
+      ways:
+        received: Saņemts
+        sent: Nosūtīts
+      failed: Neizdevās
+      no_answer: Nav atbildes
+      pages: Žurnāla lapas
+      newer: Jaunāki
+      older: Vecāki

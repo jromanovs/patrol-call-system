@@ -52,6 +52,12 @@ class Call < ApplicationRecord
 
   attribute :received_at, default: -> { Time.current }
 
+  # EVT-01: the external system that registered the call is told of it and of
+  # each of its steps.
+  after_create_commit -> { OutboundEvent.tell(self, "call.created") }, if: :from_system?
+  after_update_commit -> { OutboundEvent.tell(self, OutboundEvent::KINDS.fetch(status)) },
+                      if: -> { from_system? && saved_change_to_status? }
+
   # DYN-01: every open board reloads its content after any change of a call.
   broadcasts_refreshes_to ->(_call) { :board }
 

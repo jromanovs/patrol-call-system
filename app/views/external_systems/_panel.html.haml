@@ -11,14 +11,18 @@
       close: external_systems_path(request.query_parameters.except("system", "ask"))
     %p.panel-place= system.active? ? t(".registers") : t(".inactive")
     - if issued
-      %section.key-box{ aria: { labelledby: "key-box-title" },
-        data: { controller: "clipboard", clipboard_copied_text_value: t(".copied"),
-                clipboard_failed_text_value: t(".not_copied") } }
+      %section.key-box{ aria: { labelledby: "key-box-title" } }
         %h3#key-box-title= t(".new_key", name: system.name)
-        .tracking-key-value
-          %code.secret#external-key{ data: { clipboard_target: "source" } }= issued["key"]
-          %button.button{ type: "button", data: { action: "clipboard#copy", clipboard_target: "button" } }= t(".copy")
-        %p.tracking-key-status{ role: "status", data: { clipboard_target: "status" } }
+        -# EVT-02: the signing secret comes with the key; each is copied apart.
+        - key = [ issued["key"], t(".copy") ]
+        - secret = [ issued["secret"], t(".copy_secret") ]
+        - { "external-key" => key, "external-secret" => secret }.each do |id, (value, copy)|
+          .key-copy{ data: { controller: "clipboard", clipboard_copied_text_value: t(".copied"),
+                             clipboard_failed_text_value: t(".not_copied") } }
+            .tracking-key-value
+              %code.secret{ id:, data: { clipboard_target: "source" } }= value
+              %button.button{ type: "button", data: { action: "clipboard#copy", clipboard_target: "button" } }= copy
+            %p.tracking-key-status{ role: "status", data: { clipboard_target: "status" } }
         %p= t(".use_key_html", url: tag.code(api_v1_calls_url))
         - if issued["replaced"]
           %p= t(".old_key")
@@ -35,6 +39,15 @@
       %div
         %dt= t(".last_request")
         %dd= system.last_used_at ? l(system.last_used_at) : t(".never")
+      -# EVT-01, EVT-03: where the events go, and what became of them.
+      %div
+        %dt= t(".events_go_to")
+        %dd= system.events_url || t(".nowhere")
+      %div
+        %dt= t(".events")
+        %dd
+          = events_words(system)
+          = link_to t("external_systems.index.record"), exchange_records_path(system: system.id)
   - if asked
     .panel-ask{ role: "alert" }
       %strong= t(".ask", name: system.name)

@@ -14,6 +14,8 @@
     .page-heading.panel-heading
       %h1= t(".title")
       = render "add_command", label: t(".new"), path: new_external_system_path, open: forming
+    -# EVT-06: the record of what every system exchanged.
+    %p= link_to t(".record"), exchange_records_path
     = form_with url: settings_auto_dispatch_path, method: :patch, class: "auto-dispatch" do |form|
       .field.field-checkbox
         = form.hidden_field :auto_dispatch, value: "0", id: nil

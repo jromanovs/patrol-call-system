@@ -1,0 +1,85 @@
+#!/usr/bin/env ruby
+# EVT-01 ... EVT-03: stands in for the alarm monitoring software that takes
+# events. It listens on this computer, checks the signature of each event as
+# Standard Webhooks describes, and says what it received. It may refuse the
+# first few events with 500, as a recipient that is down does. The signing
+# secret of the external system comes on the standard input, typed unseen at
+# a terminal, so that it stays out of the list of processes and the history
+# of the shell.
+require "base64"
+require "io/console"
+require "json"
+require "openssl"
+require "socket"
+
+USAGE = <<~TEXT.freeze
+  Usage: bin/event-receiver PORT [--fail N] [--once]
+    PORT      the port on this computer; the address for events is http://127.0.0.1:PORT/events
+    --fail N  answer 500 to the first N events
+    --once    stop after the first event taken, or refused for its signature
+  The signing secret of the external system is read from the standard input.
+TEXT
+# EVT-02: a message older or newer than this is not taken.
+SKEW = 5 * 60
+
+port = ARGV.shift
+fails = ARGV.include?("--fail") ? Integer(ARGV[ARGV.index("--fail") + 1], exception: false) : 0
+unless port&.match?(/\A\d+\z/) && fails
+  warn USAGE
+  exit 2
+end
+
+secret = ($stdin.tty? ? IO.console.getpass("Signing secret: ") : $stdin.gets).to_s.strip
+key = Base64.decode64(secret.delete_prefix("whsec_"))
+
+# The request line, the headers in lower case, and the body.
+def read_request(client)
+  line = client.gets.to_s
+  headers = {}
+  while (header = client.gets) && header != "\r\n"
+    name, value = header.split(":", 2)
+    headers[name.downcase] = value.to_s.strip
+  end
+  [ line, headers, client.read(headers["content-length"].to_i) ]
+end
+
+def answer(client, status, text)
+  client.write("HTTP/1.1 #{status} #{text}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+  client.close
+end
+
+def signed?(key, headers, body)
+  expected = Base64.strict_encode64(OpenSSL::HMAC.digest("SHA256", key, "#{headers['webhook-id']}.#{headers['webhook-timestamp']}.#{body}"))
+  given = headers["webhook-signature"].to_s.split.filter_map { |part| part.delete_prefix("v1,") if part.start_with?("v1,") }
+  given.any? { |signature| OpenSSL.secure_compare(signature, expected) } &&
+    (Time.now.to_i - headers["webhook-timestamp"].to_i).abs <= SKEW
+end
+
+server = TCPServer.new("127.0.0.1", Integer(port))
+puts "Listening at http://127.0.0.1:#{port}/events"
+$stdout.flush
+loop do
+  client = server.accept
+  _line, headers, body = read_request(client)
+  event = begin
+    JSON.parse(body.to_s)
+  rescue JSON::ParserError
+    {}
+  end
+  told = "#{headers['webhook-id']} (#{event['type']})"
+  if fails.positive?
+    fails -= 1
+    answer(client, 500, "Internal Server Error")
+    puts "Answered 500 to #{told}"
+  elsif signed?(key, headers, body)
+    answer(client, 200, "OK")
+    call = event.dig("data", "call") || {}
+    puts "Received #{event['type']} of call #{call['id']}, alarm #{call['external_id']}: signature valid"
+    exit 0 if ARGV.include?("--once")
+  else
+    answer(client, 401, "Unauthorized")
+    puts "Answered 401 to #{told}: the signature does not match"
+    exit 1 if ARGV.include?("--once")
+  end
+  $stdout.flush
+end

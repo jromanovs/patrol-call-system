@@ -686,3 +686,10 @@
     margin: 0;
   }
 }
+
+// EVT-02: the key and the signing secret, each with its own Copy.
+.key-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}

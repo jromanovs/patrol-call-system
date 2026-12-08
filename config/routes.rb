@@ -79,6 +79,8 @@ Rails.application.routes.draw do
   resources :external_systems, path: "external-systems", except: :show do
     post :key, on: :member
   end
+  # EVT-06: the record of the exchange with the external systems.
+  resources :exchange_records, path: "exchange", only: :index
   # STO-06, BR-13: the published map files, to signed-in users only, in the
   # pieces a browser asks for, as binary data (no compression of ranges); a
   # name never reused lets browsers keep each file.
@@ -121,6 +123,8 @@ Rails.application.routes.draw do
       post "calls/:id/cancel" => "call_steps#cancel", as: :call_cancel
       resource :statistics, only: :show
       resources :addresses, only: :index
+      # EVT-05: the events of the external system of the key.
+      get "events" => "events#index", as: :events
     end
   end
 end
