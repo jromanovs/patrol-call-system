@@ -44,7 +44,7 @@ en:
       copied: Copied
       not_copied: "Not copied: the key is selected, copy it by hand."
       use_key_html: "The program sends the key with every request to %{url}: Authorization: Bearer and the key."
-      old_key: A key issued before no longer works.
+      old_key: The key issued before no longer works.
       calls: Calls
       calls_since:
         one: "%{count} in 7 days, the last at %{last}"

@@ -55,7 +55,8 @@ class ExternalSystemsController < ApplicationController
   # one request only, so that a reload of the page issues nothing and shows
   # no key (as TrackingsController#issue_key).
   def issue
-    flash[:external_key] = { "system" => @system.id, "key" => @system.issue_api_key }
+    replaced = @system.api_key_digest.present?
+    flash[:external_key] = { "system" => @system.id, "key" => @system.issue_api_key, "replaced" => replaced }
     redirect_to external_systems_path(system: @system.id), status: :see_other
   end
 
