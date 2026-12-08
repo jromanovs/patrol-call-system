@@ -79,4 +79,20 @@ RSpec.describe "The screen of calls" do
     expect(lines).to eq(3)
     expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= 360
   end
+
+  # #269: the panel takes the window of a phone, and its rows are not stretched to fill it.
+  it "keeps the parts of the panel of a call together on a phone, and its buttons at their height",
+     :aggregate_failures do
+    emulate_screen(393, 852)
+    visit calls_path
+    first("tr.call-line a.call-link").click
+    expect(page).to have_css("#call-panel h2")
+
+    lines = page.evaluate_script(<<~JS)
+      [ ".call-panel-place", ".call-panel-what" ].map((selector) => document.querySelector(selector))
+        .map((line) => line.offsetHeight / parseFloat(getComputedStyle(line).lineHeight))
+    JS
+    expect(lines).to eq([ 1, 1 ])
+    expect(find("#call-panel").find_link("Dispatch").evaluate_script("this.offsetHeight")).to be <= 44
+  end
 end
