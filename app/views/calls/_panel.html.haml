@@ -56,7 +56,7 @@
         %dd= from_partner_words(call)
     %div
       %dt= t(".car")
-      %dd= call.patrol_car ? link_to(call.patrol_car.call_sign, call.patrol_car) : dash
+      %dd= call.patrol_car ? link_to(call.patrol_car.call_sign, call.patrol_car) : call.serving || dash
     = render "calls/step_position", position: positions["arrival"]
     = render "calls/step_position", position: positions["closing"]
     - if call.response_minutes

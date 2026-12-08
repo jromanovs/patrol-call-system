@@ -153,7 +153,8 @@ RSpec.describe Call do
   end
 
   describe "#arrival (DSP-03, DSP-05, CRW-06)" do
-    let(:call) { create(:alarm_call) }
+    # The reminders go to a crew of ours: the call has its own car (BR-31).
+    let(:call) { create(:alarm_call, patrol_car: create(:patrol_car)) }
     let(:now) { Time.zone.local(2026, 10, 3, 6, 0) }
 
     def state(status, sent_minutes_ago = nil)

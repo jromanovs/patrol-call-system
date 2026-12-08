@@ -157,7 +157,8 @@ class Call < ApplicationRecord
   def arrival(now = Time.current)
     case status
     when "pending" then "waiting"
-    when "dispatched" then dispatch_minutes(now) >= REMINDERS ? "unanswered" : "sent"
+    # CRW-06, BR-31: only a crew of ours is reminded; a partner's is not.
+    when "dispatched" then patrol_car && dispatch_minutes(now) >= REMINDERS ? "unanswered" : "sent"
     when "accepted" then "on-the-way"
     when "on_scene" then on_site
     end
