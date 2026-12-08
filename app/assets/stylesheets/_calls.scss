@@ -619,10 +619,25 @@ a.figure:hover {
   }
 }
 
+// The messages of a step taken in the panel stand in the panel only where
+// it takes the window.
+.panel-flash {
+  display: none;
+}
+
 // Below 64 rem the panel takes the window; Close panel brings the list back.
 @media (max-width: $folded) {
   .calls-screen:has(.call-panel) {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel-flash {
+    display: block;
+    margin: 0;
+  }
+
+  :root:has(.call-panel) .flash:not(.panel-flash) {
+    display: none;
   }
 
   // #269: a grid as high as the window stretches its rows; they start at the top.

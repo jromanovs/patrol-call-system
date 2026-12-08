@@ -6,6 +6,11 @@
 - site = call.guarded_site
 - positions = call.step_positions.where(backup_id: nil).includes(:user).index_by(&:step)
 %section.call-panel{ aria: { labelledby: "call-panel-title" } }
+  -# Where the panel takes the whole window it covers the messages of the page; it says them itself.
+  - if flash[:alert]
+    %p.flash.flash-alert.panel-flash{ role: "alert" }= flash[:alert]
+  - if flash[:notice]
+    %p.flash.flash-notice.panel-flash{ role: "status" }= flash[:notice]
   .call-panel-head
     %h2#call-panel-title{ tabindex: "-1" }
       = site_number(site)
