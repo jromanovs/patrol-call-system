@@ -215,9 +215,11 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
                "C-00042 Not accepted for 5 min, or arrived farther than 200 m from the site",
                "No active call, shown from the level of a block",
                "P-12 Free car", "P-12 Car on a call", "P-12 Car of a crew that asked for help", "P-12 Car out of service",
-               "Nearest free car of a waiting call", "SOS · P-12 Place of a crew's SOS" ])
-    expect(page.css(".map-legend li .map-marker[data-sign]").map { |sign| sign["data-sign"] })
-      .to eq(%w[ waiting going there odd idle ])
+               "Nearest free car of a waiting call", "SOS · P-12 Place of a crew's SOS",
+               # #278: the legend tells the mark of a call taken from a partner.
+               "00014177 Dashed frame: a call from a partner, at the place it gave, named by its number of the site or by the street" ])
+    expect(page.css(".map-legend li .map-marker[data-sign]").map { |sign| [ sign["data-sign"], sign["data-origin"] ] })
+      .to eq([ [ "waiting", nil ], [ "going", nil ], [ "there", nil ], [ "odd", nil ], [ "idle", nil ], %w[ waiting partner ] ])
   end
 
   # #168: the nearest free car of a waiting call is joined to its site.
