@@ -28,6 +28,9 @@ module BoardHelper
   # #167: the number of a site before its name; a crew's SOS has none.
   def site_number(site) = (tag.span(site.number, class: "site-number") if site)
 
+  # #293: what a call is, and its detail when it has one.
+  def call_words(call) = [ call.summary, call.detail ].compact_blank.join(", ")
+
   # The priority as the first words of a line.
   def priority_words(call) = t("board.priority", priority: enum_name(Call, :priority, call.priority))
 
