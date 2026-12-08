@@ -1,0 +1,26 @@
+- content_for(:title, "#{t('.title', name: @partner.name)} — Patrol Call System")
+-# PRT-07: the sites of ours on the list of a partner by site list, ticked.
+.page-heading
+  %h1= t(".title", name: @partner.name)
+  %p.note= t(".about")
+= form_with url: edit_partner_list_path(@partner), method: :get, class: "filters" do |form|
+  .field
+    = form.label :q, t("common.search")
+    %span.hint#q-hint= t("partner_lists.edit.search_hint")
+    = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" }
+  = form.submit t("common.search"), class: "button button-secondary"
+= form_with url: partner_list_path(@partner), method: :patch, class: "site-choice" do |form|
+  %p.count= t(".on_list", count: @partner.site_shares.count)
+  = hidden_field_tag "site_ids[]", "", id: nil
+  %ul.choice-list
+    - listed = @partner.site_shares.pluck(:guarded_site_id)
+    - @sites.each do |site|
+      %li
+        %label.field-checkbox
+          = check_box_tag "site_ids[]", site.id, listed.include?(site.id), id: "site_#{site.id}"
+          %span.field-text
+            %strong #{site.number} #{site.name}
+            %span.hint= site.address.full_address
+  .panel-bar
+    = form.submit t(".save"), class: "button"
+    = link_to t(".cancel"), partners_path(partner: @partner.id, part: "give"), class: "button button-secondary"

@@ -8,6 +8,7 @@ lv:
         one: "Glabā tik ilgi kā izsaukumus: %{count} mēnesi"
         other: "Glabā tik ilgi kā izsaukumus: %{count} mēnešus"
       system: Sistēma
+      partner: Partneris
       from: No
       to: Līdz
       day_hint: Diena, Rīgas laikā

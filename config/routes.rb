@@ -81,6 +81,11 @@ Rails.application.routes.draw do
   resources :external_systems, path: "external-systems", except: :show do
     post :key, on: :member
   end
+  # PRT-01 ... PRT-09: the partners, and the sites on the list of each.
+  resources :partners, except: :show do
+    post :key, on: :member
+    resource :list, only: %i[ edit update ], controller: "partner_lists"
+  end
   # EVT-06: the record of the exchange with the external systems.
   resources :exchange_records, path: "exchange", only: :index
   # STO-06, BR-13: the published map files, to signed-in users only, in the

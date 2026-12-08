@@ -1,0 +1,75 @@
+-#
+  PRT-01, PRT-09: a partner beside the list: its installation, cooperation,
+  the calls each side takes, its last message, the keys, and the rules that
+  do not meet. Our key and secret for it stand here once, after they are
+  issued; the bar offers Edit, Issue a new key, Make inactive or active, and
+  Delete for a partner that never exchanged with us (BR-9).
+%section.thing-panel{ aria: { labelledby: "thing-panel-title" } }
+  .panel-body
+    = render "panel_head", title: partner.name,
+      close: partners_path(request.query_parameters.except("partner", "ask", "part"))
+    = partner_tabs(partner, "partner")
+    %p.panel-place= t(".registration", number: partner.registration_number)
+    - partner.mismatches.each do |mismatch|
+      %p.mismatch{ role: "status" }
+        = outline_icon("exclamation-triangle", 16)
+        %span= mismatch
+    - if issued
+      %section.key-box{ aria: { labelledby: "key-box-title" } }
+        %h3#key-box-title= t(".new_key", name: partner.name)
+        - key = [ issued["key"], t("external_systems.panel.copy") ]
+        - secret = [ issued["secret"], t("external_systems.panel.copy_secret") ]
+        - { "partner-key" => key, "partner-secret" => secret }.each do |id, (value, copy)|
+          .key-copy{ data: { controller: "clipboard", clipboard_copied_text_value: t("external_systems.panel.copied"),
+                             clipboard_failed_text_value: t("external_systems.panel.not_copied") } }
+            .tracking-key-value
+              %code.secret{ id:, data: { clipboard_target: "source" } }= value
+              %button.button{ type: "button", data: { action: "clipboard#copy", clipboard_target: "button" } }= copy
+            %p.tracking-key-status{ role: "status", data: { clipboard_target: "status" } }
+        %p= t(".old_key")
+    %dl.details
+      %div
+        %dt= t(".installation")
+        %dd= partner.base_url
+      %div
+        %dt= t(".cooperation")
+        %dd
+          - if partner.site_list?
+            = t(".by_list", count: partner.site_shares.count)
+          - else
+            = enum_name(Partner, :cooperation, partner.cooperation)
+      %div
+        %dt= t(".takes_our_calls")
+        %dd= partner_takes_calls(partner)
+      %div
+        %dt= t(".we_take_its_calls")
+        %dd= t(".#{partner.accepts_calls? ? 'yes' : 'no'}")
+      %div
+        %dt= t(".last_message")
+        %dd= partner.last_message_at ? l(partner.last_message_at) : t(".none_yet")
+      %div
+        %dt= t(".keys")
+        %dd
+          = partner.inbound_key_issued_at ? t(".ours_issued", time: l(partner.inbound_key_issued_at)) : t(".ours_none")
+          = partner.outbound_entered_at ? t(".theirs_entered", time: l(partner.outbound_entered_at)) : t(".theirs_none")
+          = link_to t("external_systems.index.record"), exchange_records_path(partner: partner.id)
+  - if asked && !partner_exchanged?(partner)
+    .panel-ask{ role: "alert" }
+      %strong= t(".ask", name: partner.name)
+      %span= t(".removed")
+    .panel-bar
+      = link_to t(".keep"), partners_path(partner: partner.id), class: "button", data: { turbo_action: "replace" }
+      = button_to t(".delete"), partner_path(partner), method: :delete, class: "button button-danger",
+        form: { class: "panel-bar-end" }
+  - else
+    - exchanged = partner_exchanged?(partner)
+    .panel-bar
+      = link_to t("common.edit"), edit_partner_path(partner, part: "partner"), class: "button"
+      = button_to t(".issue"), key_partner_path(partner), class: "button button-secondary",
+        form: { data: { turbo: false } }
+      = button_to t(partner.active? ? ".make_inactive" : ".make_active"), partner_path(partner), method: :patch,
+        params: { partner: { active: partner.active? ? "0" : "1" } }, class: "button button-secondary",
+        form: { class: ("panel-bar-end" if exchanged) }
+      - unless exchanged
+        = link_to t("common.delete"), partners_path(partner: partner.id, ask: "delete"),
+          class: "button button-secondary panel-bar-end", data: { turbo_action: "replace" }

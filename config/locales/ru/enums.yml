@@ -73,6 +73,11 @@ ru:
       direction:
         received: Получен
         sent: Отправлен
+    # PRT-01: how a partner is given our sites.
+    partner:
+      cooperation:
+        site_list: По списку объектов
+        on_occurrence: По случаю
     patrol_car:
       district:
         centre: Центр

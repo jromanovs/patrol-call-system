@@ -1,0 +1,61 @@
+- content_for(:title, "#{t('.title')} — Patrol Call System")
+-#
+  PRT-01: the partners, with a partner, its form or our new key for it in
+  the panel beside the list. Turbo keeps no copy of the page that shows a
+  key, so Back never shows it again.
+- content_for :head do
+  = turbo_refreshes_with method: :morph, scroll: :preserve
+  - if @issued
+    = tag.meta(name: "turbo-cache-control", content: "no-cache")
+- forming = action_name.in?(%w[ new edit create update ])
+- searched = params.values_at(:q, :state).any?(&:present?)
+.panel-screen
+  .panel-list
+    .page-heading.panel-heading
+      %h1= t(".title")
+      = render "add_command", label: t(".new"), path: new_partner_path, open: forming
+    - if @partners.any? || searched
+      = form_with url: partners_path, method: :get, class: "filters", data: { controller: "auto-submit" } do |form|
+        = hidden_field_tag :partner, @shown&.id
+        .field
+          = form.label :q, t("common.search")
+          %span.hint#q-hint= t(".search_hint")
+          = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" },
+            data: { action: "input->auto-submit#submit" }
+        .field
+          = form.label :state, t(".state")
+          %span.hint#state-hint= t("common.any_or_one")
+          = form.select :state, Partner::STATES.map { |state| [ t(".states.#{state}"), state ] },
+            { include_blank: t("common.all"), selected: params[:state] },
+            aria: { describedby: "state-hint" }, data: { action: "change->auto-submit#submit" }
+    - if @partners.empty? && !searched
+      %p.empty-list= t(".empty")
+    - else
+      .list-summary
+        %p.count= t(".count", count: @partners.size)
+        - if searched
+          = link_to t("common.clear"), partners_path, class: "clear"
+    - if @partners.any?
+      %table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
+        %thead
+          %tr
+            %th= t(".name")
+            %th= t(".cooperation")
+            %th= t(".exchange")
+        %tbody
+          - @partners.each do |partner|
+            %tr{ aria: { current: ("true" if partner == @shown) } }
+              %td{ data: { label: t(".name") } }
+                = link_to partner.name,
+                  partners_path(request.query_parameters.except("partner", "ask", "part").merge(partner: partner.id)),
+                  class: "thing-link", data: { thing: partner.id, turbo_action: "replace" }
+                - unless partner.active?
+                  %span.status-label.status-inactive= t(".inactive")
+              %td{ data: { label: t(".cooperation") } }= enum_name(Partner, :cooperation, partner.cooperation)
+              %td{ data: { label: t(".exchange") } }= t(".exchanges.#{partner_exchange(partner)}")
+  %aside#thing-panel{ aria: { label: t(".panel") },
+    data: { controller: "thing-panel", thing_panel_thing_value: (forming ? "form" : @shown&.id) } }
+    - if forming
+      = render "form", partner: @partner
+    - elsif @shown
+      = render "partners/panel", partner: @shown, issued: @issued, asked: @asked

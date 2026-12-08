@@ -1,0 +1,125 @@
+# PRT-01 ... PRT-09: the partners, kept by an administrator.
+en:
+  partners:
+    index:
+      title: Partners
+      panel: Partner
+      new: New partner
+      search_hint: Part of the name or the registration number, 2 characters or more
+      state: State
+      states:
+        active: Active
+        inactive: Inactive
+      count:
+        one: "%{count} partner"
+        other: "%{count} partners"
+      empty: No partner yet. Add another security company with New partner; each of you then gives the other a key.
+      name: Name
+      cooperation: Cooperation
+      exchange: Exchange
+      inactive: Inactive
+      exchanges:
+        works: Works
+        waits: Waits for its key
+        stopped: Stopped
+    panel:
+      parts: Parts of the partner
+      part:
+        partner: Partner
+        give: We give
+        return: We return
+      registration: Reg. No. %{number}
+      new_key: "Our key and signing secret for %{name}. Give them to its administrator now: they are shown once"
+      old_key: The key and secret issued before stay valid until the partner's first message with these.
+      installation: Installation
+      cooperation: Cooperation
+      by_list:
+        one: "By site list: %{count} of our sites"
+        other: "By site list: %{count} of our sites"
+      takes_our_calls: Takes our calls
+      we_take_its_calls: We take its calls
+      "yes": "Yes"
+      "no": "No"
+      not_told: Not told yet
+      last_message: Last message
+      none_yet: None yet
+      keys: Keys
+      ours_issued: Ours issued %{time};
+      ours_none: Ours not issued;
+      theirs_entered: theirs entered %{time}.
+      theirs_none: theirs not entered.
+      issue: Issue a new key
+      make_inactive: Make inactive
+      make_active: Make active
+      ask: Delete the partner %{name}?
+      removed: Its record and keys are removed. This cannot be undone.
+      keep: Keep the partner
+      delete: Delete the partner
+    form:
+      new_title: New partner
+      edit_title: Edit %{name}
+      save: Save
+      create: Create partner
+      cancel: Cancel
+      hints:
+        name: 2 to 100 characters, e.g. Demo Security Two
+        registration_number: 11 digits, e.g. 40000000002
+        base_url: https:// and the address of the partner's installation
+        cooperation: "By site list: we give it a list of our sites. By occurrence: any site, call by call"
+        outbound_key_given: The key its installation issued for us; kept so the system can send it, never shown again. Empty keeps the one saved
+        outbound_secret_given: whsec_ and the secret its installation issued for us. Empty keeps the one saved
+        cities: The cities whose sites may be handed over, separated by commas; empty for any
+        accept_minutes: Warn when it has not accepted in so many minutes, 1 to 1440; empty for no warning
+        arrival_minutes: Warn when its crew has not arrived in so many minutes, 1 to 1440
+        completion_minutes: Warn when it has not completed in so many minutes, 1 to 1440
+        sites_kept_months: How long its sites stay after it is made inactive, 0 to 120 months
+      always_given: "Always given: the number of the site, its address and coordinates."
+      given_when_ticked: Given when ticked
+      on_its_list:
+        one: "%{count} site on its list"
+        other: "%{count} sites on its list"
+      choose_sites: Choose the sites
+      we_require: Before a call-out is completed we require
+      requires_arrival_position: Position at arrival
+      requires_photo: At least one photo
+      accepts_calls: We take calls from this partner
+      always_returned: "Always returned about a call we took: the status and time of each step, the crew's outcome, the reason of a refusal."
+      returned_when_ticked: Returned when ticked
+      never_given: The position of a car outside the call is never given.
+      shared_fields:
+        zone: Sensor zone
+        site_name: Site name and type
+        site_number: Site number
+        access_notes: Access notes
+        keyholder_phone: Key holder's phone
+        site_files: Site pictures
+        description_and_caller: Description, caller
+        client_name: Client name
+        contract_number: Contract number
+        company_and_dispatcher: Our name, dispatcher
+      returned_fields:
+        call_sign: Call sign of the car
+        crew_note: Crew's note
+        step_positions: Positions at arrival and at closing
+        track: Track of the car during the call-out
+        photos: Photos from the site, as copies of the files
+        crew_names: Names of the crew
+        forwarded_to: Company the call is handed further to
+    update:
+      updated: Partner saved
+    destroy:
+      deleted: Partner deleted
+  partner_lists:
+    edit:
+      title: Sites on the list of %{name}
+      about: A site ticked is sent to the partner's installation with the fields ticked under We give; a change of the site follows by itself; a site unticked becomes inactive there.
+      search_hint: Number, contract number, name, client or address, 2 characters or more
+      on_list:
+        one: "%{count} site on the list"
+        other: "%{count} sites on the list"
+      save: Save the list
+      cancel: Cancel
+    update:
+      saved:
+        one: "%{count} site on the list"
+        other: "%{count} sites on the list"
