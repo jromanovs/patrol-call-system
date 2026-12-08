@@ -555,6 +555,27 @@ components:
               accepted_at: { $ref: "#/components/schemas/Time" }
               arrived_at: { $ref: "#/components/schemas/Time" }
               released_at: { $ref: "#/components/schemas/Time" }
+        handovers:
+          description: The handovers of the call to partners, or the one it was taken with.
+          type: array
+          items:
+            type: object
+            properties:
+              number: { type: string }
+              partner: { type: string }
+              direction: { type: string, enum: [sent, received] }
+              status:
+                type: string
+                enum: [offered, accepted, rejected, withdrawn, recalled, on_scene, completed, failed]
+              offered_at: { $ref: "#/components/schemas/Time" }
+              accepted_at: { $ref: "#/components/schemas/Time" }
+              dispatched_at: { $ref: "#/components/schemas/Time" }
+              crew_accepted_at: { $ref: "#/components/schemas/Time" }
+              arrived_at: { $ref: "#/components/schemas/Time" }
+              completed_at: { $ref: "#/components/schemas/Time" }
+              ended_at: { $ref: "#/components/schemas/Time" }
+              result: { type: [string, "null"], enum: [carried_out, recalled, not_made, null] }
+              partner_result: { type: [string, "null"], enum: [carried_out, recalled, not_made, null] }
     CallList:
       type: object
       properties:

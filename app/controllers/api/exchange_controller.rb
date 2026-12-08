@@ -29,6 +29,15 @@ module Api
       answer(:unprocessable_content, "The message cannot be taken")
     end
 
+    # HND-16: a handover as this installation holds it, for the partner that
+    # disagrees about it.
+    def show
+      handover = @partner.handovers.find_by(number: params[:number].to_s)
+      return answer(:not_found, "No such handover") unless handover
+
+      render json: handover.slice(:number, :status, :reason, *HandoverSync::TIMES)
+    end
+
     # EVT-06: also a request refused before the action.
     def process_action(...)
       super.tap { record if @partner }
@@ -61,9 +70,7 @@ module Api
       data = message["data"].to_h
       case @type
       when "partner.rules", "site.shared", "site.withdrawn" then take_site_or_rules(data) && :ok
-      when "handover.offered" then HandoverMessage.receive(@partner, data)
-      when "handover.withdrawn" then HandoverMessage.withdrawn(@partner, data)
-      when *Handover::STEPS then HandoverMessage.step(@partner, @type, data)
+      when *HandoverMessage::TYPES then HandoverMessage.take(@partner, @type, data)
       else :unprocessable_content
       end
     end
@@ -80,7 +87,8 @@ module Api
 
     def record
       id = request.headers["webhook-id"]
-      @partner.exchange_records.create!(direction: :received, kind: "POST /exchange/v1/messages", status: response.status,
+      kind = request.get? ? "GET /exchange/v1/handovers" : "POST /exchange/v1/messages"
+      @partner.exchange_records.create!(direction: :received, kind:, status: response.status,
                                         reference: [ @type, id ].compact.join(", ").presence, at: Time.current,
                                         message_id: (id if response.status == 200 && !@again))
     end

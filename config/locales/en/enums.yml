@@ -92,6 +92,21 @@ en:
         on_scene: "On site"
         completed: "Completed"
         failed: "Not delivered"
+      result:
+        carried_out: "Carried out"
+        recalled: "Recalled"
+        not_made: "Not made"
+      partner_result:
+        carried_out: "Carried out"
+        recalled: "Recalled"
+        not_made: "Not made"
+      contractor_outcome:
+        false_alarm: "False alarm"
+        intrusion_confirmed: "Intrusion confirmed"
+        fire_confirmed: "Fire confirmed"
+        technical_fault: "Technical fault"
+        other: "Other"
+        help_given: "Help given"
     patrol_car:
       district:
         centre: Centre

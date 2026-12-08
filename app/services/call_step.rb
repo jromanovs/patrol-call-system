@@ -60,6 +60,9 @@ class CallStep
     change(:closed, @call.patrol_car) do |car|
       raise Refused, I18n.t("services.call_step.no_outcome") if outcome.blank?
       raise Refused, I18n.t("services.call_step.dispatcher_closes") if @user&.crew? && Setting.current.closed_by_dispatcher?
+      # HND-11: what the partner the call came from requires before the close.
+      missing = @call.handover_taken&.missing_for_close
+      raise Refused, missing if missing
 
       @call.update!(status: :closed, closed_at: Time.current, outcome:, closing_note: note.presence, closed_by: @user)
       # BR-31: a call a partner's crew served has no car of ours to free.

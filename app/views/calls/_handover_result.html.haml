@@ -1,0 +1,10 @@
+-# HND-15, BR-29: the result for us, suggested from the status; the partner's beside it.
+= form_with url: call_handover_result_path(call, handover), method: :patch, class: "handover-result",
+  data: { turbo_frame: "_top" } do |form|
+  = form.label :result, t("calls.handovers.for_us"), for: dom_id(handover, :result)
+  = form.select :result, enum_options(Handover, :result), { selected: handover.result || handover.suggested_result },
+    id: dom_id(handover, :result)
+  = form.submit t("calls.handovers.save"), class: "button button-secondary button-small"
+  - if handover.partner_result
+    %span.partner-result
+      = t("calls.handovers.partner_says", result: enum_name(Handover, :result, handover.partner_result))

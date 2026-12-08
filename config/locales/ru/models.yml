@@ -45,6 +45,14 @@ ru:
     handover:
       on_site: "Экипаж на объекте: выезд нельзя отозвать"
       no_reason: "Укажите, почему вызов отклонён"
+      overdue:
+        accept: "Не принят за %{minutes} мин"
+        arrive: "Не прибыл за %{minutes} мин"
+        complete: "Не завершён за %{minutes} мин"
+      missing:
+        arrival_position: "место прибытия"
+        photo: "фотографию"
+        sentence: "%{partner} требует %{missing}"
     guarded_site:
       kept_by_calls:
         one: С объектом связан %{count} вызов, поэтому удалить объект нельзя; вместо этого приостановите договор

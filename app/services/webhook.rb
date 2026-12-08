@@ -30,4 +30,15 @@ module Webhook
   rescue SystemCallError, IOError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError
     nil
   end
+
+  # HND-16: the status and the body of the answer, or nil when none came.
+  def get(url, headers)
+    uri = URI(url)
+    Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https", open_timeout: WAIT, read_timeout: WAIT) do |http|
+      answer = http.get(uri.request_uri, headers)
+      [ answer.code.to_i, answer.body ]
+    end
+  rescue SystemCallError, IOError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError
+    nil
+  end
 end

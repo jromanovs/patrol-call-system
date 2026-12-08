@@ -92,6 +92,21 @@ lv:
         on_scene: "Objektā"
         completed: "Pabeigts"
         failed: "Nav piegādāts"
+      result:
+        carried_out: "Izpildīts"
+        recalled: "Atsaukts"
+        not_made: "Nenotika"
+      partner_result:
+        carried_out: "Izpildīts"
+        recalled: "Atsaukts"
+        not_made: "Nenotika"
+      contractor_outcome:
+        false_alarm: "Viltus trauksme"
+        intrusion_confirmed: "Ielaušanās apstiprināta"
+        fire_confirmed: "Ugunsgrēks apstiprināts"
+        technical_fault: "Tehniska kļūme"
+        other: "Cits"
+        help_given: "Palīdzība sniegta"
     patrol_car:
       district:
         centre: Centrs

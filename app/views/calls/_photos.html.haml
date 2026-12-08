@@ -8,4 +8,4 @@
       %figure
         = link_to call_photo_path(call, photo), target: "_blank", rel: "noopener" do
           = image_tag call_photo_path(call, photo), alt: t(".alt", number: index + 1), loading: "lazy"
-        %figcaption #{l(photo.created_at, format: '%H:%M')} · #{photo.user.name}
+        %figcaption #{l(photo.created_at, format: '%H:%M')} · #{photo.author}

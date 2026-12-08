@@ -12,11 +12,12 @@ module Api
         filter = CallFilter.new(params.permit(*::CallsController::FILTERS))
         return invalid(filter) if filter.invalid?
 
-        @calls = filter.results.includes(*PEOPLE, :external_system, backups: :patrol_car)
+        @calls = filter.results.includes(*PEOPLE, :external_system, backups: :patrol_car, handovers: :partner)
       end
 
       def show
-        call = Call.includes(:guarded_site, :patrol_car, :external_system, *PEOPLE, backups: :patrol_car).find(params.expect(:id))
+        call = Call.includes(:guarded_site, :patrol_car, :external_system, *PEOPLE, backups: :patrol_car, handovers: :partner)
+                   .find(params.expect(:id))
         @call = Current.external_system ? own(call) : authorize(call)
       end
 

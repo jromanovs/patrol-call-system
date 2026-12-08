@@ -1,7 +1,9 @@
 -#
   HND-01, HND-03: the handovers of a call: to whom, or from whom, and where
   each stands; Withdraw while it can be withdrawn, Accept and Refuse while a
-  partner's offer waits.
+  partner's offer waits. HND-12: a period of the partner that has passed.
+  HND-15: in the panel, the result of an ended handover for us, beside what
+  the partner says.
 - handovers = (local_assigns[:handovers] || call.handovers).includes(:partner).order(:offered_at)
 - if handovers.any?
   %section.handovers{ aria: { label: t("calls.handovers.title") } }
@@ -9,8 +11,14 @@
       - handovers.each do |handover|
         %li
           %span= handover_words(handover)
+          - if (overdue = handover.overdue)
+            %span.handover-overdue
+              = outline_icon("exclamation-triangle", 18)
+              = overdue
           - if handover.sent? && handover.withdrawal
             = link_to t("calls.handovers.withdraw"), new_call_handover_withdrawal_path(call, handover),
               class: "button button-secondary button-small", data: { turbo_frame: "modal" }
           - elsif handover.received? && handover.offered?
             = render "calls/handover_answer", call: call
+          - if local_assigns[:results] && handover.suggested_result
+            = render "calls/handover_result", call: call, handover: handover

@@ -92,6 +92,21 @@ ru:
         on_scene: "На объекте"
         completed: "Завершено"
         failed: "Не доставлено"
+      result:
+        carried_out: "Выполнен"
+        recalled: "Отозван"
+        not_made: "Не было"
+      partner_result:
+        carried_out: "Выполнен"
+        recalled: "Отозван"
+        not_made: "Не было"
+      contractor_outcome:
+        false_alarm: "Ложная тревога"
+        intrusion_confirmed: "Проникновение подтверждено"
+        fire_confirmed: "Пожар подтверждён"
+        technical_fault: "Техническая неисправность"
+        other: "Другое"
+        help_given: "Помощь оказана"
     patrol_car:
       district:
         centre: Центр

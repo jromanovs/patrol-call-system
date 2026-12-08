@@ -63,6 +63,7 @@ ru:
       close: Закрыть
       cancel: Отменить
       send_another: Отправить ещё машину
+      own_car: "Своя машина"
       release: Освободить
     # #179: the screen of calls, its list and its summary.
     index:
@@ -195,6 +196,17 @@ ru:
       closed_by: "Закрыт, закрыл %{name}: %{outcome}"
       closed: "Закрыт: %{outcome}"
       cancelled_by: "Отменён, отменил: %{name}"
+      handed_over: "Передан партнёру %{partner}"
+      handed_over_by: "Передан партнёру %{partner}, передал %{name}"
+      partner_accepted: "Принял %{partner}"
+      partner_sent: "%{partner} отправил %{car}"
+      partner_sent_car: "%{partner} отправил машину"
+      arrived_from: "Прибыл, %{metres} м от объекта"
+      partner_closed: "Закрыл %{partner}"
+      partner_rejected: "Отклонил %{partner}"
+      partner_withdrawn: "Передача партнёру %{partner} отозвана"
+      partner_recalled: "Машина партнёра %{partner} отозвана"
+      partner_failed: "Не доставлено партнёру %{partner}"
       cancelled: Отменён
     summary:
       calls: Вызовы

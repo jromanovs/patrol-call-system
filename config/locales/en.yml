@@ -149,6 +149,7 @@ en:
               in_future: "cannot be in the future"
         call_photo:
           not_a_photo: "Photo must be a JPEG, PNG or WebP image of at most 5 MB"
+          one_source: "A photo comes from a crew user or with a handover"
         partner:
           attributes:
             registration_number:

@@ -68,6 +68,16 @@ class OutboundEvent < ApplicationRecord
     update!(attempts: attempts + 1, delivered_at: (now if taken), next_attempt_at: wait && now + wait,
             failed_at: (now unless taken || wait))
     partner.handovers.sent.find_by(number: body["number"])&.fail! if failed_at && kind == "handover.offered"
+    disagreed if status == 422
+  end
+
+  # HND-16: a message about a handover the partner refused; the two
+  # installations disagree about it.
+  def disagreed
+    return unless kind.start_with?("handover.") && kind != "handover.offered"
+
+    handover = partner.handovers.find_by(number: body["number"])
+    HandoverSyncJob.perform_later(handover) if handover
   end
 
   def refused?(status) = partner.present? && status.to_i.between?(400, 499) && [ 408, 429 ].exclude?(status)

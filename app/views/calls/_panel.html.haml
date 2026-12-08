@@ -19,7 +19,7 @@
     %strong #{enum_name(Call, :priority, call.priority)}.
     #{[ call.summary, call.detail ].compact_blank.join(', ')}.
     #{enum_name(Call, :status, call.status)}.
-  = render "calls/handovers", call: call
+  = render "calls/handovers", call: call, results: true
   %ol.call-steps
     - call_steps(call).each do |time, words|
       %li

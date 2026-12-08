@@ -11,7 +11,9 @@
 - elsif call.on_scene?
   = link_to t("calls.steps.close"), new_call_closing_path(call), class: "button button-small",
     data: { turbo_frame: "modal" }
--# UPD-14: a call that has its car can take further ones.
-- if call.status.in?(BackupStep::SERVED) && call.patrol_car
-  = link_to t("calls.steps.send_another"), new_call_backup_path(call), class: "button button-secondary button-small",
-    data: { turbo_frame: "modal" }
+-#
+  UPD-14: a call that has its car can take further ones; BR-26: one that a
+  partner serves takes an own car as a further one.
+- if call.status.in?(BackupStep::SERVED)
+  = link_to t(call.patrol_car ? "calls.steps.send_another" : "calls.steps.own_car"), new_call_backup_path(call),
+    class: "button button-secondary button-small", data: { turbo_frame: "modal" }

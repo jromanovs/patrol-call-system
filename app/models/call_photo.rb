@@ -8,10 +8,17 @@ class CallPhoto < ApplicationRecord
   LIMIT = 5.megabytes
 
   belongs_to :call
-  belongs_to :user
+  # HND-10: a copy of a partner's photo came with a handover, not from a crew of ours.
+  belongs_to :user, optional: true
+  belongs_to :handover, optional: true
   has_one_attached :image
 
   validate :photo_image
+  validate { errors.add(:base, :one_source) unless user.nil? ^ handover.nil? }
+
+  # HND-10: a photo of a crew of ours on a call taken from a partner goes
+  # back to it as a copy, by the rule.
+  after_create_commit -> { call.handover_taken&.tell_photo(self) }, if: -> { user && call.from_partner? }
 
   # Why a file is refused as a photo, also one too large to be read.
   def self.refusal = I18n.t("activerecord.errors.models.call_photo.not_a_photo")
@@ -19,6 +26,9 @@ class CallPhoto < ApplicationRecord
   # The name a photo is sent under ends as its checked kind, whatever the
   # phone called it.
   def extension = EXTENSIONS.fetch(image.content_type)
+
+  # Who took it: the crew user, or the partner a copy came from.
+  def author = user&.name || handover.partner.name
 
   private
 

@@ -39,6 +39,14 @@ en:
     handover:
       on_site: "The crew is on site: the call-out cannot be withdrawn"
       no_reason: "Say why the call is refused"
+      overdue:
+        accept: "Not accepted in %{minutes} min"
+        arrive: "Not arrived in %{minutes} min"
+        complete: "Not completed in %{minutes} min"
+      missing:
+        arrival_position: "the position of the arrival"
+        photo: "a photo"
+        sentence: "%{partner} requires %{missing}"
     guarded_site:
       kept_by_calls:
         one: Site has %{count} call and cannot be deleted; suspend the contract instead

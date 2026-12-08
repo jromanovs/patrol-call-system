@@ -5,7 +5,21 @@
 module HandoverMessage
   KINDS = { "AlarmCall" => "alarm", "ClientCall" => "client" }.freeze
 
+  # HND-09: the kinds of message about a handover an installation takes.
+  TYPES = [ "handover.offered", "handover.withdrawn", "handover.photo", "handover.forwarded", "handover.result",
+            *Handover::STEPS ].freeze
+
   module_function
+
+  def take(partner, type, data)
+    case type
+    when "handover.offered" then receive(partner, data)
+    when "handover.withdrawn" then withdrawn(partner, data)
+    when "handover.photo" then photo(partner, data)
+    when "handover.forwarded", "handover.result" then note(partner, type, data)
+    else step(partner, type, data)
+    end
+  end
 
   def offer(handover)
     call = handover.call
@@ -51,16 +65,69 @@ module HandoverMessage
     handover = partner.handovers.sent.find_by(number: data["number"].to_s) or return :unprocessable_content
     handover.update!(step_changes(handover, type, data))
     handover.call.follow_handovers
+    offer_outcome(handover) if handover.completed?
     :ok
   end
 
+  # HND-06: with each step what the contractor's rules return.
   def step_changes(handover, type, data)
     now = Time.current
     accepted = handover.offered? ? { status: :accepted, accepted_at: now } : {}
-    { "handover.accepted" => accepted, "handover.dispatched" => accepted.merge(dispatched_at: now),
-      "handover.crew_accepted" => { crew_accepted_at: now }, "handover.arrived" => { status: :on_scene, arrived_at: now },
-      "handover.completed" => { status: :completed, completed_at: now },
+    { "handover.accepted" => accepted,
+      "handover.dispatched" => accepted.merge(dispatched_at: now, **data.slice("call_sign", "crew_names").symbolize_keys),
+      "handover.crew_accepted" => { crew_accepted_at: now },
+      "handover.arrived" => { status: :on_scene, arrived_at: now, arrival_position: position_of(handover, data["arrival_position"]) },
+      "handover.completed" => completed_changes(handover, data).merge(completed_at: now),
       "handover.rejected" => { status: :rejected, ended_at: now, reason: data["reason"].to_s.presence } }.fetch(type)
+  end
+
+  def completed_changes(handover, data)
+    outcome = data["outcome"].to_s.presence_in(Call.outcomes.keys)
+    { status: :completed, contractor_outcome: outcome, contractor_note: data["note"].to_s.presence,
+      closing_position: position_of(handover, data["closing_position"]), track: (data["track"] if data["track"].is_a?(Array)) }
+  end
+
+  # A position the contractor's crew gave, with its distance from the site.
+  def position_of(handover, given)
+    return unless given.is_a?(Hash)
+
+    found = StepPosition.reported(given.symbolize_keys, handover.call.destination)
+    found.stringify_keys.compact if found[:latitude]
+  end
+
+  # BR-31: a call that has no own car is closed with the contractor's
+  # outcome offered, as a crew's report offers its own (#178).
+  def offer_outcome(handover)
+    call = handover.call
+    outcome = handover.contractor_outcome
+    return if call.patrol_car || !call.on_scene? || !call.outcome_choices.include?(outcome)
+
+    call.update!(reported_outcome: outcome, reported_note: handover.contractor_note, reported_at: Time.current)
+  end
+
+  # HND-10: a copy of a photo of the contractor's crew, checked as a photo of
+  # our own (BR-19).
+  def photo(partner, data)
+    handover = partner.handovers.sent.find_by(number: data["number"].to_s) or return :unprocessable_content
+    file = Base64.strict_decode64(data["file"].to_s)
+    type = data["content_type"].to_s
+    handover.call.photos.create!(handover:, image: { io: StringIO.new(file), filename: "photo#{CallPhoto::EXTENSIONS[type]}",
+                                                     content_type: type })
+    :ok
+  rescue ArgumentError
+    :unprocessable_content
+  end
+
+  # HND-14, HND-15: the further company the contractor handed the call over
+  # to, and the result the partner marked; neither changes a status.
+  def note(partner, type, data)
+    handover = partner.handovers.find_by(number: data["number"].to_s) or return :unprocessable_content
+    if type == "handover.forwarded"
+      handover.update!(forwarded_to: data["forwarded_to"].to_s.presence)
+    else
+      handover.update!(partner_result: data["result"].to_s.presence)
+    end
+    :ok
   end
 
   # HND-07: the principal withdrew; the contractor's call is cancelled and its

@@ -31,15 +31,59 @@ module CallScreenHelper
   end
 
   # DSP-02: the steps of a call with their times and who made each.
+  # HND-06: a call that follows its handovers has the partner's steps in
+  # place of those of an own car, in the order of their times.
   def call_steps(call)
-    car = call.serving
+    handovers = call.handovers.sent.includes(:partner, :sent_by)
     steps = [ [ call.received_at, received_words(call) ] ]
-    steps << [ call.dispatched_at, sent_words(call, car) ] if call.dispatched_at
-    steps << [ call.accepted_at, t("calls.panel_steps.accepted", car:) ] if call.accepted_at
-    steps << [ call.arrived_at, t("calls.panel_steps.arrived") ] if call.arrived_at
-    steps << [ call.reported_at, reported_words(call) ] if call.reported?
+    steps.concat(own_steps(call)) if call.patrol_car || handovers.none?(&:dispatched_at)
+    steps << [ call.reported_at, reported_words(call) ] if call.reported? && call.reported_by
+    handovers.each { |handover| steps.concat(handover_steps(handover)) }
     steps << [ call.closed_at, closed_words(call) ] if call.closed_at
-    steps
+    steps.sort_by(&:first)
+  end
+
+  def own_steps(call)
+    car = call.serving
+    [ ([ call.dispatched_at, sent_words(call, car) ] if call.dispatched_at),
+      ([ call.accepted_at, t("calls.panel_steps.accepted", car:) ] if call.accepted_at),
+      ([ call.arrived_at, t("calls.panel_steps.arrived") ] if call.arrived_at) ].compact
+  end
+
+  # HND-06: what the partner told of each step, with what its rules return.
+  def handover_steps(handover)
+    partner = handover.partner.name
+    car = handover.call_sign
+    distance = handover.arrival_position&.dig("distance")
+    [ [ handover.offered_at, handed_over_words(handover) ],
+      [ handover.accepted_at, t("calls.panel_steps.partner_accepted", partner:) ],
+      [ handover.dispatched_at, partner_sent_words(handover) ],
+      [ handover.crew_accepted_at, t("calls.panel_steps.accepted", car: car || partner) ],
+      [ handover.arrived_at, distance ? t("calls.panel_steps.arrived_from", metres: distance) : t("calls.panel_steps.arrived") ],
+      [ handover.completed_at, partner_closed_words(handover) ],
+      [ handover.ended_at, t("calls.panel_steps.partner_#{handover.status}", partner:, default: "") ] ]
+      .select { |time, words| time && words.present? }
+  end
+
+  def partner_sent_words(handover)
+    partner = handover.partner.name
+    return t("calls.panel_steps.partner_sent", partner:, car: handover.call_sign) if handover.call_sign
+
+    t("calls.panel_steps.partner_sent_car", partner:)
+  end
+
+  def handed_over_words(handover)
+    partner = handover.partner.name
+    return t("calls.panel_steps.handed_over_by", partner:, name: handover.sent_by.name) if handover.sent_by
+
+    t("calls.panel_steps.handed_over", partner:)
+  end
+
+  def partner_closed_words(handover)
+    outcome = handover.contractor_outcome
+    return t("calls.panel_steps.partner_closed", partner: handover.partner.name) unless outcome
+
+    t("calls.panel_steps.closed_by", name: handover.partner.name, outcome: enum_name(Call, :outcome, outcome))
   end
 
   # The time of a step, with its day when that is not the day of the call.
