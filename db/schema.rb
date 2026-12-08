@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -152,14 +152,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
   end
 
   create_table "exchange_records", force: :cascade do |t|
-    t.bigint "external_system_id", null: false
+    t.bigint "external_system_id"
     t.integer "direction", null: false
     t.string "kind", null: false
     t.integer "status"
     t.string "reference"
     t.datetime "at", null: false
+    t.bigint "partner_id"
+    t.string "message_id"
     t.index ["at"], name: "index_exchange_records_on_at"
     t.index ["external_system_id", "at"], name: "index_exchange_records_on_external_system_id_and_at"
+    t.index ["partner_id", "message_id"], name: "index_exchange_records_on_partner_id_and_message_id", unique: true, where: "(message_id IS NOT NULL)"
+    t.index ["partner_id"], name: "index_exchange_records_on_partner_id"
+    t.check_constraint "(external_system_id IS NULL) <> (partner_id IS NULL)", name: "exchange_records_one_party"
   end
 
   create_table "external_systems", force: :cascade do |t|
@@ -198,7 +203,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
   end
 
   create_table "outbound_events", force: :cascade do |t|
-    t.bigint "external_system_id", null: false
+    t.bigint "external_system_id"
     t.string "kind", null: false
     t.jsonb "body", null: false
     t.integer "attempts", default: 0, null: false
@@ -207,7 +212,59 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
     t.datetime "failed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "partner_id"
     t.index ["external_system_id", "id"], name: "index_outbound_events_on_external_system_id_and_id"
+    t.index ["partner_id"], name: "index_outbound_events_on_partner_id"
+    t.check_constraint "(external_system_id IS NULL) <> (partner_id IS NULL)", name: "outbound_events_one_party"
+  end
+
+  create_table "partner_sites", force: :cascade do |t|
+    t.bigint "partner_id", null: false
+    t.string "site_ref", limit: 20, null: false
+    t.string "address_text", null: false
+    t.decimal "latitude", precision: 9, scale: 6, null: false
+    t.decimal "longitude", precision: 9, scale: 6, null: false
+    t.jsonb "details", default: {}, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "received_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["partner_id", "site_ref"], name: "index_partner_sites_on_partner_id_and_site_ref", unique: true
+  end
+
+  create_table "partners", force: :cascade do |t|
+    t.string "name", limit: 100, null: false
+    t.string "registration_number", limit: 11, null: false
+    t.string "base_url", limit: 500, null: false
+    t.string "inbound_key_digest"
+    t.datetime "inbound_key_issued_at"
+    t.string "inbound_secret_seed"
+    t.string "previous_inbound_key_digest"
+    t.string "previous_inbound_secret_seed"
+    t.text "outbound_key_sealed"
+    t.text "outbound_secret_sealed"
+    t.datetime "outbound_entered_at"
+    t.boolean "active", default: true, null: false
+    t.datetime "inactive_since"
+    t.datetime "last_message_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "cooperation", default: 1, null: false
+    t.boolean "accepts_calls", default: false, null: false
+    t.string "shared_fields", default: [], null: false, array: true
+    t.string "returned_fields", default: [], null: false, array: true
+    t.string "cities", default: [], null: false, array: true
+    t.integer "accept_minutes"
+    t.integer "arrival_minutes"
+    t.integer "completion_minutes"
+    t.boolean "requires_arrival_position", default: false, null: false
+    t.boolean "requires_photo", default: false, null: false
+    t.integer "sites_kept_months", default: 0, null: false
+    t.jsonb "their_rules", default: {}, null: false
+    t.index "lower((name)::text)", name: "index_partners_on_lower_name", unique: true
+    t.index ["inbound_key_digest"], name: "index_partners_on_inbound_key_digest", unique: true
+    t.index ["previous_inbound_key_digest"], name: "index_partners_on_previous_inbound_key_digest", unique: true
+    t.index ["registration_number"], name: "index_partners_on_registration_number", unique: true
   end
 
   create_table "patrol_cars", force: :cascade do |t|
@@ -269,11 +326,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
   end
 
   create_table "site_files", force: :cascade do |t|
-    t.bigint "guarded_site_id", null: false
+    t.bigint "guarded_site_id"
     t.string "caption", limit: 100
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "partner_site_id"
     t.index ["guarded_site_id"], name: "index_site_files_on_guarded_site_id"
+    t.index ["partner_site_id"], name: "index_site_files_on_partner_site_id"
+    t.check_constraint "(guarded_site_id IS NULL) <> (partner_site_id IS NULL)", name: "site_files_one_site"
+  end
+
+  create_table "site_shares", force: :cascade do |t|
+    t.bigint "guarded_site_id", null: false
+    t.bigint "partner_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guarded_site_id"], name: "index_site_shares_on_guarded_site_id"
+    t.index ["partner_id", "guarded_site_id"], name: "index_site_shares_on_partner_id_and_guarded_site_id", unique: true
   end
 
   create_table "solid_errors", force: :cascade do |t|
@@ -356,11 +425,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
   add_foreign_key "calls", "users", column: "reported_by_id"
   add_foreign_key "car_positions", "patrol_cars"
   add_foreign_key "exchange_records", "external_systems"
+  add_foreign_key "exchange_records", "partners"
   add_foreign_key "guarded_sites", "addresses"
   add_foreign_key "outbound_events", "external_systems"
+  add_foreign_key "outbound_events", "partners"
+  add_foreign_key "partner_sites", "partners"
   add_foreign_key "push_subscriptions", "sessions"
   add_foreign_key "sessions", "users"
   add_foreign_key "site_files", "guarded_sites"
+  add_foreign_key "site_files", "partner_sites"
+  add_foreign_key "site_shares", "guarded_sites"
+  add_foreign_key "site_shares", "partners"
   add_foreign_key "solid_errors_occurrences", "solid_errors", column: "error_id"
   add_foreign_key "step_positions", "backups"
   add_foreign_key "step_positions", "calls"

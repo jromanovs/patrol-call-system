@@ -50,7 +50,7 @@
       - @records.each do |record|
         %tr
           %td.numeric{ data: { label: t(".time") } }= l(record.at, format: :seconds)
-          %td{ data: { label: t(".system") } }= record.external_system.name
+          %td{ data: { label: t(".system") } }= record.party.name
           %td{ data: { label: t(".way") } }= enum_name(ExchangeRecord, :direction, record.direction)
           %td.code{ data: { label: t(".what") } }= record.kind
           %td{ data: { label: t(".of_what") } }= record.reference || "-"

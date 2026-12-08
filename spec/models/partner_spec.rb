@@ -11,7 +11,7 @@ RSpec.describe Partner do
   it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
   it { is_expected.to allow_value("40000000002").for(:registration_number) }
   it { is_expected.not_to allow_value("4000000000", "400000000021", "4000000000A", nil).for(:registration_number) }
-  it { is_expected.to validate_uniqueness_of(:registration_number) }
+  it { is_expected.to validate_uniqueness_of(:registration_number).ignoring_case_sensitivity }
   it { is_expected.to define_enum_for(:cooperation).with_values(site_list: 0, on_occurrence: 1) }
 
   it "takes the address of an installation as https, and http of this computer on a local one (PRT-02)", :aggregate_failures do

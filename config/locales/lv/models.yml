@@ -25,6 +25,14 @@ lv:
         zero: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukumu; tā vietā padariet to neaktīvu
         one: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukums; tā vietā padariet to neaktīvu
         other: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukumi; tā vietā padariet to neaktīvu
+    partner:
+      kept: "Partnerim ir apmaiņa ar mums, to nevar dzēst; tā vietā padariet to neaktīvu"
+      we_require:
+        requires_arrival_position: "Mēs prasām atrašanās vietu ierodoties; tā noteikumi vietas neatgriež"
+        requires_photo: "Mēs prasām fotoattēlu; tā noteikumi fotoattēlus neatgriež"
+      it_requires:
+        requires_arrival_position: "Tas prasa atrašanās vietu ierodoties; mūsu noteikumi vietas neatgriež"
+        requires_photo: "Tas prasa fotoattēlu; mūsu noteikumi fotoattēlus neatgriež"
     guarded_site:
       kept_by_calls:
         zero: Objektu nevar dzēst, jo tam ir %{count} izsaukumu; tā vietā apturiet līgumu

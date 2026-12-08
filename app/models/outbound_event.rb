@@ -10,12 +10,15 @@ class OutboundEvent < ApplicationRecord
             "closed" => "call.closed", "cancelled" => "call.cancelled" }.freeze
   TIMES = %i[ received_at dispatched_at accepted_at arrived_at closed_at ].freeze
 
-  belongs_to :external_system
+  # PRT-05: a message goes to an external system or to a partner's installation.
+  belongs_to :external_system, optional: true
+  belongs_to :partner, optional: true
 
   validates :kind, :body, presence: true
+  validate { errors.add(:base, :one_party) unless external_system.nil? ^ partner.nil? }
 
   # The step of the call never waits for the recipient.
-  after_create_commit -> { OutboundEventJob.perform_later(self) }, if: -> { external_system.events_url }
+  after_create_commit -> { OutboundEventJob.perform_later(self) }, if: :sendable?
 
   def self.tell(call, kind)
     times = TIMES.to_h { |step| [ step.to_s, call.public_send(step)&.iso8601 ] }
@@ -26,7 +29,12 @@ class OutboundEvent < ApplicationRecord
 
   def payload = { "id" => id, "type" => kind, "timestamp" => created_at.iso8601, "data" => body }
 
-  def reference = "event #{id}, call #{body.dig('call', 'id')}"
+  def recipient = external_system || partner
+
+  def reference
+    about = body["call"] ? "call #{body.dig('call', 'id')}" : ("site #{body['site_ref']}" if body["site_ref"])
+    [ "event #{id}", about ].compact.join(", ")
+  end
 
   # One sending, recorded with its answer (EVT-06); a refused one queues the
   # next, and the last refused gives the event up.
@@ -35,16 +43,21 @@ class OutboundEvent < ApplicationRecord
 
     now = Time.current
     status = post(now)
-    external_system.exchange_records.create!(direction: :sent, kind:, status:, reference:, at: Time.current)
+    recipient.exchange_records.create!(direction: :sent, kind:, status:, reference:, at: Time.current)
     settle(status&.between?(200, 299), now)
     OutboundEventJob.set(wait_until: next_attempt_at).perform_later(self) if next_attempt_at
   end
 
   private
 
+  # EVT-02, PRT-05: signed with the secret of the system, or with the key and
+  # secret the partner gave.
   def post(now)
     text = payload.to_json
-    Webhook.post(external_system.events_url, Webhook.headers(external_system.signing_secret, "evt_#{id}", now, text), text)
+    return Webhook.post(external_system.events_url, Webhook.headers(external_system.signing_secret, "evt_#{id}", now, text), text) unless partner
+
+    headers = Webhook.headers(partner.outbound_secret, "evt_#{id}", now, text).merge("Authorization" => "Bearer #{partner.outbound_key}")
+    Webhook.post(partner.message_url, headers, text)
   end
 
   # EVT-03: taken, sent again after its wait, or given up after the last.
@@ -55,6 +68,9 @@ class OutboundEvent < ApplicationRecord
   end
 
   def sendable?
-    delivered_at.nil? && failed_at.nil? && external_system.active? && external_system.events_url && external_system.signing_secret
+    return false if delivered_at || failed_at
+    return partner.ready? if partner
+
+    external_system.active? && external_system.events_url.present? && external_system.signing_secret.present?
   end
 end

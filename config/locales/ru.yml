@@ -66,6 +66,13 @@ ru:
         received_at: "Время поступления"
         sensor_zone: "Зона датчика"
         status: "Статус"
+      partner:
+        name: "Название"
+        registration_number: "Регистрационный номер"
+        base_url: "Адрес его установки"
+        cooperation: "Сотрудничество"
+        outbound_key_given: "Ключ от партнёра"
+        outbound_secret_given: "Секрет подписи от партнёра"
       external_system:
         events_url: "Адрес для событий"
         name: "Название"
@@ -109,6 +116,8 @@ ru:
         role: "Роль"
     errors:
       messages:
+        # EVT-01, PRT-02: the address of another installation or program.
+        address: "должен начинаться с https:// и называть узел, не длиннее 500 знаков"
         # A phone refused by its form, in the words of the hint of its field (#194).
         phone: "нужно писать как + и от 8 до 15 цифр, напр., +37100000001"
         # #245: a contract number refused by its form, in the words of the hint of its field.
@@ -139,10 +148,12 @@ ru:
               in_future: "не может быть в будущем"
         call_photo:
           not_a_photo: "Фотография должна быть изображением JPEG, PNG или WebP размером не более 5 МБ"
-        external_system:
+        partner:
           attributes:
-            events_url:
-              address: "должен начинаться с https:// и называть узел, не длиннее 500 знаков"
+            registration_number:
+              eleven_digits: "должен состоять из 11 цифр"
+            outbound_secret_given:
+              whsec: "должен быть whsec_ и Base64 не меньше 24 байт"
         guarded_site:
           attributes:
             site_ref:
