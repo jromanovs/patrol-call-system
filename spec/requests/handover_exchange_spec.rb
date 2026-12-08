@@ -32,7 +32,7 @@ RSpec.describe "A handover between two installations" do
 
   def exchanged(&) = perform_enqueued_jobs(only: OutboundEventJob, &)
 
-  def hand_over = exchanged { Handover.offer(call, one, by: dispatcher) }
+  def hand_over = exchanged { Handover.offer(call, one) }
 
   def sent = one.handovers.sole.reload
 
@@ -95,14 +95,14 @@ RSpec.describe "A handover between two installations" do
       CallStep.new(call, dispatcher).dispatch(car)
       CallStep.new(call.reload, dispatcher).cancel("")
       other = create(:alarm_call, guarded_site: site)
-      exchanged { Handover.offer(other, one, by: dispatcher) }
+      exchanged { Handover.offer(other, one) }
 
       expect([ one.handovers.sole.status, other.reload.status ]).to eq(%w[ failed pending ])
     end
 
     it "takes the same handover once" do
       hand_over
-      exchanged { sent.send(:tell, "handover.offered", sent.offer_message) }
+      exchanged { sent.tell("handover.offered", HandoverMessage.offer(sent)) }
 
       expect(Call.where(origin: :partner).count).to eq(1)
     end
@@ -186,7 +186,7 @@ RSpec.describe "A handover between two installations" do
     hand_over
     three = create(:partner, :ready, name: "Demo Security Three")
     allow(Webhook).to receive(:post).and_return(200)
-    further = exchanged { Handover.offer(taken_call, three, by: dispatcher) }
+    further = exchanged { Handover.offer(taken_call, three) }
 
     expect(further).to have_attributes(parent: taken, direction: "sent", status: "offered")
   end
