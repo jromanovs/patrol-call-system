@@ -10,4 +10,5 @@
   = button_to t("calls.steps.arrived"), call_arrival_path(call), class: "button button-small",
     form: { data: { turbo_frame: "_top" } }
 = render "board/steps", call: call
+= render "calls/hand_over_link", call: call
 = render "board/changes", call: call
