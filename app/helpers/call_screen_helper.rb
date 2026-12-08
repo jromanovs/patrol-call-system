@@ -228,8 +228,8 @@ module CallScreenHelper
   # HND-03: the partner a call was taken from, and the number of its site there.
   def from_partner_words(call)
     partner = call.handover_taken&.partner&.name
-    ref = call.partner_site_ref
-    ref ? t("calls.handovers.from_with_site", partner:, site: ref) : t("calls.handovers.from", partner:)
+    number = call.partner_site_number
+    number ? t("calls.handovers.from_with_site", partner:, site: number) : t("calls.handovers.from", partner:)
   end
 
   # HND-01, HND-03: to whom or from whom, where it stands and since when.
