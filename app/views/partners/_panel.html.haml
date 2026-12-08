@@ -26,7 +26,8 @@
               %code.secret{ id:, data: { clipboard_target: "source" } }= value
               %button.button{ type: "button", data: { action: "clipboard#copy", clipboard_target: "button" } }= copy
             %p.tracking-key-status{ role: "status", data: { clipboard_target: "status" } }
-        %p= t(".old_key")
+        - if issued["replaced"]
+          %p= t(".old_key")
     %dl.details
       %div
         %dt= t(".installation")
