@@ -218,6 +218,19 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
       expect(lead.css(".handover-answer a, .handover-answer button").map { |action| action.text.squish }).to eq(%w[ Accept Refuse ])
     end
 
+    # #287: a site the partner gave no name is named by its address, once;
+    # beside it the contract number, as for a site of ours.
+    it "names a site without a name by its address once, with the contract number the rules give", :aggregate_failures do
+      Call.create!(type: "AlarmCall", origin: :partner, alarm_type: :intrusion, latitude: 56.9561, longitude: 24.1235,
+                   site_copy: { "address_text" => "Tērbatas iela 14, Rīga, LV-1011", "contract_number" => "D-2026-014" })
+          .tap { |taken| create(:handover, call: taken, partner: principal, direction: :received) }
+      get root_path
+      lead = page.at_css(".call-lead").text.squish
+
+      expect(lead.scan("Tērbatas iela 14, Rīga, LV-1011").size).to eq(1)
+      expect(lead).to include("D-2026-014")
+    end
+
     # BR-27: the reference of a site of the partner's list is for matching;
     # its people see the number only when the partner's rule gives it.
     it "names no number of a site of the partner's list that the partner's rule does not show" do
