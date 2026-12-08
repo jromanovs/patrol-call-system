@@ -218,6 +218,18 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
       expect(lead.css(".handover-answer a, .handover-answer button").map { |action| action.text.squish }).to eq(%w[ Accept Refuse ])
     end
 
+    # BR-27: the reference of a site of the partner's list is for matching;
+    # its people see the number only when the partner's rule gives it.
+    it "names no number of a site of the partner's list that the partner's rule does not show" do
+      listed = create(:partner_site, partner: principal, site_ref: "00014177", details: { "name" => "Demo Shop 14" })
+      Call.create!(type: "AlarmCall", origin: :partner, alarm_type: :intrusion, partner_site: listed,
+                   latitude: listed.latitude, longitude: listed.longitude)
+          .tap { |taken| create(:handover, call: taken, partner: principal, direction: :received) }
+      get root_path
+
+      expect(page.at_css(".call-lead .call-from-partner").text.squish).to eq("From Demo Security One")
+    end
+
     it "accepts, and refuses with a reason, which cancels the call", :aggregate_failures do
       post call_handover_acceptance_path(taken)
       expect(taken.handovers.sole.status).to eq("accepted")
