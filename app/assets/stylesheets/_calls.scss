@@ -804,3 +804,45 @@ a.figure:hover {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+// HND-12, BR-30: a period of the partner that has passed, said as a warning.
+.handover-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid $arrival-sent-border;
+  border-radius: 0.375rem;
+  background-color: $arrival-sent-fill;
+  color: $arrival-sent-text;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+// HND-15: the result for us, its button and what the partner says, in a line
+// that wraps.
+.handover-result {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
+    border: 1px solid $field-border;
+    border-radius: 0.375rem;
+    background-color: $surface;
+    color: $text;
+    font: inherit;
+  }
+
+  .partner-result {
+    color: $text-muted;
+  }
+}
