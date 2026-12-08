@@ -64,29 +64,29 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 
 ### 2.1 Classes
 
-- `GuardedSite` — Premises under a monitoring contract. Own attributes: 11.
+- `GuardedSite` — Premises under a monitoring contract. Own attributes: 12.
   - `SiteFile` — A picture of a site, its own or a partner's: a photo of the entrance or an approach scheme. Own attributes: 4.
   - `SiteShare` — A site of the installation on the list given to a partner. Own attributes: 2.
 - `PatrolCar` — Patrol car with its crew. Own attributes: 10.
 - `Address` — Building or land address from the State Address Register. Own attributes: 7.
-- `User` — Person who signs in and works with the system. Own attributes: 11.
-- `Call` — **Abstract** base for any call to the centre. Own attributes: 20.
+- `User` — Person who signs in and works with the system. Own attributes: 13.
+- `Call` — **Abstract** base for any call to the centre. Own attributes: 25.
   - `AlarmCall` — Call raised by the site's alarm system, **inherits** `Call`. Own attributes: 2.
   - `ClientCall` — Call made by the client by phone, **inherits** `Call`. Own attributes: 2.
   - `SosCall` — Call raised by a crew that asks for help, **inherits** `Call`. Own attributes: 9.
 - `Backup` — A further car sent to a call that has its car. Own attributes: 7.
 - `StepPosition` — Where the crew's phone was at a step of a call. Own attributes: 8.
-- `CallPhoto` — A photo the crew took on site of a call. Own attributes: 3.
+- `CallPhoto` — A photo the crew took on site of a call. Own attributes: 4.
 - `CarPosition` — A position of a patrol car from its position source. Own attributes: 6.
 - `Setting` — What the administrator sets for the whole system. Own attributes: 8.
 - `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 7.
 - `OutboundEvent` — A message the system sends to an external system or a partner. Own attributes: 8.
 - `ExchangeRecord` — One request of the exchange with an external system or a partner, received or sent. Own attributes: 8.
-- `Handover` — One call handed over to one partner, or taken from one. Own attributes: 14.
+- `Handover` — One call handed over to one partner, or taken from one. Own attributes: 25.
 - `Partner` — Another security company the installation exchanges calls with, in an installation of its own. Own attributes: 26.
 - `PartnerSite` — A site of a partner, kept apart from the installation's own sites. Own attributes: 8.
 
-Together: 18 object types stored in 18 database tables, 21 classes and 193 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 18 object types stored in 18 database tables, 21 classes and 201 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -173,6 +173,8 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 - `role` — enum `Role`, required. Default `dispatcher`. See 2.7. Example: `dispatcher`.
 - `patrol_car` — reference → `PatrolCar`. Required for the role `crew`, empty for every other role: the car whose calls the crew works. Example: `P-12`.
 - `password` — string, stored only as a hash. 12–72 characters, and not more than 72 bytes. Needed for sign-in with a password (AUTH-01).
+- `api_key_digest` — string, optional. Unique. The SHA-256 digest of the user's personal API key (USR-04). The key is long and random and shown once when issued; the key itself is not kept, a new one replaces the old at once, and making the user inactive or changing the password voids it (BR-13).
+- `api_key_issued_at` — datetime, optional. When the key was issued.
 - `google_uid` — string, optional. Unique. Identifier of the Google account, stored at the first sign-in with Google and cleared when the e-mail address changes (BR-15).
 - `active` — boolean, required. Default `true`. An inactive user cannot sign in (BR-13). Example: `true`.
 - `theme` — enum `Theme`, required. Default `system`. See 2.7. How the pages look for the user: `system` as the device asks, `light` or `dark` (USR-09). Example: `dark`.
@@ -278,6 +280,11 @@ Common attributes of `Call`:
 - `description` — text, optional. Up to 1000 characters.
 - `closing_note` — text, optional. Up to 1000 characters. What was noted when the call was closed (UPD-09). Example: `Sensor fault in zone 7`.
 - `cancellation_reason` — text, optional. Up to 1000 characters. Why the call was cancelled (UPD-10). Example: `Client called back`.
+- `closed_by` — reference → `User`, optional. Filled automatically with the signed-in user who closed the call (UPD-09).
+- `reported_outcome` — enum `Outcome`, optional. The outcome the crew reported while the dispatcher closes (CRW-13), or the one a partner's contractor returned for a call without an own car (HND-06); the last report is kept until the call is closed.
+- `reported_note` — text, optional. The note of that report.
+- `reported_at` — datetime, optional. Filled automatically at the report.
+- `reported_by` — reference → `User`, optional. The crew user who reported; empty for the report of a partner's contractor.
 - `registered_by` — reference → `User`; required for a call of the origin `user`, empty for one of the origin `system` or `partner` and for an `SosCall` sent by Traccar Client (BR-21). Filled automatically with the signed-in user when the call is registered.
 - `dispatched_by` — reference → `User`, optional. Filled automatically with the signed-in user at dispatch.
 - `origin` — enum `CallOrigin`, required. Where the call came from; set when it is registered and never changed (BR-24).
@@ -367,6 +374,8 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `GuardedSite` — `PatrolCar` (`* — *` through `Call`): Which cars have visited a site, and which sites a car has visited.
 - `User` — `Call` as the registering user (`0..1 — 0..*`): Every call records who registered it, except a crew's SOS sent by Traccar Client; one sent from the crew screen records the crew user.
 - `User` — `Call` as the dispatching user (`0..1 — 0..*`): A dispatched call records who dispatched the car.
+- `User` — `Call` as the reporting user (`0..1 — 0..*`): A call whose crew reported the result records the crew user who reported (CRW-13).
+- `User` — `Call` as the closing user (`0..1 — 0..*`): A closed call records who closed it (UPD-09).
 - `Call` — `StepPosition` (`1 — 0..*`): A call keeps where the phone of its car's crew was at its arrival and at its closing, and where that of each further car's crew was at its arrival, when the crew recorded them.
 - `Call` — `Backup` (`1 — 0..*`): A call keeps the further cars sent to it, each with the times of its steps (BR-22).
 - `PatrolCar` — `Backup` (`1 — 0..*`): A car is sent as a further car to many calls over time, to one at a time (BR-4).
@@ -374,7 +383,8 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `Backup` — `StepPosition` (`0..1 — 0..1`): The arrival of a further car keeps where its crew's phone was.
 - `User` — `StepPosition` (`1 — 0..*`): Every position records the crew user whose phone it was.
 - `Call` — `CallPhoto` (`1 — 0..*`): A call keeps the photos its crew took on site.
-- `User` — `CallPhoto` (`1 — 0..*`): Every photo records the crew user who sent it.
+- `User` — `CallPhoto` (`0..1 — 0..*`): Every photo a crew of ours took records the crew user who sent it.
+- `Handover` — `CallPhoto` (`0..1 — 0..*`): A copy of a partner's photo records the handover it came with, in place of a user (HND-10).
 - `PatrolCar` — `User` as its crew (`0..1 — 0..*`): A crew user belongs to exactly one car; a car can have several crew users, one per member or one shared.
 - `PatrolCar` — `CarPosition` (`1 — 0..*`): A car keeps the positions its phone sent for the period the administrator sets (TRK-05).
 - `PatrolCar` — `SosCall` as the car that asks (`1 — 0..*`): A crew's SOS records the car that raised it; a car has at most one active SOS at a time (BR-21).
@@ -400,6 +410,8 @@ erDiagram
     PATROL_CAR |o--o{ CALL : "serves"
     USER |o--o{ CALL : "registers"
     USER |o--o{ CALL : "dispatches"
+    USER |o--o{ CALL : "reports"
+    USER |o--o{ CALL : "closes"
     PATROL_CAR |o--o{ CALL : "asks for help by"
     USER |o--o{ CALL : "acknowledges"
     PATROL_CAR |o--o{ USER : "is crewed by"
@@ -537,11 +549,21 @@ erDiagram
         enum status
         bigint parent_id FK "nullable"
         datetime offered_at
+        datetime accepted_at "nullable"
+        datetime dispatched_at "nullable"
+        datetime crew_accepted_at "nullable"
+        datetime arrived_at "nullable"
+        datetime completed_at "nullable"
         datetime ended_at "nullable"
         text reason "nullable"
         bigint sent_by_id FK "nullable"
         string call_sign "nullable"
+        string crew_names "nullable"
+        string forwarded_to "nullable"
         enum contractor_outcome "nullable"
+        text contractor_note "nullable"
+        json arrival_position "nullable"
+        json closing_position "nullable"
         json track "nullable"
         enum result "nullable"
         enum partner_result "nullable"
@@ -551,11 +573,28 @@ erDiagram
         string registration_number UK
         string base_url
         string inbound_key_digest UK "nullable"
+        datetime inbound_key_issued_at "nullable"
+        string inbound_secret_seed "nullable"
+        string previous_inbound_key_digest "nullable"
+        string previous_inbound_secret_seed "nullable"
+        text outbound_key_sealed "nullable"
+        text outbound_secret_sealed "nullable"
+        datetime outbound_entered_at "nullable"
         enum cooperation
         boolean accepts_calls
         string_list shared_fields
         string_list returned_fields
+        string_list cities
+        int accept_minutes "nullable"
+        int arrival_minutes "nullable"
+        int completion_minutes "nullable"
+        boolean requires_arrival_position
+        boolean requires_photo
+        int sites_kept_months
+        json their_rules
         boolean active
+        datetime inactive_since "nullable"
+        datetime last_message_at "nullable"
     }
     USER {
         string email_address UK
@@ -564,10 +603,13 @@ erDiagram
         enum theme
         string locale "nullable"
         string password_digest
+        string api_key_digest UK "nullable"
+        datetime api_key_issued_at "nullable"
         string google_uid UK "nullable"
         bigint patrol_car_id FK "crew only"
         boolean active
         datetime last_signed_in_at
+        file avatar "nullable"
     }
     CALL {
         string type "AlarmCall | ClientCall | SosCall"
@@ -589,13 +631,20 @@ erDiagram
         text description
         text closing_note
         text cancellation_reason
+        bigint closed_by_id FK "nullable"
+        enum reported_outcome "nullable"
+        text reported_note "nullable"
+        datetime reported_at "nullable"
+        bigint reported_by_id FK "nullable"
+        bigint partner_site_id FK "partner"
+        json site_copy "partner"
         enum alarm_type "AlarmCall"
         int sensor_zone "AlarmCall"
         string caller_name "ClientCall"
         string caller_phone "ClientCall"
         bigint raised_by_id FK "SosCall"
-        decimal latitude "SosCall"
-        decimal longitude "SosCall"
+        decimal latitude "SosCall, partner"
+        decimal longitude "SosCall, partner"
         int accuracy "SosCall"
         int signals "SosCall"
         datetime signalled_at "SosCall"
