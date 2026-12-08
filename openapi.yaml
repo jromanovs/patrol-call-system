@@ -1,0 +1,650 @@
+openapi: 3.1.0
+info:
+  title: Patrol Call System API
+  version: "1"
+  description: >-
+    The API of the monitoring centre (SPECIFICATION.md, 4.2). JSON in and out, in English.
+    Every request carries the personal API key of an active user, or the key of an active
+    external system, as `Authorization: Bearer <key>`. The key of an external system registers
+    calls, reads the calls it registered and reads its events; anything else gets 403. PUT does
+    what PATCH does. Times are ISO 8601 in Riga time.
+servers:
+  - url: /
+security:
+  - key: []
+paths:
+  /api/v1/sites:
+    get:
+      summary: The guarded sites, with the search, filters and order of the site list (API-01)
+      operationId: listSites
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Text of 2 characters or more }
+        - { name: site_type, in: query, schema: { $ref: "#/components/schemas/SiteType" } }
+        - { name: district, in: query, schema: { $ref: "#/components/schemas/District" } }
+        - { name: contract_status, in: query, schema: { type: string, enum: [active, suspended] } }
+        - { $ref: "#/components/parameters/sort" }
+        - { $ref: "#/components/parameters/direction" }
+      responses:
+        "200": { description: The sites found, content: { application/json: { schema: { $ref: "#/components/schemas/SiteList" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    post:
+      summary: Register a site (API-03, ADD-01)
+      operationId: createSite
+      requestBody: { $ref: "#/components/requestBodies/Site" }
+      responses:
+        "201": { description: The site registered, content: { application/json: { schema: { $ref: "#/components/schemas/Site" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/sites/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    get:
+      summary: One site with its address and coordinates (API-02)
+      operationId: showSite
+      responses:
+        "200": { description: The site, content: { application/json: { schema: { $ref: "#/components/schemas/Site" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    patch:
+      summary: Change a site (API-04, UPD-01)
+      operationId: updateSite
+      requestBody: { $ref: "#/components/requestBodies/Site" }
+      responses:
+        "200": { description: The site changed, content: { application/json: { schema: { $ref: "#/components/schemas/Site" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    delete:
+      summary: Delete a site without calls (API-05, BR-9)
+      operationId: deleteSite
+      responses:
+        "204": { description: The site deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/patrol_cars:
+    get:
+      summary: The patrol cars, with the search, filters and order of the car list (API-01)
+      operationId: listCars
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Text of 2 characters or more }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/CarStatus" } }
+        - { name: district, in: query, schema: { $ref: "#/components/schemas/District" } }
+        - { $ref: "#/components/parameters/sort" }
+        - { $ref: "#/components/parameters/direction" }
+      responses:
+        "200": { description: The cars found, content: { application/json: { schema: { $ref: "#/components/schemas/CarList" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    post:
+      summary: Register a car (API-03, ADD-03)
+      operationId: createCar
+      requestBody: { $ref: "#/components/requestBodies/Car" }
+      responses:
+        "201": { description: The car registered, content: { application/json: { schema: { $ref: "#/components/schemas/PatrolCar" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/patrol_cars/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    get:
+      summary: One car (API-02)
+      operationId: showCar
+      responses:
+        "200": { description: The car, content: { application/json: { schema: { $ref: "#/components/schemas/PatrolCar" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    patch:
+      summary: Change a car (API-04, UPD-03)
+      operationId: updateCar
+      requestBody: { $ref: "#/components/requestBodies/Car" }
+      responses:
+        "200": { description: The car changed, content: { application/json: { schema: { $ref: "#/components/schemas/PatrolCar" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    delete:
+      summary: Delete a car without calls, crew or kept positions (API-05, BR-9)
+      operationId: deleteCar
+      responses:
+        "204": { description: The car deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls:
+    get:
+      summary: The calls, with the filters and order of the call list (API-01, FLT-01 ... FLT-03, SRT-01)
+      operationId: listCalls
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Text of 2 characters or more }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/CallStatus" } }
+        - { name: "priority[]", in: query, schema: { type: array, items: { $ref: "#/components/schemas/Priority" } } }
+        - { name: "kind[]", in: query, schema: { type: array, items: { type: string, enum: [alarm, client, sos] } } }
+        - { name: "origin[]", in: query, schema: { type: array, items: { $ref: "#/components/schemas/CallOrigin" } } }
+        - { name: "district[]", in: query, schema: { type: array, items: { $ref: "#/components/schemas/District" } } }
+        - { name: "outcome[]", in: query, schema: { type: array, items: { $ref: "#/components/schemas/Outcome" } } }
+        - { name: site_id, in: query, schema: { type: integer } }
+        - { name: car_id, in: query, schema: { type: integer } }
+        - { name: period, in: query, schema: { type: string, enum: [today, week, month, all] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { $ref: "#/components/parameters/sort" }
+        - { $ref: "#/components/parameters/direction" }
+      responses:
+        "200": { description: The calls found, content: { application/json: { schema: { $ref: "#/components/schemas/CallList" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    post:
+      summary: Register an alarm or a client call (API-03, ADD-05, ADD-07, EXT-02, EXT-03)
+      description: >-
+        The user or the external system of the key registers the call. An external system names
+        the site by `site_ref`, gives the number of the alarm as `external_id`, and gets 200 with
+        the call registered before when it sends that number again (BR-25).
+      operationId: createCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CallFields" }
+      responses:
+        "200": { description: The call registered before for this number of the alarm, content: { application/json: { schema: { $ref: "#/components/schemas/Call" } } } }
+        "201": { description: The call registered, content: { application/json: { schema: { $ref: "#/components/schemas/Call" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    get:
+      summary: One call with its site, car, steps and times (API-02); an external system reads the calls it registered
+      operationId: showCall
+      responses:
+        "200": { description: The call, content: { application/json: { schema: { $ref: "#/components/schemas/Call" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    patch:
+      summary: Change an active call (API-04, BR-7)
+      operationId: updateCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CallFields" }
+      responses:
+        "200": { description: The call changed, content: { application/json: { schema: { $ref: "#/components/schemas/Call" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+    delete:
+      summary: Delete a finished call past its period, by a supervisor or an administrator (API-05, BR-8, BR-23)
+      operationId: deleteCall
+      responses:
+        "204": { description: The call deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls/{id}/dispatch:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    post:
+      summary: Send a car (API-06, UPD-06, UPD-07)
+      operationId: dispatchCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patrol_car_id]
+              properties:
+                patrol_car_id: { type: integer }
+      responses:
+        "200": { $ref: "#/components/responses/Stepped" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The car is not available, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls/{id}/accept:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    post:
+      summary: The crew accepts the call (API-06, UPD-12)
+      operationId: acceptCall
+      responses:
+        "200": { $ref: "#/components/responses/Stepped" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls/{id}/arrival:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    post:
+      summary: The crew arrives (API-06, UPD-08); a crew sends where its phone is (CRW-07)
+      operationId: arriveAtCall
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Position" }
+      responses:
+        "200": { $ref: "#/components/responses/Stepped" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls/{id}/close:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    post:
+      summary: Close the call with an outcome (API-06, UPD-09)
+      operationId: closeCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/Position" }
+                - type: object
+                  required: [outcome]
+                  properties:
+                    outcome: { $ref: "#/components/schemas/Outcome" }
+                    note: { type: string, maxLength: 1000 }
+      responses:
+        "200": { $ref: "#/components/responses/Stepped" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/calls/{id}/cancel:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+    post:
+      summary: Cancel the call (API-06, UPD-10)
+      operationId: cancelCall
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        "200": { $ref: "#/components/responses/Stepped" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/statistics:
+    get:
+      summary: The statistics of the calls of a period and the filters of the call list (API-07, CALC-01 ... CALC-04)
+      operationId: showStatistics
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: top, in: query, schema: { type: integer }, description: The N of CALC-04 }
+      responses:
+        "200": { description: The statistics, content: { application/json: { schema: { $ref: "#/components/schemas/Statistics" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/addresses:
+    get:
+      summary: Up to 10 addresses of the register (API-09, FLT-07)
+      operationId: listAddresses
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 3 } }
+      responses:
+        "200": { description: The addresses found, content: { application/json: { schema: { $ref: "#/components/schemas/AddressList" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/events:
+    get:
+      summary: The events of the external system of the key after a number (EVT-05)
+      operationId: listEvents
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0 }, description: The number of the last event the system has; 0 or none for all }
+      responses:
+        "200": { description: 100 later events at most, content: { application/json: { schema: { $ref: "#/components/schemas/EventList" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { $ref: "#/components/responses/TooMany" }
+components:
+  securitySchemes:
+    key:
+      type: http
+      scheme: bearer
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: integer } }
+    sort: { name: sort, in: query, schema: { type: string }, description: A column of the list }
+    direction: { name: direction, in: query, schema: { type: string, enum: [asc, desc] } }
+  requestBodies:
+    Site:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/SiteFields" }
+    Car:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/CarFields" }
+  responses:
+    Stepped: { description: The call in its new status, content: { application/json: { schema: { $ref: "#/components/schemas/Call" } } } }
+    BadRequest: { description: A field missing, or a body that is not JSON, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unauthorized: { description: No key of an active user or external system, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Not allowed for the role of the user, or for an external system, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such record, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Invalid: { description: Wrong data, the messages of each field, content: { application/json: { schema: { $ref: "#/components/schemas/Errors" } } } }
+    Refused: { description: A step or a deletion the rules refuse, with the reason, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    TooMany: { description: More than 60 requests within a minute with the key of an external system (BR-33), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+    Errors:
+      type: object
+      properties:
+        errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+    District: { type: string, enum: [centre, north, south, east, west] }
+    SiteType: { type: string, enum: [apartment, house, office, shop, warehouse] }
+    CarStatus: { type: string, enum: [available, dispatched, on_scene, out_of_service] }
+    CallStatus: { type: string, enum: [pending, dispatched, accepted, on_scene, closed, cancelled] }
+    CallOrigin: { type: string, enum: [user, system, partner, crew] }
+    Priority: { type: string, enum: [low, normal, high, critical] }
+    Outcome: { type: string, enum: [false_alarm, intrusion_confirmed, fire_confirmed, technical_fault, other, help_given] }
+    AlarmType: { type: string, enum: [intrusion, fire, panic, tamper, power_failure] }
+    Time: { type: [string, "null"], format: date-time }
+    SiteFields:
+      type: object
+      properties:
+        number: { type: string, maxLength: 20 }
+        site_ref: { type: [string, "null"], maxLength: 20 }
+        contract_number: { type: string, pattern: "^C-[0-9]{5}$" }
+        name: { type: string, minLength: 2, maxLength: 100 }
+        client_name: { type: string, minLength: 2, maxLength: 100 }
+        address_id: { type: integer }
+        site_type: { $ref: "#/components/schemas/SiteType" }
+        district: { $ref: "#/components/schemas/District" }
+        contract_status: { type: string, enum: [active, suspended] }
+        keyholder_phone: { type: string }
+        contract_start_date: { type: string, format: date }
+        access_notes: { type: [string, "null"], maxLength: 500 }
+    Site:
+      type: object
+      properties:
+        id: { type: integer }
+        number: { type: string }
+        site_ref: { type: [string, "null"] }
+        contract_number: { type: string }
+        name: { type: string }
+        client_name: { type: string }
+        site_type: { $ref: "#/components/schemas/SiteType" }
+        district: { $ref: "#/components/schemas/District" }
+        contract_status: { type: string, enum: [active, suspended] }
+        keyholder_phone: { type: string }
+        contract_start_date: { type: string, format: date }
+        access_notes: { type: [string, "null"] }
+        address:
+          type: object
+          properties:
+            code: { type: integer }
+            full_address: { type: string }
+            postal_code: { type: [string, "null"] }
+            status: { type: string, enum: [existing, deleted, erroneous] }
+            latitude: { type: number }
+            longitude: { type: number }
+    SiteList:
+      type: object
+      properties:
+        count: { type: integer }
+        sites: { type: array, items: { $ref: "#/components/schemas/Site" } }
+    CarFields:
+      type: object
+      properties:
+        call_sign: { type: string, pattern: "^[A-Z]{1,3}-[0-9]{1,3}$" }
+        plate_number: { type: string }
+        model: { type: string, minLength: 2, maxLength: 50 }
+        crew_size: { type: integer, minimum: 1, maximum: 4 }
+        district: { $ref: "#/components/schemas/District" }
+        status: { $ref: "#/components/schemas/CarStatus" }
+    PatrolCar:
+      type: object
+      properties:
+        id: { type: integer }
+        call_sign: { type: string }
+        plate_number: { type: string }
+        model: { type: string }
+        crew_size: { type: integer }
+        district: { $ref: "#/components/schemas/District" }
+        status: { $ref: "#/components/schemas/CarStatus" }
+    CarList:
+      type: object
+      properties:
+        count: { type: integer }
+        patrol_cars: { type: array, items: { $ref: "#/components/schemas/PatrolCar" } }
+    CallFields:
+      type: object
+      description: >-
+        A user names the site by `guarded_site_id`; an external system by `site_ref`, with
+        `external_id`. Status, car, steps, outcome and origin are never taken from the body.
+      properties:
+        kind: { type: string, enum: [alarm, client], default: alarm }
+        guarded_site_id: { type: integer }
+        site_ref: { type: string }
+        external_id: { type: string, maxLength: 100 }
+        received_at: { type: string, format: date-time }
+        priority: { $ref: "#/components/schemas/Priority" }
+        description: { type: string, maxLength: 1000 }
+        alarm_type: { $ref: "#/components/schemas/AlarmType" }
+        sensor_zone: { type: integer, minimum: 1, maximum: 99 }
+        caller_name: { type: string, minLength: 2, maxLength: 100 }
+        caller_phone: { type: string }
+    Position:
+      type: object
+      description: Where the phone of a crew is, sent by a crew user only (CRW-07)
+      properties:
+        latitude: { type: number }
+        longitude: { type: number }
+        accuracy: { type: integer }
+    CarOfCall:
+      type: [object, "null"]
+      properties:
+        id: { type: integer }
+        call_sign: { type: string }
+    Call:
+      type: object
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [alarm, client, sos] }
+        origin: { $ref: "#/components/schemas/CallOrigin" }
+        external_system: { type: [string, "null"], description: The name of the external system that registered the call }
+        external_id: { type: [string, "null"] }
+        priority: { $ref: "#/components/schemas/Priority" }
+        status: { $ref: "#/components/schemas/CallStatus" }
+        outcome: { type: [string, "null"] }
+        alarm_type: { type: [string, "null"] }
+        sensor_zone: { type: [integer, "null"] }
+        caller_name: { type: [string, "null"] }
+        caller_phone: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        closing_note: { type: [string, "null"] }
+        cancellation_reason: { type: [string, "null"] }
+        site:
+          type: [object, "null"]
+          properties:
+            id: { type: integer }
+            number: { type: string }
+            name: { type: string }
+            contract_number: { type: string }
+        car: { $ref: "#/components/schemas/CarOfCall" }
+        received_at: { $ref: "#/components/schemas/Time" }
+        dispatched_at: { $ref: "#/components/schemas/Time" }
+        accepted_at: { $ref: "#/components/schemas/Time" }
+        arrived_at: { $ref: "#/components/schemas/Time" }
+        closed_at: { $ref: "#/components/schemas/Time" }
+        response_minutes: { type: [number, "null"] }
+        handling_minutes: { type: integer }
+        registered_by: { type: [string, "null"] }
+        dispatched_by: { type: [string, "null"] }
+        raised_by: { $ref: "#/components/schemas/CarOfCall" }
+        place:
+          type: [object, "null"]
+          properties:
+            latitude: { type: number }
+            longitude: { type: number }
+            accuracy: { type: [integer, "null"] }
+            placed_at: { $ref: "#/components/schemas/Time" }
+        signals: { type: [integer, "null"] }
+        signalled_at: { $ref: "#/components/schemas/Time" }
+        acknowledged_at: { $ref: "#/components/schemas/Time" }
+        acknowledged_by: { type: [string, "null"] }
+        backups:
+          type: array
+          items:
+            type: object
+            properties:
+              car: { $ref: "#/components/schemas/CarOfCall" }
+              sent_at: { $ref: "#/components/schemas/Time" }
+              accepted_at: { $ref: "#/components/schemas/Time" }
+              arrived_at: { $ref: "#/components/schemas/Time" }
+              released_at: { $ref: "#/components/schemas/Time" }
+    CallList:
+      type: object
+      properties:
+        count: { type: integer }
+        calls: { type: array, items: { $ref: "#/components/schemas/Call" } }
+    Statistics:
+      type: object
+      properties:
+        period:
+          type: object
+          properties:
+            from: { type: [string, "null"], format: date }
+            to: { type: [string, "null"], format: date }
+        total: { type: integer }
+        by_status: { type: object, additionalProperties: { type: integer } }
+        by_outcome: { type: object, additionalProperties: { type: integer } }
+        response:
+          type: object
+          properties:
+            arrivals: { type: integer }
+            average: { type: [number, "null"] }
+            by_priority: { type: object, additionalProperties: { type: object } }
+            by_car:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  call_sign: { type: string }
+                  arrivals: { type: integer }
+                  average: { type: [number, "null"] }
+        acceptance:
+          type: object
+          properties:
+            accepted: { type: integer }
+            average: { type: [number, "null"] }
+        false_alarms:
+          type: object
+          properties:
+            count: { type: integer }
+            closed: { type: integer }
+            share: { type: [number, "null"] }
+        false_alarm_sites:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string }
+              contract_number: { type: string }
+              count: { type: integer }
+    AddressList:
+      type: object
+      properties:
+        count: { type: integer }
+        addresses:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: integer }
+              full_address: { type: string }
+              postal_code: { type: [string, "null"] }
+              latitude: { type: number }
+              longitude: { type: number }
+    Event:
+      type: object
+      description: The body of an event, as it is also sent to the address of the system, signed as Standard Webhooks (EVT-01, EVT-02)
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [call.created, call.dispatched, call.accepted, call.arrived, call.closed, call.cancelled] }
+        timestamp: { type: string, format: date-time }
+        data:
+          type: object
+          properties:
+            call:
+              type: object
+              properties:
+                id: { type: integer }
+                external_id: { type: string }
+                status: { $ref: "#/components/schemas/CallStatus" }
+                car: { type: [string, "null"] }
+                outcome: { type: [string, "null"] }
+                received_at: { $ref: "#/components/schemas/Time" }
+                dispatched_at: { $ref: "#/components/schemas/Time" }
+                accepted_at: { $ref: "#/components/schemas/Time" }
+                arrived_at: { $ref: "#/components/schemas/Time" }
+                closed_at: { $ref: "#/components/schemas/Time" }
+    EventList:
+      type: object
+      properties:
+        events: { type: array, items: { $ref: "#/components/schemas/Event" } }
+        after: { type: integer, description: The number to ask from next }
