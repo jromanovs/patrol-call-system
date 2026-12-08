@@ -23,27 +23,31 @@
           = form.label :auto_dispatch, t(".auto_dispatch")
           %span.hint#auto-dispatch-state= t(".auto_dispatch_#{@setting.auto_dispatch? ? 'on' : 'off'}")
       = form.submit t(".save_setting"), class: "button button-secondary button-small"
-    = form_with url: external_systems_path, method: :get, class: "filters",
-      data: { controller: "auto-submit" } do |form|
-      = hidden_field_tag :system, @shown&.id
-      .field
-        = form.label :q, t("common.search")
-        %span.hint#q-hint= t(".search_hint")
-        = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" },
-          data: { action: "input->auto-submit#submit" }
-      .field
-        = form.label :state, t(".state")
-        %span.hint#state-hint= t("common.any_or_one")
-        = form.select :state, ExternalSystem::STATES.map { |state| [ t(".states.#{state}"), state ] },
-          { include_blank: t("common.all"), selected: params[:state] },
-          aria: { describedby: "state-hint" }, data: { action: "change->auto-submit#submit" }
-    .list-summary
-      %p.count= t(".count", count: @systems.size)
-      - if params.values_at(:q, :state).any?(&:present?)
-        = link_to t("common.clear"), external_systems_path, class: "clear"
-    - if @systems.empty? && params.values_at(:q, :state).none?(&:present?)
+    - searched = params.values_at(:q, :state).any?(&:present?)
+    -# Before the first system there is nothing to search: what to do comes first.
+    - if @systems.any? || searched
+      = form_with url: external_systems_path, method: :get, class: "filters",
+        data: { controller: "auto-submit" } do |form|
+        = hidden_field_tag :system, @shown&.id
+        .field
+          = form.label :q, t("common.search")
+          %span.hint#q-hint= t(".search_hint")
+          = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" },
+            data: { action: "input->auto-submit#submit" }
+        .field
+          = form.label :state, t(".state")
+          %span.hint#state-hint= t("common.any_or_one")
+          = form.select :state, ExternalSystem::STATES.map { |state| [ t(".states.#{state}"), state ] },
+            { include_blank: t("common.all"), selected: params[:state] },
+            aria: { describedby: "state-hint" }, data: { action: "change->auto-submit#submit" }
+    - if @systems.empty? && !searched
       %p.empty-list= t(".empty")
-    - elsif @systems.any?
+    - else
+      .list-summary
+        %p.count= t(".count", count: @systems.size)
+        - if searched
+          = link_to t("common.clear"), external_systems_path, class: "clear"
+    - if @systems.any?
       %table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
         %thead
           %tr
