@@ -24,6 +24,7 @@ lv:
       what: Kas
       of_what: Par ko
       failed: Neizdevās
+      refused: Atteikts
       no_answer: Nav atbildes
       pages: Žurnāla lapas
       newer: Jaunāki
