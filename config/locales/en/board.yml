@@ -89,6 +89,9 @@ en:
         "off": Car out of service
       way: Nearest free car of a waiting call
       sos_place: Place of a crew's SOS
+      partner: >-
+        Dashed frame: a call from a partner, at the place it gave, named by its number of the site or by the
+        street
   maps:
     # The words the map library shows or reads out; in English they are its own.
     view:

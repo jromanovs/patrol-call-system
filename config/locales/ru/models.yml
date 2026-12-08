@@ -63,6 +63,7 @@ ru:
     map_marker:
       site: "%{site}, вызов, приоритет %{priority}, %{state}"
       sos: SOS экипажа машины %{car}, %{state}
+      partner: "%{site}, вызов от %{partner}, приоритет %{priority}, %{state}"
       far_from_signal: прибытие отмечено дальше %{metres} м от места сигнала
     patrol_car:
       # TRK-01: what a chosen source means for the car.

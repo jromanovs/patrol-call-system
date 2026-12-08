@@ -26,6 +26,8 @@ class BoardController < ApplicationController
     @sites = GuardedSite.active.count
     @markers = MapMarker.for(marked_sites)
     @sos = MapMarker.sos(@calls)
+    # #278: the calls taken from a partner, at the places the partners gave.
+    @partners = MapMarker.partner(@calls)
     mark_cars
     @focus = @markers.find { |marker| marker.site.id.to_s == params[:site] } ||
              @sos.find { |marker| marker.call.id.to_s == params[:sos] }
@@ -35,7 +37,7 @@ class BoardController < ApplicationController
   # the car offered to each waiting call (#166).
   def mark_cars
     @headings = CarPosition.headings(@positions.map(&:patrol_car))
-    @ways = MapWay.for(@markers + @sos, @positions)
+    @ways = MapWay.for(@markers + @sos + @partners, @positions)
   end
 
   def marked_sites

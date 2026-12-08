@@ -90,6 +90,9 @@ ru:
         "off": Машина не работает
       way: Ближайшая свободная машина к ждущему вызову
       sos_place: Место SOS экипажа
+      partner: >-
+        Пунктирная рамка: вызов от партнёра в месте, которое он передал, подписан номером объекта у партнёра
+        или улицей
   maps:
     # The words the map library shows or reads out; in English they are its own.
     view:
