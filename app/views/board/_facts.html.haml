@@ -5,7 +5,8 @@
 - sos = call.is_a?(SosCall)
 .call-row-details{ id: dom_id(call, :details), hidden: true }
   %p{ data: { label: t(".call") } } #{call.summary} #{call.detail}
-  %p{ data: { label: sos ? t(".crew") : t(".site") } }= call_place_detail(call)
+  - if (detail = call_place_detail(call))
+    %p{ data: { label: sos ? t(".crew") : t(".site") } }= detail
   %p{ data: { label: t(".waiting") } }
     = t(".received_html", time: l(call.received_at), minutes: counted_minutes(call.waiting_minutes, call.received_at))
   -# A crew's SOS without a place has no mark to show.

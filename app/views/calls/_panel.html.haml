@@ -19,7 +19,8 @@
       data: { turbo_action: "replace" } do
       = outline_icon("x-mark", 16)
       = t(".close")
-  %p.call-panel-place= call_place_detail(call)
+  - if (detail = call_place_detail(call))
+    %p.call-panel-place= detail
   %p.call-panel-what
     %strong #{enum_name(Call, :priority, call.priority)}.
     #{[ call.summary, call.detail ].compact_blank.join(', ')}.

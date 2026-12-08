@@ -34,7 +34,7 @@ MapMarker = Data.define(:site, :call) do
     return site.number if site
     return "#{I18n.t('common.sos')} \u00b7 #{call.raised_by.call_sign}" if sos?
 
-    call.partner_site_number || call.place_detail.to_s.split(",").first
+    call.partner_site_number || call.partner_given["address_text"].to_s.split(",").first
   end
 
   def sign = SIGNS[arrival]

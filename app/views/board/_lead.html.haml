@@ -18,7 +18,8 @@
         %span.level-overdue= outline_icon("exclamation-triangle", 20)
         = counted_minutes(call.waiting_minutes, call.received_at)
       %span.secondary= l(call.received_at)
-  %p{ data: { label: sos ? t("board.facts.crew") : t("board.facts.site") } }= call_place_detail(call)
+  - if (detail = call_place_detail(call))
+    %p{ data: { label: sos ? t("board.facts.crew") : t("board.facts.site") } }= detail
   - if call.from_partner? && call.handover_taken
     %p.call-from-partner= from_partner_words(call)
   %p
