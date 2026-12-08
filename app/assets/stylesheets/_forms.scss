@@ -93,7 +93,9 @@ fieldset > .hint {
   font-size: 0.875rem;
 }
 
+// A tick beside its words, also as a label of its own outside a .field.
 .field-checkbox {
+  display: flex;
   flex-direction: row;
   align-items: flex-start;
   gap: 0.625rem;
