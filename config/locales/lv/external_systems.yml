@@ -45,8 +45,7 @@ lv:
       copy: Kopēt atslēgu
       copied: Nokopēts
       not_copied: "Nav nokopēts: atslēga ir iezīmēta, nokopējiet to manuāli."
-      use_key_html: Programma to sūta kā %{header} katrā pieprasījumā uz %{url}.
-      header: "Authorization: Bearer <key>"
+      use_key_html: "Programma sūta atslēgu katrā pieprasījumā uz %{url}: Authorization: Bearer un atslēga."
       old_key: Iepriekš izsniegtā atslēga vairs nedarbojas.
       calls: Izsaukumi
       calls_since:
