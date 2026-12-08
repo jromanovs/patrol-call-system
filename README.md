@@ -64,6 +64,46 @@ Every error reported to `Rails.error`, an exception raised in a request or a job
 bin/dev
 ```
 
+## Two installations
+
+The exchange between partners (SPECIFICATION.md 3.12 ... 3.14) is tried on one computer with two installations, each with its own database and port, each the partner of the other. The first answers at `http://127.0.0.1:3000`, the second at `http://localhost:3001`: two host names, so that a browser keeps a sign-in for each. On a local installation the address of a partner may be `http` of this computer.
+
+```sh
+npm run build:css
+DATABASE_URL=postgres:///patrol_exchange_one bin/rails db:prepare
+DATABASE_URL=postgres:///patrol_exchange_two bin/rails db:prepare
+DATABASE_URL=postgres:///patrol_exchange_one bin/rails users:create EMAIL=one@example.com NAME="Demo Admin One" ROLE=administrator
+DATABASE_URL=postgres:///patrol_exchange_two bin/rails users:create EMAIL=two@example.com NAME="Demo Admin Two" ROLE=administrator
+DATABASE_URL=postgres:///patrol_exchange_one bin/rails server -b 127.0.0.1 -p 3000 -P tmp/pids/one.pid
+DATABASE_URL=postgres:///patrol_exchange_two bin/rails server -b localhost -p 3001 -P tmp/pids/two.pid
+```
+
+Each server runs its jobs in its own process, so a message to the partner leaves as soon as the step is saved. The two share the local secret key base of `tmp/local_secret.txt`; nothing of the exchange depends on it.
+
+Before the scenarios, as an administrator of each:
+
+1. _Partners_, _New partner_: the other installation, its address `http://localhost:3001` on the first and `http://127.0.0.1:3000` on the second. The key and the signing secret shown once go into the form of the partner on the other installation, as _Key from the partner_ and _Signing secret from the partner_.
+2. On the second, the partner's tab _We return_: _We take calls from this partner_, and _Call sign of the car_ and _Positions at arrival and at closing_ ticked.
+3. On the first: an external system with its key (_External systems_), and a site whose _Number in the monitoring software_ is `88-0417`.
+4. On the second: a car with a crew user, and a dispatcher.
+
+Scenario (a), a call-out carried out:
+
+1. `bin/alarm-sender http://127.0.0.1:3000 88-0417` with the key of the external system: the call waits on the board of the first.
+2. The dispatcher of the first presses _Hand over to a partner_ and chooses the second: the handover is _offered_; the board of the second shows the call from the first with the number of its site there, with _Accept_ and _Refuse_.
+3. The dispatcher of the second dispatches its car: the first shows the handover _accepted_, the step "sent" with the call sign, and its call _dispatched_.
+4. The crew of the second accepts and arrives, and the call is closed with an outcome, by the crew or by the dispatcher as the setting of the second says: the first shows each step in the list of steps of its call, the arrival with its distance from the site, the handover _completed_, and offers the partner's outcome to close the call.
+5. On each, _Calls_, _Partners_, the other installation chosen, _Compare with the partner_: "All ... call-outs agree".
+
+Scenario (b), a call-out recalled:
+
+1. `bin/alarm-sender http://127.0.0.1:3000 88-0417 A-2`, a call with another number of the alarm.
+2. The first hands it over; the second dispatches its car.
+3. The dispatcher of the first presses _Withdraw_ with a reason: the handover is _recalled_ on both; the call of the second is cancelled with the reason and its car is free; the call of the first waits for a car again.
+4. _Compare with the partner_ on each: the call-outs agree, and the result suggested for this one is _Recalled_.
+
+At the end the servers are stopped with Ctrl+C, and `dropdb patrol_exchange_one patrol_exchange_two` deletes the two databases.
+
 ## Checks
 
 ```sh
