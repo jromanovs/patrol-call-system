@@ -144,10 +144,9 @@ lv:
       handling: Ilgums, min
       arrival: Līdz ierašanās, min
     line:
-      # EXT-07: a call no dispatcher entered says where it came from.
+      # EXT-07: a call neither a dispatcher nor a crew raised says where it came from.
       from_system: No pults programmas
       from_partner: No partnera
-      from_crew: "No mobilās grupas %{car}"
       far_html: Ieradās %{distance} no objekta
       late: Pieņemts pēc atgādinājumiem
       to_arrival: min līdz ierašanās

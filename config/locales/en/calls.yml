@@ -133,10 +133,9 @@ en:
       handling: Handling, min
       arrival: To arrival, min
     line:
-      # EXT-07: a call no dispatcher entered says where it came from.
+      # EXT-07: a call neither a dispatcher nor a crew raised says where it came from.
       from_system: From monitoring software
       from_partner: From a partner
-      from_crew: "From the crew of %{car}"
       far_html: Arrived %{distance} from the site
       late: Accepted after the reminders
       to_arrival: min to arrival
