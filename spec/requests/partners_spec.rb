@@ -38,6 +38,7 @@ RSpec.describe "Partners (PRT-01 ... PRT-09)" do
       key = panel.at_css("#partner-key").text.strip
       expect(Partner.by_key(key)).to eq([ partner, :current ])
       expect(panel.at_css("#partner-secret").text.strip).to eq(partner.inbound_secret)
+      expect(panel.at_css(".key-box").text.squish).not_to include("issued before")
       get partners_path(partner: partner.id)
       expect(panel.at_css("#partner-key")).to be_nil
     end
@@ -111,6 +112,8 @@ RSpec.describe "Partners (PRT-01 ... PRT-09)" do
 
       expect(Partner.by_key(panel.at_css("#partner-key").text.strip)).to eq([ partner, :current ])
       expect(Partner.by_key(old_key)).to eq([ partner, :previous ])
+      expect(panel.at_css(".key-box").text.squish)
+        .to include("The key and secret issued before stay valid until the partner's first message with these.")
     end
 
     it "makes a partner inactive, and keeps one that exchanged, saying why (PRT-08, BR-9)", :aggregate_failures do
