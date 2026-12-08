@@ -1175,6 +1175,23 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
   - Input data: A message about a handover that the partner refuses with `422`
   - Expected result: The installation reads the handover at the partner, `GET /exchange/v1/handovers/{number}` with the key and signature of PRT-05, and takes the status of the side that sets it: the contractor's for acceptance, refusal, the steps and completion; the principal's for withdrawal and recall
 
+### 3.14 Call-outs of partners
+
+The facts of the call-outs, for the accountant and for comparing with a partner. No prices, sums or marks of payment: money is settled in the accounting software.
+
+- **EXP-01** The view _Partners_ of the screen of calls
+  - Input data: Partner, period (the day of the handover; 30 days unless chosen), direction (handed over or taken), status, result
+  - Expected result: One row a handover: its number, the call's number, the partner, the direction, the site's number and name with its city, the time the call was received, of the arrival, the minutes to the arrival, and the result, which is the one marked or else the one the status suggests (BR-29). Totals by result above the list. A dispatcher, a supervisor and an administrator see it
+- **EXP-02** The same list as a file
+  - Input data: The filters of EXP-01
+  - Expected result: A CSV file in UTF-8 with a byte order mark, its fields separated by `;`, that a spreadsheet opens with Latvian letters: the columns of EXP-01, also the kind and alarm type, the times of the handover, acceptance and completion, the status, the outcome, the reason and the partner's result. A value that begins with `=`, `+`, `-`, `@`, a tab or a carriage return is written after a `'`, so that the spreadsheet does not run it
+- **EXP-03** `GET /api/v1/handovers`
+  - Input data: The filters of EXP-01 as `partner_id`, `from`, `to`, `direction`, `status`, `result`; `after` and `limit` (100 at most, 100 by default)
+  - Expected result: `200` and the handovers of EXP-02 in the order they were saved, each after the `id` given as `after`, with `next`, the `after` of the next page, or `null` on the last. The key of an external system gets `403`
+- **EXP-04** Compare with the partner
+  - Input data: A partner chosen in the view of EXP-01, and _Compare with the partner_
+  - Expected result: The installation reads the partner's list of the period, `GET /exchange/v1/handovers?from=&to=` with the key and signature of PRT-05, and marks each row that differs: absent on one side, another status, another time of arrival, another result. The rows only the partner has are listed under the list. A partner that does not answer is said so; nothing is changed
+
 ---
 
 ## 4. Web interface, API and data storage
