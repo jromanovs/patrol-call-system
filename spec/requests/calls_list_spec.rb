@@ -20,7 +20,7 @@ RSpec.describe "Calls list" do
     response.parsed_body
   end
 
-  def received(at, **attributes) = create(:alarm_call, guarded_site: site, received_at: at, **attributes)
+  def received(at, *traits, **attributes) = create(:alarm_call, *traits, guarded_site: site, received_at: at, **attributes)
 
   def rows(page) = page.css("table.calls-table tbody tr.call-line")
 
@@ -118,7 +118,7 @@ RSpec.describe "Calls list" do
     end
 
     it "finds the calls by where they came from and tags the choice (FLT-01, BR-24)", :aggregate_failures do
-      received(now - 3.hours, registered_by: nil, origin: :system)
+      received(now - 3.hours, :from_system)
       received(now - 4.hours)
 
       page = body(origin: %w[ system ])
@@ -224,7 +224,7 @@ RSpec.describe "Calls list" do
     # A crew's SOS names its crew already, as "Crew's SOS, From P-12".
     it "says under the call where it came from when neither a dispatcher nor a crew raised it (EXT-07)",
        :aggregate_failures do
-      calls = { own: received(now - 10.minutes), system: received(now - 20.minutes, registered_by: nil, origin: :system),
+      calls = { own: received(now - 10.minutes), system: received(now - 20.minutes, :from_system),
                 partner: received(now - 30.minutes, registered_by: nil, origin: :partner),
                 crew: create(:sos_call, raised_by: car, received_at: now - 40.minutes) }
 
@@ -284,14 +284,16 @@ RSpec.describe "Calls list" do
       expect(page.at_css("tr.call-line[aria-current=true] a.call-link")["data-call"]).to eq(call.id.to_s)
     end
 
-    it "tells where the call came from, a dispatcher's call too (EXT-07)", :aggregate_failures do
+    it "tells where the call came from, a dispatcher's call too, and names the system and its number of the alarm (EXT-07)",
+       :aggregate_failures do
       expect(details).to include("Came from" => "Dispatcher")
 
-      sent = received(now - 1.hour, registered_by: nil, origin: :system)
+      sent = received(now - 1.hour, :from_system, external_system: create(:external_system, name: "Demo Monitor"),
+                                                  external_id: "A-2026-000417")
       get calls_path(call: sent.id)
       page = response.parsed_body
       expect(page.css("#call-panel dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] })
-        .to include("Came from" => "Monitoring software")
+        .to include("Came from" => "Monitoring software: Demo Monitor, alarm A-2026-000417")
       expect(page.at_css("#call-panel ol.call-steps .step-words").text.squish).to eq("Received from monitoring software")
     end
 
@@ -305,6 +307,15 @@ RSpec.describe "Calls list" do
                             [ "09:07", "Accepted by the crew of P-12", "7 min" ],
                             [ "09:17", "Arrived", "17 min" ] ])
       expect(details).to include("Received" => "05.12.2026 09:00", "Car" => "P-12", "Response time" => "17.0 min")
+    end
+
+    it "says that the setting sent the car of a call from an external system (EXT-06)" do
+      sent = received(now - 1.hour, :from_system)
+      travel_to(sent.received_at) { CallStep.new(sent, nil).dispatch(car) }
+      travel_to(now)
+      get calls_path(call: sent.id)
+
+      expect(steps.second[1]).to eq("P-12 sent automatically, by the setting of external systems")
     end
 
     it "tells where the crew's phone was at its steps, or that it is unknown (CRW-07)", :aggregate_failures do

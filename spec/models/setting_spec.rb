@@ -13,6 +13,10 @@ RSpec.describe Setting do
     expect(described_class.column_names).not_to include("car_tracking")
   end
 
+  it "sends no car by itself for a call of an external system unless the administrator says so (EXT-06)" do
+    expect(setting.auto_dispatch).to be(false)
+  end
+
   it "is one for the whole system, by the database as well", :aggregate_failures do
     expect([ described_class.current, described_class.current ].uniq.size).to eq(1)
     expect { described_class.transaction(requires_new: true) { described_class.create! } }
