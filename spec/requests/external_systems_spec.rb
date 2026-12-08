@@ -45,11 +45,12 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
       expect(rows.map(&:first)).to eq([ "Demo Monitor" ])
     end
 
-    it "says what to do when there is no system yet" do
+    it "says what to do when there is no system yet, and offers no search", :aggregate_failures do
       get external_systems_path
 
       expect(response.parsed_body.at_css(".empty-list").text.squish)
         .to eq("No external system yet. Add the monitoring software with New system; it gets its key at once.")
+      expect(response.parsed_body.at_css("form.filters")).to be_nil
     end
 
     it "adds a system and shows its key once, a key that works for the API", :aggregate_failures do
@@ -90,7 +91,7 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
         .to eq([ "Edit", "Issue a new key", "Make inactive" ])
     end
 
-    it "issues a new key that replaces the old one at once", :aggregate_failures do
+    it "issues a new key that replaces the old one at once, and says so", :aggregate_failures do
       system = create(:external_system)
       old = system.issue_api_key
 
@@ -99,6 +100,14 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
 
       expect(ExternalSystem.find_by_api_key(old)).to be_nil
       expect(ExternalSystem.find_by_api_key(panel.at_css("#external-key").text.strip)).to eq(system)
+      expect(panel.at_css(".key-box").text.squish).to include("The key issued before no longer works.")
+    end
+
+    it "says nothing of a key before the first one" do
+      post external_systems_path, params: { external_system: { name: "Demo Monitor" } }
+      follow_redirect!
+
+      expect(panel.at_css(".key-box").text.squish).not_to include("issued before")
     end
 
     it "renames a system", :aggregate_failures do
