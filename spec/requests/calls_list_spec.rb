@@ -221,14 +221,16 @@ RSpec.describe "Calls list" do
       expect(marks[far.id].at_css(".call-mark").text.squish).to eq("Arrived 240 m from the site")
     end
 
-    it "says under the call where it came from when no dispatcher entered it (EXT-07)", :aggregate_failures do
+    # A crew's SOS names its crew already, as "Crew's SOS, From P-12".
+    it "says under the call where it came from when neither a dispatcher nor a crew raised it (EXT-07)",
+       :aggregate_failures do
       calls = { own: received(now - 10.minutes), system: received(now - 20.minutes, registered_by: nil, origin: :system),
                 partner: received(now - 30.minutes, registered_by: nil, origin: :partner),
                 crew: create(:sos_call, raised_by: car, received_at: now - 40.minutes) }
 
       lines = rows(body).to_h { |row| [ row.at_css("a.call-link")["data-call"].to_i, row.at_css("td.call .call-from")&.text&.squish ] }
       expect(calls.transform_values { |call| lines.fetch(call.id) })
-        .to eq(own: nil, system: "From monitoring software", partner: "From a partner", crew: "From the crew of P-12")
+        .to eq(own: nil, system: "From monitoring software", partner: "From a partner", crew: nil)
     end
 
     it "opens the call in the panel by an address that names it and keeps the filter", :aggregate_failures do
