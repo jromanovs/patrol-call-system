@@ -7,6 +7,7 @@ The code is published for reading only; all rights are reserved, see [LICENSE](L
 ## Documents
 
 - [SPECIFICATION.md](SPECIFICATION.md): what the system does.
+- [openapi.yaml](openapi.yaml): every address of `/api/v1` in the OpenAPI 3.1 format; the checks hold it to the routes and to the answers (API-12).
 - [docs/TERMS.md](docs/TERMS.md): the words of the system and their names in the code.
 - [docs/decisions/](docs/decisions/): why the database, sign-in, deploy and external data are what they are, one record per decision.
 - [docs/nfr.md](docs/nfr.md): quality requirements with numbers and their checks.
