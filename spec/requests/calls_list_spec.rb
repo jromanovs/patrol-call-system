@@ -315,7 +315,8 @@ RSpec.describe "Calls list" do
       travel_to(now)
       get calls_path(call: sent.id)
 
-      expect(steps.second[1]).to eq("P-12 sent automatically, by the setting of external systems")
+      expect(response.parsed_body.css("#call-panel ol.call-steps .step-words").map { |words| words.text.squish }.second)
+        .to eq("P-12 sent automatically, by the setting of external systems")
     end
 
     it "tells where the crew's phone was at its steps, or that it is unknown (CRW-07)", :aggregate_failures do

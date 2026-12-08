@@ -3,9 +3,9 @@ require "open3"
 
 # The program that stands in for the alarm monitoring software (EXT-02,
 # EXT-03): it sends one alarm to a running installation, and then the same
-# alarm again. The board hears the call through Action Cable, which the tests
-# otherwise keep to the test adapter; here it runs in this process, as the
-# server of the test does.
+# alarm again. The board hears the call through Action Cable and a job, which
+# the tests otherwise keep to their test adapters: here the cable runs in this
+# process, as the server of the test does, and jobs run when they are queued.
 RSpec.describe "The alarm sender" do
   include_context "without the seeded records"
 
@@ -17,8 +17,10 @@ RSpec.describe "The alarm sender" do
     cable = ActionCable.server.config.cable
     ActionCable.server.config.cable = { "adapter" => "async" }
     ActionCable.server.restart
+    ActiveJob::Base.queue_adapter.perform_enqueued_jobs = true
     example.run
   ensure
+    ActiveJob::Base.queue_adapter.perform_enqueued_jobs = false
     ActionCable.server.config.cable = cable
     ActionCable.server.restart
   end
