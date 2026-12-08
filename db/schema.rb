@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_072615) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_080552) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -268,6 +268,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_072615) do
     t.check_constraint "warn_minutes >= 1 AND overdue_minutes > warn_minutes AND overdue_minutes <= 240", name: "settings_wait_minutes"
   end
 
+  create_table "site_files", force: :cascade do |t|
+    t.bigint "guarded_site_id", null: false
+    t.string "caption", limit: 100
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guarded_site_id"], name: "index_site_files_on_guarded_site_id"
+  end
+
   create_table "solid_errors", force: :cascade do |t|
     t.text "exception_class", null: false
     t.text "message", null: false
@@ -352,6 +360,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_072615) do
   add_foreign_key "outbound_events", "external_systems"
   add_foreign_key "push_subscriptions", "sessions"
   add_foreign_key "sessions", "users"
+  add_foreign_key "site_files", "guarded_sites"
   add_foreign_key "solid_errors_occurrences", "solid_errors", column: "error_id"
   add_foreign_key "step_positions", "backups"
   add_foreign_key "step_positions", "calls"

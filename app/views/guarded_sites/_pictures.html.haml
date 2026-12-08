@@ -1,0 +1,30 @@
+-#
+  FIL-01: the pictures of a site with their captions, each opening in full;
+  in the panel of the site also Delete under each and the form that adds one.
+%section.site-pictures{ aria: { labelledby: "site-pictures-#{site.id}" } }
+  %h3{ id: "site-pictures-#{site.id}" }= heading
+  - pictures = site.site_files.with_attached_file
+  - if pictures.any?
+    .photo-grid
+      - pictures.each_with_index do |picture, index|
+        %figure
+          = link_to guarded_site_picture_path(site, picture), target: "_blank", rel: "noopener" do
+            = image_tag guarded_site_picture_path(site, picture), loading: "lazy",
+              alt: picture.caption.presence || t("guarded_sites.pictures.alt", number: index + 1)
+          - if picture.caption.present?
+            %figcaption= picture.caption
+          - if editable
+            = button_to t("common.delete"), guarded_site_picture_path(site, picture), method: :delete,
+              class: "button button-secondary button-small"
+  - if editable
+    = form_with model: SiteFile.new, url: guarded_site_pictures_path(site), class: "picture-add",
+      data: { turbo: false } do |form|
+      .field
+        = form.label :file, t("guarded_sites.pictures.file")
+        %span.hint#site-file-hint= t("guarded_sites.pictures.file_hint")
+        = form.file_field :file, accept: CallPhoto::TYPES.join(","), aria: { describedby: "site-file-hint" }
+      .field
+        = form.label :caption, t("guarded_sites.pictures.caption")
+        %span.hint#site-caption-hint= t("guarded_sites.pictures.caption_hint")
+        = form.text_field :caption, maxlength: 100, autocomplete: "off", aria: { describedby: "site-caption-hint" }
+      = form.button t("guarded_sites.pictures.add"), class: "button"

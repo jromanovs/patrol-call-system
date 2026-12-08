@@ -1,0 +1,20 @@
+# FIL-01, FIL-02: the pictures of a site.
+lv:
+  guarded_sites:
+    pictures:
+      count:
+        zero: "Attēli: %{count}"
+        one: "Attēli: %{count}"
+        other: "Attēli: %{count}"
+      of_site: "Objekta attēli"
+      alt: "Objekta attēls %{number}"
+      file: "Attēls"
+      file_hint: "Ieejas fotoattēls vai piebraukšanas shēma: JPEG, PNG vai WebP, līdz 5 MB"
+      caption: "Paraksts"
+      caption_hint: "Līdz 100 rakstzīmēm, piem., Ieeja no pagalma"
+      add: "Pievienot attēlu"
+  site_files:
+    create:
+      added: "Attēls pievienots"
+    destroy:
+      deleted: "Attēls dzēsts"

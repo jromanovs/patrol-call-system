@@ -44,6 +44,8 @@
       %div
         %dt= t(".position")
         %dd= format("%<latitude>.6f, %<longitude>.6f", latitude: address.latitude, longitude: address.longitude)
+    = render "guarded_sites/pictures", site: site, editable: true,
+      heading: t("guarded_sites.pictures.count", count: site.site_files.size)
     %h3= t(".calls", count: total)
     - if total.positive?
       %ul.panel-calls

@@ -44,6 +44,8 @@ Rails.application.routes.draw do
   resources :guarded_sites, path: "sites" do
     # #174: the sites that match what is typed in the form of a new call.
     get :search, on: :collection
+    # FIL-01: the pictures of a site.
+    resources :pictures, only: %i[ create show destroy ], controller: "site_files"
   end
   resources :addresses, only: :index
   resources :patrol_cars, path: "cars"

@@ -4,6 +4,8 @@ class GuardedSite < ApplicationRecord
 
   belongs_to :address
   has_many :calls, dependent: :restrict_with_error
+  # FIL-01: its pictures go with a site that is deleted, their files too.
+  has_many :site_files, -> { order(:id) }, dependent: :destroy, inverse_of: :guarded_site
 
   enum :site_type, { apartment: 0, house: 1, office: 2, shop: 3, warehouse: 4 }, validate: true
   enum :district, { centre: 0, north: 1, south: 2, east: 3, west: 4 }, validate: true

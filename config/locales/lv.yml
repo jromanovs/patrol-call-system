@@ -69,6 +69,8 @@ lv:
       external_system:
         events_url: "Notikumu adrese"
         name: "Nosaukums"
+      site_file:
+        caption: "Paraksts"
       guarded_site:
         site_ref: "Numurs pults programmā"
         access_notes: "Piekļuves piezīmes"

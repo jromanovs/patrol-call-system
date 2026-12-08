@@ -76,6 +76,10 @@
           rel: "noopener" do
           = outline_icon("paper-airplane", 18)
           = t("crews.steps.route")
+    -# FIL-01: the pictures of the site, to find the way in.
+    - if @call.guarded_site&.site_files&.any?
+      = render "guarded_sites/pictures", site: @call.guarded_site, editable: false,
+        heading: t("guarded_sites.pictures.of_site")
     - if @call.on_scene? && !@backup
       = render "calls/photo_take", call: @call, photos: @call.photos.order(:id)
     .crew-actions

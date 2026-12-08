@@ -1,0 +1,21 @@
+# FIL-01, FIL-02: the pictures of a site.
+ru:
+  guarded_sites:
+    pictures:
+      count:
+        one: "Снимки: %{count}"
+        few: "Снимки: %{count}"
+        many: "Снимки: %{count}"
+        other: "Снимки: %{count}"
+      of_site: "Снимки объекта"
+      alt: "Снимок объекта %{number}"
+      file: "Снимок"
+      file_hint: "Фото входа или схема подъезда: JPEG, PNG или WebP, до 5 МБ"
+      caption: "Подпись"
+      caption_hint: "До 100 знаков, напр., Вход со двора"
+      add: "Добавить снимок"
+  site_files:
+    create:
+      added: "Снимок добавлен"
+    destroy:
+      deleted: "Снимок удалён"
