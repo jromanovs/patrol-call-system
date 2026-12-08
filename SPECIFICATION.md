@@ -27,12 +27,14 @@ Management needs to know how fast crews reach the sites and which sites keep pro
 
 - **Dispatcher (monitoring centre operator)** — Registers calls, dispatches cars, records arrival and outcome, maintains the lists of sites and cars
 - **Shift supervisor** — Reviews statistics and deletes outdated call records
-- **Administrator** — Manages users, chooses each car's position source, issues the cars' identifiers for Traccar Client and sets how long car positions and calls are kept (TRK-01, TRK-02, TRK-05, DEL-09), keeps the external systems and their keys and sets whether a call from one sends the nearest free car by itself (EXT-01, EXT-06), and loads updates of the address register with a command (ADD-09)
+- **Administrator** — Manages users, chooses each car's position source, issues the cars' identifiers for Traccar Client and sets how long car positions and calls are kept (TRK-01, TRK-02, TRK-05, DEL-09), keeps the external systems and their keys and sets whether a call from one sends the nearest free car by itself (EXT-01, EXT-06), keeps the partner companies with their keys and the rules of the exchange (PRT-01 … PRT-09), and loads updates of the address register with a command (ADD-09)
 - **Patrol crew** — Sees the call of its own car on a phone, gets a notice when the car is sent and reminders until it accepts the call, records the arrival and the closing itself with the position of its phone, takes photos on site, and opens the route to the site (CRW-01 … CRW-10); its phone can be the source of the car's position (TRK-04)
 
 Every user signs in (3.8). The administrator creates the accounts and gives each a role (BR-14); there is no self-registration.
 
 An **external system**, such as the alarm monitoring software, is not a user: it has a record, a key and a signing secret of its own and signs in nowhere (EXT-01).
+
+A **partner** is another security company working in an **installation** of its own: one running copy of this system, with its own database. Two installations exchange messages signed with the keys their administrators give each other (PRT-05); a partner signs in nowhere either.
 
 ### 1.4 Out of scope
 
@@ -63,7 +65,8 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 ### 2.1 Classes
 
 - `GuardedSite` — Premises under a monitoring contract. Own attributes: 11.
-  - `SiteFile` — A picture of a site: a photo of the entrance or an approach scheme. Own attributes: 3.
+  - `SiteFile` — A picture of a site, its own or a partner's: a photo of the entrance or an approach scheme. Own attributes: 4.
+  - `SiteShare` — A site of the installation on the list given to a partner. Own attributes: 2.
 - `PatrolCar` — Patrol car with its crew. Own attributes: 10.
 - `Address` — Building or land address from the State Address Register. Own attributes: 7.
 - `User` — Person who signs in and works with the system. Own attributes: 11.
@@ -77,10 +80,12 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `CarPosition` — A position of a patrol car from its position source. Own attributes: 6.
 - `Setting` — What the administrator sets for the whole system. Own attributes: 8.
 - `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 7.
-- `OutboundEvent` — A message the system sends to an external system. Own attributes: 7.
-- `ExchangeRecord` — One request of the exchange with an external system, received or sent. Own attributes: 6.
+- `OutboundEvent` — A message the system sends to an external system or a partner. Own attributes: 8.
+- `ExchangeRecord` — One request of the exchange with an external system or a partner, received or sent. Own attributes: 8.
+- `Partner` — Another security company the installation exchanges calls with, in an installation of its own. Own attributes: 25.
+- `PartnerSite` — A site of a partner, kept apart from the installation's own sites. Own attributes: 8.
 
-Together: 14 object types stored in 14 database tables, 17 classes and 125 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 17 object types stored in 17 database tables, 20 classes and 164 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -102,9 +107,15 @@ Examples are synthetic.
 
 `SiteFile` — a picture of a site, a photo of the entrance or an approach scheme (FIL-01):
 
-- `guarded_site` — reference → `GuardedSite`, required.
+- `guarded_site` — reference → `GuardedSite`; or
+- `partner_site` — reference → `PartnerSite`: exactly one of the two. A partner's pictures come with its site (PRT-07).
 - `file` — file, required. A JPEG, PNG or WebP image of at most 5 MB, told by its first bytes, kept by Active Storage as a photo of a call is (BR-19).
 - `caption` — string, optional. Up to 100 characters. Example: `Entrance from the yard`.
+
+`SiteShare` — a site of the installation on the list given to a partner of the cooperation `site_list` (PRT-07):
+
+- `guarded_site` — reference → `GuardedSite`, required.
+- `partner` — reference → `Partner`, required. Unique together with the site.
 
 ### 2.3 `PatrolCar` — patrol car
 
@@ -182,22 +193,52 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 
 `OutboundEvent` — a message the system sends to an external system (EVT-01); its number is its `id`:
 
-- `external_system` — reference → `ExternalSystem`, required.
-- `kind` — string, required. `call.created`, `call.dispatched`, `call.accepted`, `call.arrived`, `call.closed` or `call.cancelled`.
+- `external_system` or `partner` — reference → `ExternalSystem` or `Partner`, exactly one of the two.
+- `kind` — string, required. `call.created`, `call.dispatched`, `call.accepted`, `call.arrived`, `call.closed` or `call.cancelled` for a system; `partner.rules`, `site.shared` or `site.withdrawn` for a partner (PRT-05).
 - `body` — JSON, required. What is sent: the number of the event, its kind, its time and the call.
 - `attempts` — integer, required. Default 0. How many times it was sent.
 - `next_attempt_at` — datetime, optional. When it is sent again (EVT-03).
 - `delivered_at` — datetime, optional. When the recipient answered `2xx`.
 - `failed_at` — datetime, optional. When it was given up after the last attempt (EVT-03).
 
-`ExchangeRecord` — one request of the exchange, received with the key of an external system or sent to it (EVT-06):
+`ExchangeRecord` — one request of the exchange, received with the key of an external system or of a partner, or sent to it (EVT-06):
 
-- `external_system` — reference → `ExternalSystem`, required.
+- `external_system` or `partner` — reference → `ExternalSystem` or `Partner`, exactly one of the two.
 - `direction` — enum `ExchangeDirection`, required.
 - `kind` — string, required. The request received, such as `POST /api/v1/calls`, or the kind of the event sent.
 - `status` — integer, optional. The HTTP status of the answer; empty when the recipient gave none.
 - `reference` — string, optional. The call, the alarm or the event the request is about. Example: `event 902, call 4131`.
 - `at` — datetime, required. When the request was answered.
+- `message_id` — string, optional. The `webhook-id` of a message received from a partner, once for that partner (EVT-04).
+
+`Partner` — another security company the installation exchanges calls with (PRT-01). Examples are synthetic.
+
+- `name` — string, required. 2–100 characters. Unique regardless of letter case. Example: `Demo Security Two`.
+- `registration_number` — string, required. 11 digits. Unique. Example: `40000000002`.
+- `base_url` — string, required, up to 500 characters. The `https://` address of the partner's installation. Example: `https://two.example.test`.
+- `inbound_key_digest`, `inbound_key_issued_at`, `inbound_secret_seed` — the key the partner sends us, kept only as its SHA-256 digest, when it was issued, and the random number its signing secret is worked out from, as for an external system (EVT-02).
+- `previous_inbound_key_digest`, `previous_inbound_secret_seed` — the key and secret a new key replaced, valid until the partner's first message with the new ones (PRT-06).
+- `outbound_key`, `outbound_secret` — the key and the signing secret the partner's installation issued for us, kept encrypted with a key worked out from the secret key of the application so that the system can send and sign with them; no page shows them. `outbound_entered_at` — when they were entered.
+- `cooperation` — enum `Cooperation`, required. Default `on_occurrence`.
+- `accepts_calls` — boolean, required. Default `false`. Whether calls from this partner are taken at all (PRT-04).
+- `shared_fields` — set of `SharedField`. What the installation gives the partner with a call or a site of its list. Default: none (PRT-03).
+- `returned_fields` — set of `ReturnedField`. What the installation gives the partner back about a call it took. Default: none (PRT-04).
+- `cities` — list of city names, the cities whose sites may be handed over to the partner by occurrence; empty: any.
+- `accept_minutes`, `arrival_minutes`, `completion_minutes` — integers, optional, 1–1440. The three periods of a handover.
+- `requires_arrival_position`, `requires_photo` — booleans, required. Default `false`. What the installation asks of the partner before a handover is completed.
+- `sites_kept_months` — integer, required. Default 0, 0–120. For how long the partner's sites are kept after it is made inactive (PRT-08).
+- `active` — boolean, required. Default `true`.
+- `their_rules` — JSON. The partner's rules about us as its last `partner.rules` message told them: whether it takes our calls, what it returns, what it requires (PRT-09).
+- `last_message_at` — datetime, optional. When the partner last sent a message that was taken.
+
+`PartnerSite` — a site of a partner, kept apart from the installation's own sites (PRT-07, BR-32):
+
+- `partner` — reference → `Partner`, required.
+- `site_ref` — string, required. 1–20 characters. The number of the site at the partner; unique for one partner.
+- `address_text` — string, required. `latitude`, `longitude` — decimals, required.
+- `details` — JSON. The fields of the site the partner's rules give: name and type, number, access notes, key holder's phone, client name, contract number; each may be absent.
+- `active` — boolean, required. Default `true`; `false` once the partner takes the site off its list.
+- `received_at` — datetime, required. When the partner last sent the site.
 
 `PushSubscription` — a technical record of one phone that receives the crew's notices (CRW-04), belonging to the crew's sign-in on that phone (`Session`): the address its push service gave it, the two keys that encrypt a notice for it, and the language of the crew screen that last sent it (USR-10). Deleted when the crew turns the notices off on that phone or signs out on it, or when the push service no longer knows the phone.
 
@@ -293,6 +334,9 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - **`Theme`** — system, light, dark (the first follows the device)
 - **`Closer`** — dispatcher, crew
 - **`ExchangeDirection`** — received, sent
+- **`Cooperation`** — site_list, on_occurrence (the partner gets a list of our sites, or any site call by call)
+- **`SharedField`** — zone, site_name, site_number, access_notes, keyholder_phone, site_files, description_and_caller, client_name, contract_number, company_and_dispatcher
+- **`ReturnedField`** — call_sign, crew_note, step_positions, track, photos, crew_names, forwarded_to
 
 ### 2.8 Relationships
 
@@ -315,7 +359,11 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `PatrolCar` — `SosCall` as the car that asks (`1 — 0..*`): A crew's SOS records the car that raised it; a car has at most one active SOS at a time (BR-21).
 - `User` — `SosCall` as the acknowledging user (`0..1 — 0..*`): An acknowledged SOS records who acknowledged it.
 - `Call` ◁— `AlarmCall`, `ClientCall`, `SosCall` (inheritance): The subclasses share the common attributes and add their own.
-- `GuardedSite` — `SiteFile` (`1 — 0..*`): A site keeps its pictures; they go with a site that is deleted (FIL-01).
+- `GuardedSite` — `SiteFile` (`0..1 — 0..*`): A site keeps its pictures; they go with a site that is deleted (FIL-01).
+- `PartnerSite` — `SiteFile` (`0..1 — 0..*`): A partner's site keeps the pictures the partner gave (PRT-07).
+- `Partner` — `SiteShare` — `GuardedSite` (`0..* — 0..*`): The sites on the list given to a partner (PRT-07).
+- `Partner` — `PartnerSite` (`1 — 0..*`): The sites a partner gave us (PRT-07).
+- `Partner` — `OutboundEvent`, `ExchangeRecord` (`1 — 0..*`): What is sent to a partner and the record of the exchange with it.
 - `ExternalSystem` — `Call` (`0..1 — 0..*`): A call of the origin `system` records the external system that registered it (EXT-02).
 - `ExternalSystem` — `OutboundEvent` (`1 — 0..*`): A system has the events sent to it, or kept for it to read (EVT-01, EVT-05).
 - `ExternalSystem` — `ExchangeRecord` (`1 — 0..*`): A system has the record of its exchange (EVT-06).
@@ -341,7 +389,13 @@ erDiagram
     CALL ||--o{ CALL_PHOTO : "is shown by"
     USER ||--o{ CALL_PHOTO : "takes"
     EXTERNAL_SYSTEM |o--o{ CALL : "registers"
-    GUARDED_SITE ||--o{ SITE_FILE : "is pictured by"
+    GUARDED_SITE |o--o{ SITE_FILE : "is pictured by"
+    PARTNER_SITE |o--o{ SITE_FILE : "is pictured by"
+    GUARDED_SITE ||--o{ SITE_SHARE : "is listed by"
+    PARTNER ||--o{ SITE_SHARE : "is given"
+    PARTNER ||--o{ PARTNER_SITE : "gives"
+    PARTNER |o--o{ OUTBOUND_EVENT : "is told by"
+    PARTNER |o--o{ EXCHANGE_RECORD : "exchanges"
     EXTERNAL_SYSTEM ||--o{ OUTBOUND_EVENT : "is told by"
     EXTERNAL_SYSTEM ||--o{ EXCHANGE_RECORD : "exchanges"
     ADDRESS {
@@ -407,12 +461,14 @@ erDiagram
         string secret_seed "nullable"
     }
     SITE_FILE {
-        bigint guarded_site_id FK
+        bigint guarded_site_id FK "nullable"
+        bigint partner_site_id FK "nullable"
         file file
         string caption "nullable"
     }
     OUTBOUND_EVENT {
-        bigint external_system_id FK
+        bigint external_system_id FK "nullable"
+        bigint partner_id FK "nullable"
         string kind
         json body
         int attempts
@@ -421,12 +477,39 @@ erDiagram
         datetime failed_at "nullable"
     }
     EXCHANGE_RECORD {
-        bigint external_system_id FK
+        bigint external_system_id FK "nullable"
+        bigint partner_id FK "nullable"
         enum direction
         string kind
         int status "nullable"
         string reference "nullable"
         datetime at
+        string message_id "nullable"
+    }
+    SITE_SHARE {
+        bigint guarded_site_id FK
+        bigint partner_id FK
+    }
+    PARTNER_SITE {
+        bigint partner_id FK
+        string site_ref
+        string address_text
+        decimal latitude
+        decimal longitude
+        json details
+        boolean active
+        datetime received_at
+    }
+    PARTNER {
+        string name UK
+        string registration_number UK
+        string base_url
+        string inbound_key_digest UK "nullable"
+        enum cooperation
+        boolean accepts_calls
+        string_list shared_fields
+        string_list returned_fields
+        boolean active
     }
     USER {
         string email_address UK
@@ -510,12 +593,12 @@ erDiagram
 - **BR-6** — A car can be put `out_of_service` only when it has no active call
 - **BR-7** — Closed and cancelled calls are read-only. They cannot be edited, and can be deleted once the period they are kept for has passed (BR-23)
 - **BR-8** — Active calls are never deleted. They must be closed or cancelled first
-- **BR-9** — A site or car that has calls cannot be deleted. The contract can be suspended or the car put out of service instead. A car with crew users cannot be deleted until they are moved to another car, and a car whose positions are kept not until their period has passed (BR-20). An external system that has calls cannot be deleted; the administrator makes it inactive instead
+- **BR-9** — A site or car that has calls cannot be deleted. The contract can be suspended or the car put out of service instead. A partner that has sites on its list, gave sites, or has messages or records of the exchange cannot be deleted; the administrator makes it inactive instead. A car with crew users cannot be deleted until they are moved to another car, and a car whose positions are kept not until their period has passed (BR-20). An external system that has calls cannot be deleted; the administrator makes it inactive instead
 - **BR-10** — Times are stored in UTC and displayed in Riga local time as `DD.MM.YYYY HH:MM`
 - **BR-11** — Only an address with status `existing` can be chosen for a site
 - **BR-12** — A register update never removes an address that a site uses. If the register marks it `deleted` or `erroneous`, the site keeps it and the site page shows a warning
 - **BR-13** — Every page and every API request needs a signed-in, active user. Only the sign-in page, the app manifest, the Home Screen icon, the service worker that shows the crew's notices and the address that receives Traccar Client (API-11) are open to everyone; the manifest, the icon and the service worker hold no data, and the receiver gives none. A page knows the user by the browser session, an API request by the user's personal API key (USR-04). A request may also carry the key of an active external system: that key registers calls, reads the calls it registered and reads its events, nothing else (EXT-02 … EXT-05, EVT-05). A session ends at sign-out, when the user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08); only the session that changed the user's own password stays. An API key stops working when a new one is issued (USR-04), when its user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08)
-- **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09), manage external systems (EXT-01, EXT-06) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
+- **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09), manage external systems and partners (EXT-01, EXT-06, PRT-01 … PRT-09) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
 - **BR-15** — There is no self-registration. Sign-in with Google succeeds only for an existing active user whose e-mail address equals the verified Google address; the first such sign-in stores `google_uid`, and afterwards only that Google account signs the user in. A change of the user's e-mail address clears `google_uid` in the same save: the Google account of the new address is stored at its first sign-in, and the one of the old address is refused
 - **BR-16** — The password form needs a solved ALTCHA check; the server verifies the solution before it checks the password. More than 10 sign-in attempts from one address within 3 minutes are refused, and so are more than 10 attempts of a user to change their password and more than 10 presses of _Take from Gravatar_; all are counted in the cache all server processes share
 - **BR-17** — A user who registered or dispatched a call, acknowledged a crew's SOS or sent a further car cannot be deleted while those calls exist. The administrator makes the user inactive instead
@@ -527,7 +610,9 @@ erDiagram
 - **BR-23** — A finished call is kept for the period the administrator sets, 24 months unless changed and never less than 3, counted in calendar months from the day it was received, in Riga time (DEL-09). While it is kept it cannot be deleted — not from its page, not by criteria, not through the API — and its page tells a user who may delete calls until which day it is kept. A refusal touches nothing of the call. Nothing deletes a call by itself: the period only allows a deletion by hand
 - **BR-24** — Every call has an origin: a dispatcher (`user`), an external system (`system`), a partner (`partner`) or a crew's SOS (`crew`), set when the call is registered and never changed. The call page, the list of calls, its filter and the API show it
 - **BR-25** — A second request of an external system with the `external_id` of a call it registered registers nothing: the answer gives that call
-- **BR-33** — More than 60 requests within a minute with one key of an external system are answered `429`
+- **BR-27** — What is given to a partner with a call or a site of its list, and what is returned about a call taken from it, is set for each partner (PRT-03, PRT-04). Always given: the number of the site at the giver, the address and coordinates. Everything else only when the rule of that partner says so; a new partner has every rule off. The position of a car outside a call is never given
+- **BR-32** — Sites of a partner are kept apart from the installation's own sites and are never offered for a call of the origin `user` or `system`. With the cooperation `site_list` they are kept while the partner is active and deleted `sites_kept_months` after it is made inactive
+- **BR-33** — More than 60 requests within a minute with one key of an external system or a partner are answered `429`
 
 ### 2.10 Life of a call
 
@@ -936,6 +1021,39 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
   - Input data: A PDF, a file of another kind under the name of an image, an image over 5 MB, no file, a caption over 100 characters
   - Expected result: Refused with the message of a photo of a call (CRW-10), or of the caption; nothing is kept
 
+### 3.12 Partners
+
+- **PRT-01** Add, change and make inactive a partner
+  - Input data: `name`, `registration_number`, `base_url`, `cooperation`, the key and the signing secret its installation issued for us, on _Partners_ in the account menu of the administrator
+  - Expected result: The partner is saved with every rule off and `accepts_calls` off; our key and signing secret for it are shown once, to be given to its administrator. The list shows each partner with its cooperation and whether the exchange works; it is searched by name or registration number and narrowed to the active or the inactive ones. The panel has three parts: _Partner_, _We give_, _We return_
+- **PRT-02** A partner _(neg)_
+  - Input data: A registration number that is not 11 digits or exists; an address that is not `https://` (on a local installation also `http` of this computer)
+  - Expected result: Nothing is saved; an error next to each wrong field
+- **PRT-03** Rules of a principal: what is given
+  - Input data: On _We give_: each value of `SharedField` on or off; for the cooperation `site_list` the sites of its list (_Choose the sites_), for `on_occurrence` the cities; the three periods; `requires_arrival_position`, `requires_photo`
+  - Expected result: A site of the list, and later a handover, carries the fields that are on and the obligatory ones (BR-27), nothing else
+- **PRT-04** Rules of a contractor: what is returned
+  - Input data: On _We return_: `accepts_calls`; each value of `ReturnedField` on or off
+  - Expected result: The messages about a call taken from the partner carry the fields that are on and the obligatory ones, nothing else. Each change of the rules is sent to the partner as `partner.rules`
+- **PRT-05** Keys and signatures between two installations
+  - Input data: A message `POST /exchange/v1/messages` of a partner's installation: `Authorization: Bearer <key>` and the headers of EVT-02 over its body `{"type", "timestamp", "data"}`
+  - Expected result: Taken only with the key of an active partner and a valid signature by the secret of that key, at a time within 5 minutes of the server's; then `200`. Otherwise `401`, and an exchange record is kept when the key names a partner. Messages to a partner are signed the same way with the key and secret it gave, and sent again as events are (EVT-03)
+- **PRT-06** A key and a secret are replaced without stopping the exchange
+  - Input data: _Issue a new key_ for a partner
+  - Expected result: The new key and secret are shown once. The old ones stay valid until the partner's first message with the new ones, then stop
+- **PRT-07** The list of sites of the cooperation `site_list`
+  - Input data: The principal puts sites on the partner's list, changes one of them or one of its pictures, or takes one off
+  - Expected result: The contractor's installation holds each as a `PartnerSite` with the fields the rules give, its pictures among them when `site_files` is on; a change arrives without a call; a site taken off becomes inactive there
+- **PRT-08** A partner is made inactive
+  - Input data: `active` off
+  - Expected result: No message is sent to it or taken from it; once a night its sites are deleted `sites_kept_months` after it was made inactive
+- **PRT-09** Rules that do not meet
+  - Input data: The principal requires an arrival position or a photo that the contractor's rules do not return
+  - Expected result: Both partner pages show the mismatch, before the first call
+- **EVT-04** The same message twice
+  - Input data: A message of a partner with a `webhook-id` taken before
+  - Expected result: `200`; nothing is done a second time
+
 ---
 
 ## 4. Web interface, API and data storage
@@ -1088,7 +1206,7 @@ Base path `/api/v1`, JSON in and out, in English whatever the language of the us
 
 ### 4.4 Data storage
 
-- **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5), and the external systems with the digests of their keys, their events and the record of their exchange (2.5).
+- **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5), the external systems with the digests of their keys, their events and the record of their exchange (2.5), and the partners with their rules, the sites on their lists and the sites they gave (2.5).
 - **Photos** of calls and **pictures** of sites: Active Storage keeps their files on the server's disk, in a volume of their own that outlives a new version of the application. The system sends each only to a signed-in user allowed to see its call (BR-13, BR-19). A user's picture is kept the same way and sent to every signed-in user.
 - **Notices** pass through the push service of the phone's browser (Apple, Google, Mozilla or Microsoft), encrypted for the phone, so the service cannot read them. The server signs them with its own key pair, kept in the encrypted production credentials.
 - **Own copy of OpenStreetMap data**: the PMTiles file is built from the Geofabrik extract when the system is set up and is updated from it. It is not stored in the repository.
