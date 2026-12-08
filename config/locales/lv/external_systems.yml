@@ -1,0 +1,74 @@
+# EXT-01, EXT-06: the external systems, kept by an administrator: the list,
+# the form and the panel of a system with its key.
+lv:
+  external_systems:
+    index:
+      title: Ārējās sistēmas
+      panel: Ārējā sistēma
+      new: Jauna sistēma
+      auto_dispatch: Ārējās sistēmas izsaukums pats nosūta tuvāko brīvo grupu
+      auto_dispatch_off: "Izslēgts: grupu nosūta dispečers."
+      auto_dispatch_on: "Ieslēgts: sistēma nosūta tuvāko brīvo grupu; dispečers var izsaukumu atcelt."
+      save_setting: Saglabāt
+      search_hint: Nosaukuma daļa, vismaz 2 rakstzīmes
+      state: Stāvoklis
+      states:
+        active: Aktīvas
+        inactive: Neaktīvas
+      count:
+        zero: "%{count} sistēmu"
+        one: "%{count} sistēma"
+        other: "%{count} sistēmas"
+      empty: Ārējo sistēmu vēl nav. Pievienojiet pults programmu ar “Jauna sistēma”; tā uzreiz saņem savu atslēgu.
+      name: Nosaukums
+      use: Lietojums
+      last_request: Pēdējais pieprasījums
+      inactive: Neaktīva
+      calls_in_week:
+        zero: "%{count} izsaukumu 7 dienās"
+        one: "%{count} izsaukums 7 dienās"
+        other: "%{count} izsaukumi 7 dienās"
+      no_calls: Izsaukumu nav
+      never: Nekad
+    form:
+      new_title: Jauna ārējā sistēma
+      edit_title: Labot %{name}
+      save: Saglabāt sistēmu
+      create: Izveidot sistēmu
+      cancel: Atcelt
+      hints:
+        name: No 2 līdz 100 rakstzīmēm, piem., Pults programma
+    panel:
+      registers: Reģistrē izsaukumus caur API
+      inactive: "Neaktīva: tās atslēga tiek noraidīta"
+      new_key: "Jaunā %{name} atslēga. Nokopējiet to tagad: tā tiek parādīta tikai vienreiz"
+      copy: Kopēt atslēgu
+      copied: Nokopēts
+      not_copied: "Nav nokopēts: atslēga ir iezīmēta, nokopējiet to manuāli."
+      use_key_html: Programma to sūta kā %{header} katrā pieprasījumā uz %{url}.
+      header: "Authorization: Bearer <key>"
+      old_key: Iepriekš izsniegtā atslēga vairs nedarbojas.
+      calls: Izsaukumi
+      calls_since:
+        zero: "%{count} 7 dienās, pēdējais %{last}"
+        one: "%{count} 7 dienās, pēdējais %{last}"
+        other: "%{count} 7 dienās, pēdējais %{last}"
+      no_calls: Vēl nav
+      key: Atslēga
+      key_issued: Izsniegta %{time}, parādīta vienreiz
+      no_key: Nav izsniegta
+      requests: Pieprasījumi
+      at_most: Ne vairāk kā 60 minūtē
+      last_request: Pēdējais pieprasījums
+      never: Nekad
+      issue: Izsniegt jaunu atslēgu
+      make_inactive: Padarīt neaktīvu
+      make_active: Padarīt aktīvu
+      ask: Dzēst sistēmu %{name}?
+      removed: Tiek dzēsts tās ieraksts un atslēga. Šo darbību nevar atsaukt.
+      keep: Paturēt sistēmu
+      delete: Dzēst sistēmu
+    update:
+      updated: Sistēma saglabāta
+    destroy:
+      deleted: Sistēma dzēsta

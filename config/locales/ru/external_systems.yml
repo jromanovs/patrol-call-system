@@ -1,0 +1,77 @@
+# EXT-01, EXT-06: the external systems, kept by an administrator: the list,
+# the form and the panel of a system with its key.
+ru:
+  external_systems:
+    index:
+      title: Внешние системы
+      panel: Внешняя система
+      new: Новая система
+      auto_dispatch: Вызов от внешней системы сам отправляет ближайшую свободную машину
+      auto_dispatch_off: "Выключено: машину отправляет диспетчер."
+      auto_dispatch_on: "Включено: система отправляет ближайшую свободную машину; диспетчер может отменить вызов."
+      save_setting: Сохранить
+      search_hint: Часть названия, не меньше 2 знаков
+      state: Состояние
+      states:
+        active: Действующие
+        inactive: Недействующие
+      count:
+        one: "%{count} система"
+        few: "%{count} системы"
+        many: "%{count} систем"
+        other: "%{count} системы"
+      empty: Внешних систем пока нет. Добавьте программу пульта кнопкой «Новая система» — она сразу получит свой ключ.
+      name: Название
+      use: Работа
+      last_request: Последний запрос
+      inactive: Недействующая
+      calls_in_week:
+        one: "%{count} вызов за 7 дней"
+        few: "%{count} вызова за 7 дней"
+        many: "%{count} вызовов за 7 дней"
+        other: "%{count} вызова за 7 дней"
+      no_calls: Вызовов нет
+      never: Никогда
+    form:
+      new_title: Новая внешняя система
+      edit_title: Изменить %{name}
+      save: Сохранить систему
+      create: Создать систему
+      cancel: Отмена
+      hints:
+        name: От 2 до 100 знаков, напр., Программа пульта
+    panel:
+      registers: Регистрирует вызовы через API
+      inactive: "Недействующая: её ключ не принимается"
+      new_key: "Новый ключ системы %{name}. Скопируйте его сейчас: он показывается один раз"
+      copy: Скопировать ключ
+      copied: Скопировано
+      not_copied: "Не скопировано: ключ выделен, скопируйте его вручную."
+      use_key_html: Программа передаёт его как %{header} в каждом запросе к %{url}.
+      header: "Authorization: Bearer <key>"
+      old_key: Ключ, выданный раньше, больше не действует.
+      calls: Вызовы
+      calls_since:
+        one: "%{count} за 7 дней, последний %{last}"
+        few: "%{count} за 7 дней, последний %{last}"
+        many: "%{count} за 7 дней, последний %{last}"
+        other: "%{count} за 7 дней, последний %{last}"
+      no_calls: Пока нет
+      key: Ключ
+      key_issued: Выдан %{time}, показан один раз
+      no_key: Не выдан
+      requests: Запросы
+      at_most: Не больше 60 в минуту
+      last_request: Последний запрос
+      never: Никогда
+      issue: Выдать новый ключ
+      make_inactive: Сделать недействующей
+      make_active: Сделать действующей
+      ask: Удалить систему %{name}?
+      removed: Удаляются её запись и ключ. Это действие необратимо.
+      keep: Оставить систему
+      delete: Удалить систему
+    update:
+      updated: Система сохранена
+    destroy:
+      deleted: Система удалена

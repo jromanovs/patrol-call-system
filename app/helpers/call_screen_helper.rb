@@ -179,6 +179,15 @@ module CallScreenHelper
   # #183: the calls older than they are kept for (BR-23), which may be deleted.
   def calls_past_keeping = Call.where.not(status: Call::ACTIVE).where(received_at: ...Setting.current.calls_kept_from.beginning_of_day).count
 
+  # EXT-07: where a call came from; for an external system also its name and
+  # its number of the alarm.
+  def origin_words(call)
+    origin = enum_name(Call, :origin, call.origin)
+    return origin unless call.from_system?
+
+    t("calls.panel.from_system", origin:, name: call.external_system.name, number: call.external_id)
+  end
+
   private
 
   def step_path(first, last) = list_path(view: "summary", period: nil, from: first.iso8601, to: last.iso8601)
@@ -194,8 +203,13 @@ module CallScreenHelper
     end
   end
 
+  # EXT-06: the car of a call from an external system that nobody sent was
+  # sent by the setting.
   def sent_words(call, car)
-    call.dispatched_by ? t("calls.panel_steps.sent_by", car:, name: call.dispatched_by.name) : t("calls.panel_steps.sent", car:)
+    if call.dispatched_by then t("calls.panel_steps.sent_by", car:, name: call.dispatched_by.name)
+    elsif call.from_system? then t("calls.panel_steps.sent_automatically", car:)
+    else t("calls.panel_steps.sent", car:)
+    end
   end
 
   def reported_words(call)

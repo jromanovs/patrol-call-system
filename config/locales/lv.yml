@@ -50,6 +50,9 @@ lv:
     # sends through the API.
     attributes:
       call:
+        external_id: "Trauksmes numurs"
+        external_system: "Ārējā sistēma"
+        site_ref: "Numurs pults programmā"
         alarm_type: "Trauksmes veids"
         caller_name: "Zvanītāja vārds"
         caller_phone: "Zvanītāja tālrunis"
@@ -63,7 +66,10 @@ lv:
         received_at: "Saņemšanas laiks"
         sensor_zone: "Sensora zona"
         status: "Statuss"
+      external_system:
+        name: "Nosaukums"
       guarded_site:
+        site_ref: "Numurs pults programmā"
         access_notes: "Piekļuves piezīmes"
         number: "Numurs"
         address: "Adrese"
@@ -124,12 +130,16 @@ lv:
               only_for_sos: "ir paredzēts tikai mobilās grupas SOS"
             reported_outcome:
               only_for_sos: "ir paredzēts tikai mobilās grupas SOS"
+            site_ref:
+              unknown: "%{ref}: nevienam objektam nav šī numura"
             received_at:
               in_future: "nevar būt nākotnē"
         call_photo:
           not_a_photo: "Fotoattēlam jābūt JPEG, PNG vai WebP attēlam, ne lielākam par 5 MB"
         guarded_site:
           attributes:
+            site_ref:
+              taken_by: "jau ir objektam %{site}"
             number:
               required: "ir obligāts: %{rule}"
               not_fitting: "neatbilst: %{rule}"

@@ -24,6 +24,8 @@ class Call < ApplicationRecord
   # #178: who reported the result of the crew, and who closed the call.
   belongs_to :reported_by, class_name: "User", optional: true
   belongs_to :closed_by, class_name: "User", optional: true
+  # EXT-02: the external system whose key registered the call.
+  belongs_to :external_system, optional: true
   # CRW-07, BR-18: where the crew's phone was at its steps, gone with the call.
   has_many :step_positions, dependent: :delete_all
   # BR-22: the further cars sent to the call, gone with it.
@@ -42,7 +44,8 @@ class Call < ApplicationRecord
   enum :reported_outcome, outcomes, prefix: :reported, validate: { allow_nil: true }
   # BR-24: where the call came from, set when it is registered and never changed.
   enum :origin, { user: 0, system: 1, partner: 2, crew: 3 }, prefix: :from, validate: true
-  attr_readonly :origin
+  # EXT-02, BR-25: the system and its number of the alarm, never changed either.
+  attr_readonly :origin, :external_system_id, :external_id
 
   transitions pending: %i[ dispatched cancelled ], dispatched: %i[ accepted on_scene cancelled ],
               accepted: %i[ on_scene cancelled ], on_scene: :closed
@@ -53,10 +56,22 @@ class Call < ApplicationRecord
   broadcasts_refreshes_to ->(_call) { :board }
 
   validates :type, presence: true
-  validates :guarded_site, presence: { message: :required }, if: :at_site?
+  validates :guarded_site, presence: { message: :required }, if: -> { at_site? && !from_system? }
+  # EXT-02, EXT-04: an external system names the site by the number it knows
+  # it by; what it sent is told back when no site has that number.
+  attribute :site_ref, :string
+  validate :site_of_ref, if: -> { at_site? && from_system? }
   # BR-24: an external system or a partner registers a call, not a user.
   validates :registered_by, presence: { message: :required }, if: -> { at_site? && from_user? }
   validates :origin, exclusion: { in: %w[ crew ] }, if: :at_site?
+  # EXT-02, BR-25: a call of an external system has the system and its number
+  # of the alarm, once for that system; no other call has either.
+  with_options if: :from_system? do
+    validates :external_system, :external_id, presence: true
+    validates :external_id, uniqueness: { scope: :external_system_id }
+  end
+  validates :external_system, :external_id, absence: true, unless: :from_system?
+  validates :external_id, length: { maximum: 100 }
   validates :received_at, presence: true
   # UPD-09, UPD-10: what a closing or a cancellation says is kept apart from
   # the description, and may be as long.
@@ -197,6 +212,10 @@ class Call < ApplicationRecord
     elsif position&.known? == false then "no-position"
     else "on-site"
     end
+  end
+
+  def site_of_ref
+    errors.add(:site_ref, site_ref.blank? ? :blank : :unknown, ref: site_ref) unless guarded_site
   end
 
   def received_at_not_in_future

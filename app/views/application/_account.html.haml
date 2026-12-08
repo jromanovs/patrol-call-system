@@ -41,6 +41,10 @@
           = outline_icon("map-pin", 16)
           = t(".tracking")
       %li
+        = link_to external_systems_path, aria: { current: ("page" if current_page?(external_systems_path)) } do
+          = outline_icon("globe-alt", 16)
+          = t(".external_systems")
+      %li
         = link_to settings_path, aria: { current: ("page" if current_page?(settings_path)) } do
           = outline_icon("cog-6-tooth", 16)
           = t(".settings")

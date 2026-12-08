@@ -39,6 +39,14 @@ bin/rails users:create EMAIL=who@example.com NAME="Full Name" ROLE=administrator
 
 The password is asked twice without echo. On the server: `bin/kamal app exec --interactive --reuse "bin/rails users:create ..."`.
 
+## A test of the monitoring software
+
+```sh
+bin/alarm-sender http://localhost:3000 88-0417
+```
+
+`bin/alarm-sender` stands in for the alarm monitoring software (EXT-02, EXT-03). It sends one alarm, an intrusion in zone 1, for the site whose _Number in the monitoring software_ is the second argument, and then the same alarm again; the second sending must give the call of the first and create nothing. A third argument names the number of the alarm; without it one is made of the time. The key of an external system, issued on _External systems_ in the account menu of an administrator, is asked for without echo, or read from the standard input. It ends with 0 when both sendings came as they should, with 1 otherwise, and with 2 when an argument is missing.
+
 ## Errors of production
 
 Every error reported to `Rails.error`, an exception raised in a request or a job among them, is kept in the tables `solid_errors` of the primary database with its class, message, the number of times it happened and the last time. `/errors` lists them to a signed-in administrator; another user is refused, a visitor is sent to the sign-in. An error marked resolved there loses its occurrences older than 30 days. Nothing is sent by e-mail. The log of the container (`bin/kamal app logs`) still holds what never reached Rails.

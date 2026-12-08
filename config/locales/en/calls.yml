@@ -140,6 +140,7 @@ en:
       late: Accepted after the reminders
       to_arrival: min to arrival
     panel:
+      from_system: "%{origin}: %{name}, alarm %{number}"
       close: Close panel
       kept_until: Kept until %{day}
       confirm_delete: Delete this call? This cannot be undone.
@@ -164,6 +165,7 @@ en:
       received_partner: Received from a partner
       sent_by: "%{car} sent by %{name}"
       sent: "%{car} sent"
+      sent_automatically: "%{car} sent automatically, by the setting of external systems"
       accepted: Accepted by the crew of %{car}
       arrived: Arrived
       reported: "Reported by %{name}: %{outcome}"

@@ -31,6 +31,7 @@ en:
       contract_status: Contract status
       start: Start
     panel:
+      site_ref: In the monitoring software
       address_marked: The address register marks this address %{status}; check the address with the client.
       location: Location
       on_big_map: Show on the big map
@@ -62,6 +63,7 @@ en:
       save: Save site
       hints:
         contract_number: C and 5 digits, e.g. C-00042
+        site_ref: As the monitoring software names the site, 1 to 20 characters, e.g. 88-0417. Empty when the software sends no calls for it
         name: 2 to 100 characters, e.g. Warehouse No. 3
         client_name: 2 to 100 characters, e.g. Example Trade Ltd
         keyholder_phone: + and 8 to 15 digits, e.g. +37100000001

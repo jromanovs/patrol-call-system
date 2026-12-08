@@ -1,0 +1,62 @@
+#!/usr/bin/env ruby
+# EXT-02, EXT-03: stands in for the alarm monitoring software. It sends one
+# alarm to a running installation, then the same alarm again, and tells what
+# each sending gave: the second must give the call of the first. The key of
+# the external system comes on the standard input, typed unseen at a
+# terminal, so that it stays out of the list of processes and the history of
+# the shell.
+require "io/console"
+require "json"
+require "net/http"
+require "uri"
+
+USAGE = <<~TEXT.freeze
+  Usage: bin/alarm-sender URL SITE_REF [ALARM_NUMBER]
+    URL           the address of the installation, e.g. http://localhost:3000
+    SITE_REF      the number of the site in the monitoring software, e.g. 88-0417
+    ALARM_NUMBER  the number of the alarm in the software; without it, one made of the time
+  The key of the external system is read from the standard input.
+TEXT
+
+def key
+  words = $stdin.tty? ? IO.console.getpass("Key of the external system: ") : $stdin.gets
+  words.to_s.strip
+end
+
+def send_alarm(uri, key, alarm)
+  request = Net::HTTP::Post.new(uri, "Authorization" => "Bearer #{key}", "Content-Type" => "application/json")
+  request.body = alarm.to_json
+  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10, read_timeout: 30) do |http|
+    http.request(request)
+  end
+end
+
+# What an answer says: the call, or what was wrong with the alarm.
+def said(answer)
+  body = JSON.parse(answer.body.to_s)
+  return "call #{body['id']}, #{body['status']}" if body["id"]
+
+  body["error"] || body.fetch("errors", {}).map { |field, messages| "#{field}: #{messages.join(', ')}" }.join("; ")
+rescue JSON::ParserError
+  answer.message
+end
+
+url, site_ref, number = ARGV
+unless url && site_ref
+  warn USAGE
+  exit 2
+end
+
+uri = URI.join(url, "/api/v1/calls")
+secret = key
+alarm = { kind: "alarm", external_id: number || "TEST-#{Time.now.strftime('%Y%m%d-%H%M%S')}", site_ref:,
+          alarm_type: "intrusion", sensor_zone: 1 }
+
+first = send_alarm(uri, secret, alarm)
+puts "First sending: #{first.code}, #{said(first)}"
+exit 1 unless %w[ 200 201 ].include?(first.code)
+
+second = send_alarm(uri, secret, alarm)
+same = second.code == "200" && JSON.parse(second.body)["id"] == JSON.parse(first.body)["id"]
+puts "Second sending: #{second.code}, #{said(second)}: #{same ? 'the same call, nothing created' : 'not the call of the first'}"
+exit(same ? 0 : 1)

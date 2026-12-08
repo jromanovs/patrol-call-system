@@ -162,6 +162,7 @@ ru:
       late: Принят после напоминаний
       to_arrival: мин до прибытия
     panel:
+      from_system: "%{origin}: %{name}, тревога %{number}"
       close: Закрыть панель
       kept_until: Хранится до %{day}
       confirm_delete: Удалить этот вызов? Это действие необратимо.
@@ -186,6 +187,7 @@ ru:
       received_partner: Поступил от партнёра
       sent_by: "%{car} отправлена, отправил: %{name}"
       sent: "%{car} отправлена"
+      sent_automatically: "%{car} отправлена автоматически, по настройке внешних систем"
       accepted: Принят экипажем %{car}
       arrived: Прибыл
       reported: "Отчёт экипажа, %{name}: %{outcome}"

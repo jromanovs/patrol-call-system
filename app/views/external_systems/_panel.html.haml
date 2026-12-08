@@ -1,0 +1,55 @@
+-#
+  EXT-01: a system beside the list: its calls, its key and the limit of its
+  requests. A key just issued stands here this once, with Copy; the bar
+  offers Edit, Issue a new key, Make inactive or active, and Delete for a
+  system without calls (BR-9).
+- in_week = system.calls_in_week
+- last = system.calls.maximum(:received_at)
+%section.thing-panel{ aria: { labelledby: "thing-panel-title" } }
+  .panel-body
+    = render "panel_head", title: system.name,
+      close: external_systems_path(request.query_parameters.except("system", "ask"))
+    %p.panel-place= system.active? ? t(".registers") : t(".inactive")
+    - if issued
+      %section.key-box{ aria: { labelledby: "key-box-title" },
+        data: { controller: "clipboard", clipboard_copied_text_value: t(".copied"),
+                clipboard_failed_text_value: t(".not_copied") } }
+        %h3#key-box-title= t(".new_key", name: system.name)
+        .tracking-key-value
+          %code.secret#external-key{ data: { clipboard_target: "source" } }= issued["key"]
+          %button.button{ type: "button", data: { action: "clipboard#copy", clipboard_target: "button" } }= t(".copy")
+        %p.tracking-key-status{ role: "status", data: { clipboard_target: "status" } }
+        %p= t(".use_key_html", header: tag.code(t(".header")), url: tag.code(api_v1_calls_url))
+        %p= t(".old_key")
+    %dl.details
+      %div
+        %dt= t(".calls")
+        %dd= last ? t(".calls_since", count: in_week, last: l(last)) : t(".no_calls")
+      %div
+        %dt= t(".key")
+        %dd= system.api_key_issued_at ? t(".key_issued", time: l(system.api_key_issued_at)) : t(".no_key")
+      %div
+        %dt= t(".requests")
+        %dd= t(".at_most")
+      %div
+        %dt= t(".last_request")
+        %dd= system.last_used_at ? l(system.last_used_at) : t(".never")
+  - if asked
+    .panel-ask{ role: "alert" }
+      %strong= t(".ask", name: system.name)
+      %span= t(".removed")
+    .panel-bar
+      = link_to t(".keep"), external_systems_path(system: system.id), class: "button", data: { turbo_action: "replace" }
+      = button_to t(".delete"), external_system_path(system), method: :delete,
+        class: "button button-danger", form: { class: "panel-bar-end" }
+  - else
+    .panel-bar
+      = link_to t("common.edit"), edit_external_system_path(system), class: "button"
+      = button_to t(".issue"), key_external_system_path(system), class: "button button-secondary",
+        form: { data: { turbo: false } }
+      = button_to t(system.active? ? ".make_inactive" : ".make_active"), external_system_path(system), method: :patch,
+        params: { external_system: { active: system.active? ? "0" : "1" } },
+        class: "button button-secondary", form: { class: ("panel-bar-end" if system.calls.exists?) }
+      - unless system.calls.exists?
+        = link_to t("common.delete"), external_systems_path(system: system.id, ask: "delete"),
+          class: "button button-secondary panel-bar-end", data: { turbo_action: "replace" }

@@ -66,7 +66,9 @@
     @include outline-label($status-available);
   }
 
-  &.status-out-of-service {
+  // EXT-01: a system that is inactive is out of service as a car is.
+  &.status-out-of-service,
+  &.status-inactive {
     @include outline-label($status-out-of-service);
     border-style: dashed;
   }

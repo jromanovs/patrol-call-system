@@ -32,6 +32,7 @@ lv:
       contract_status: Līguma statuss
       start: Sākums
     panel:
+      site_ref: Pults programmā
       address_marked: Adrešu reģistrā šī adrese ir atzīmēta kā %{status}; pārbaudiet adresi kopā ar klientu.
       location: Atrašanās vieta
       on_big_map: Rādīt lielajā kartē
@@ -65,6 +66,7 @@ lv:
       save: Saglabāt objektu
       hints:
         contract_number: C un 5 cipari, piem., C-00042
+        site_ref: Kā objektu sauc pults programma, no 1 līdz 20 rakstzīmēm, piem., 88-0417. Tukšs, ja programma par to izsaukumus nesūta
         name: 2–100 rakstzīmes, piem., Noliktava Nr. 3
         client_name: 2–100 rakstzīmes, piem., SIA „Paraugs”
         keyholder_phone: "+ un 8–15 cipari, piem., +37100000001"

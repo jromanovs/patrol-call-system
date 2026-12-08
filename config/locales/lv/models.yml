@@ -20,6 +20,11 @@ lv:
         other: "tagad atbilst %{count} izsaukumi"
     client_call:
       summary: Klienta izsaukums
+    external_system:
+      kept_by_calls:
+        zero: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukumu; tā vietā padariet to neaktīvu
+        one: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukums; tā vietā padariet to neaktīvu
+        other: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukumi; tā vietā padariet to neaktīvu
     guarded_site:
       kept_by_calls:
         zero: Objektu nevar dzēst, jo tam ir %{count} izsaukumu; tā vietā apturiet līgumu

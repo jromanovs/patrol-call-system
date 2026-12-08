@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_062039) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -119,9 +119,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
     t.bigint "reported_by_id"
     t.bigint "closed_by_id"
     t.integer "origin", default: 0, null: false
+    t.bigint "external_system_id"
+    t.string "external_id", limit: 100
     t.index ["acknowledged_by_id"], name: "index_calls_on_acknowledged_by_id"
     t.index ["closed_by_id"], name: "index_calls_on_closed_by_id"
     t.index ["dispatched_by_id"], name: "index_calls_on_dispatched_by_id"
+    t.index ["external_system_id", "external_id"], name: "index_calls_on_external_system_id_and_external_id", unique: true
     t.index ["guarded_site_id"], name: "index_calls_on_guarded_site_id"
     t.index ["patrol_car_id"], name: "index_calls_on_active_patrol_car", unique: true, where: "((status = ANY (ARRAY[1, 2, 5])) AND (reported_at IS NULL))"
     t.index ["patrol_car_id"], name: "index_calls_on_patrol_car_id"
@@ -130,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
     t.index ["reported_by_id"], name: "index_calls_on_reported_by_id"
     t.index ["status"], name: "index_calls_on_status"
     t.check_constraint "(type::text = 'SosCall'::text) = (origin = 3)", name: "calls_origin"
+    t.check_constraint "origin = 1 AND external_system_id IS NOT NULL AND external_id IS NOT NULL OR origin <> 1 AND external_system_id IS NULL AND external_id IS NULL", name: "calls_external"
     t.check_constraint "type::text <> 'SosCall'::text OR raised_by_id IS NOT NULL AND signals IS NOT NULL AND signalled_at IS NOT NULL AND (latitude IS NULL) = (longitude IS NULL)", name: "calls_sos_place"
     t.check_constraint "type::text = 'SosCall'::text OR guarded_site_id IS NOT NULL AND (registered_by_id IS NOT NULL OR origin <> 0)", name: "calls_site"
   end
@@ -147,6 +151,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
     t.index ["patrol_car_id", "recorded_at"], name: "index_car_positions_on_patrol_car_id_and_recorded_at"
   end
 
+  create_table "external_systems", force: :cascade do |t|
+    t.string "name", limit: 100, null: false
+    t.string "api_key_digest"
+    t.datetime "api_key_issued_at"
+    t.boolean "active", default: true, null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_external_systems_on_lower_name", unique: true
+    t.index ["api_key_digest"], name: "index_external_systems_on_api_key_digest", unique: true
+  end
+
   create_table "guarded_sites", force: :cascade do |t|
     t.text "access_notes"
     t.bigint "address_id", null: false
@@ -161,8 +177,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
     t.integer "site_type", null: false
     t.datetime "updated_at", null: false
     t.string "number", limit: 20, null: false
+    t.string "site_ref", limit: 20
     t.index "lower((contract_number)::text)", name: "index_guarded_sites_on_lower_contract_number", unique: true
     t.index "lower((number)::text)", name: "index_guarded_sites_on_lower_number", unique: true
+    t.index "lower((site_ref)::text)", name: "index_guarded_sites_on_lower_site_ref", unique: true
     t.index ["address_id"], name: "index_guarded_sites_on_address_id"
   end
 
@@ -216,6 +234,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
     t.integer "closer", default: 0, null: false
     t.string "site_number_mask", limit: 20, default: "99999999", null: false
     t.string "site_number_hint", limit: 100
+    t.boolean "auto_dispatch", default: false, null: false
     t.index "(true)", name: "settings_one_row", unique: true
     t.check_constraint "call_months >= 3 AND call_months <= 1200", name: "settings_call_months"
     t.check_constraint "position_months >= 3 AND position_months <= 1200", name: "settings_position_months"
@@ -292,6 +311,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
   add_foreign_key "backups", "users", column: "sent_by_id"
   add_foreign_key "call_photos", "calls"
   add_foreign_key "call_photos", "users"
+  add_foreign_key "calls", "external_systems"
   add_foreign_key "calls", "guarded_sites"
   add_foreign_key "calls", "patrol_cars"
   add_foreign_key "calls", "patrol_cars", column: "raised_by_id"
