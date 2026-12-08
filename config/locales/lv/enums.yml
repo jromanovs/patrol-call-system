@@ -68,6 +68,11 @@ lv:
       contract_status:
         active: Aktīvs
         suspended: Apturēts
+    # EVT-06: the way of a request of the exchange.
+    exchange_record:
+      direction:
+        received: Saņemts
+        sent: Nosūtīts
     patrol_car:
       district:
         centre: Centrs

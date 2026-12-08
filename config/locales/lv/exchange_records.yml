@@ -23,9 +23,6 @@ lv:
       way: Virziens
       what: Kas
       of_what: Par ko
-      ways:
-        received: Saņemts
-        sent: Nosūtīts
       failed: Neizdevās
       no_answer: Nav atbildes
       pages: Žurnāla lapas
