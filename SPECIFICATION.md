@@ -8,7 +8,7 @@ A private security company runs a monitoring centre that operates around the clo
 
 - the **alarm system** at the site sends a signal: intrusion sensor, fire detector, panic button, tampering or power failure;
 - a **client phones** the centre, for example to ask for a check of the premises;
-- the **alarm monitoring software** of the centre registers the call itself through the API (EXT-01 … EXT-06).
+- the **alarm monitoring software** of the centre registers the call itself through the API (EXT-01 … EXT-06) and is told by events what became of it (EVT-01 … EVT-06).
 
 The dispatcher registers the call and sends a free **patrol car** to the site. The crew reports its arrival, checks the premises and reports the result. The dispatcher then closes the call with an outcome, which ranges from a false alarm to a confirmed intrusion.
 
@@ -32,7 +32,7 @@ Management needs to know how fast crews reach the sites and which sites keep pro
 
 Every user signs in (3.8). The administrator creates the accounts and gives each a role (BR-14); there is no self-registration.
 
-An **external system**, such as the alarm monitoring software, is not a user: it has a record and a key of its own and signs in nowhere (EXT-01).
+An **external system**, such as the alarm monitoring software, is not a user: it has a record, a key and a signing secret of its own and signs in nowhere (EXT-01).
 
 ### 1.4 Out of scope
 
@@ -75,9 +75,11 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `CallPhoto` — A photo the crew took on site of a call. Own attributes: 3.
 - `CarPosition` — A position of a patrol car from its position source. Own attributes: 6.
 - `Setting` — What the administrator sets for the whole system. Own attributes: 8.
-- `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 5.
+- `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 7.
+- `OutboundEvent` — A message the system sends to an external system. Own attributes: 7.
+- `ExchangeRecord` — One request of the exchange with an external system, received or sent. Own attributes: 6.
 
-Together: 11 object types stored in 11 database tables, 14 classes and 107 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 13 object types stored in 13 database tables, 16 classes and 122 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -168,6 +170,27 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 - `api_key_issued_at` — datetime, optional. When the key was issued.
 - `active` — boolean, required. Default `true`. The key of an inactive system is refused (BR-13). Example: `true`.
 - `last_used_at` — datetime, optional. Filled at every request with the key.
+- `events_url` — string, optional, up to 500 characters. An `https://` address the events are sent to (EVT-01). Empty: no events are sent; the software reads them (EVT-05). Example: `https://monitor.example.test/events`.
+- `secret_seed` — string, optional. A random number issued with the key. The signing secret of the system (EVT-02) is worked out from it and the secret key of the application, so neither the secret nor that key is in the database; the secret is shown once with the key, and a new key comes with a new secret.
+
+`OutboundEvent` — a message the system sends to an external system (EVT-01); its number is its `id`:
+
+- `external_system` — reference → `ExternalSystem`, required.
+- `kind` — string, required. `call.created`, `call.dispatched`, `call.accepted`, `call.arrived`, `call.closed` or `call.cancelled`.
+- `body` — JSON, required. What is sent: the number of the event, its kind, its time and the call.
+- `attempts` — integer, required. Default 0. How many times it was sent.
+- `next_attempt_at` — datetime, optional. When it is sent again (EVT-03).
+- `delivered_at` — datetime, optional. When the recipient answered `2xx`.
+- `failed_at` — datetime, optional. When it was given up after the last attempt (EVT-03).
+
+`ExchangeRecord` — one request of the exchange, received with the key of an external system or sent to it (EVT-06):
+
+- `external_system` — reference → `ExternalSystem`, required.
+- `direction` — enum `ExchangeDirection`, required.
+- `kind` — string, required. The request received, such as `POST /api/v1/calls`, or the kind of the event sent.
+- `status` — integer, optional. The HTTP status of the answer; empty when the recipient gave none.
+- `reference` — string, optional. The call, the alarm or the event the request is about. Example: `event 902, call 4131`.
+- `at` — datetime, required. When the request was answered.
 
 `PushSubscription` — a technical record of one phone that receives the crew's notices (CRW-04), belonging to the crew's sign-in on that phone (`Session`): the address its push service gave it, the two keys that encrypt a notice for it, and the language of the crew screen that last sent it (USR-10). Deleted when the crew turns the notices off on that phone or signs out on it, or when the push service no longer knows the phone.
 
@@ -262,6 +285,7 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - **`Role`** — dispatcher, supervisor, administrator, crew
 - **`Theme`** — system, light, dark (the first follows the device)
 - **`Closer`** — dispatcher, crew
+- **`ExchangeDirection`** — received, sent
 
 ### 2.8 Relationships
 
@@ -285,6 +309,8 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `User` — `SosCall` as the acknowledging user (`0..1 — 0..*`): An acknowledged SOS records who acknowledged it.
 - `Call` ◁— `AlarmCall`, `ClientCall`, `SosCall` (inheritance): The subclasses share the common attributes and add their own.
 - `ExternalSystem` — `Call` (`0..1 — 0..*`): A call of the origin `system` records the external system that registered it (EXT-02).
+- `ExternalSystem` — `OutboundEvent` (`1 — 0..*`): A system has the events sent to it, or kept for it to read (EVT-01, EVT-05).
+- `ExternalSystem` — `ExchangeRecord` (`1 — 0..*`): A system has the record of its exchange (EVT-06).
 - `GuardedSite.district` ~ `PatrolCar.district` (logical, no foreign key): When dispatching, free cars from the site's district are listed first.
 
 ```mermaid
@@ -307,6 +333,8 @@ erDiagram
     CALL ||--o{ CALL_PHOTO : "is shown by"
     USER ||--o{ CALL_PHOTO : "takes"
     EXTERNAL_SYSTEM |o--o{ CALL : "registers"
+    EXTERNAL_SYSTEM ||--o{ OUTBOUND_EVENT : "is told by"
+    EXTERNAL_SYSTEM ||--o{ EXCHANGE_RECORD : "exchanges"
     ADDRESS {
         int code UK
         string full_address
@@ -366,6 +394,25 @@ erDiagram
         datetime api_key_issued_at "nullable"
         boolean active
         datetime last_used_at "nullable"
+        string events_url "nullable"
+        string secret_seed "nullable"
+    }
+    OUTBOUND_EVENT {
+        bigint external_system_id FK
+        string kind
+        json body
+        int attempts
+        datetime next_attempt_at "nullable"
+        datetime delivered_at "nullable"
+        datetime failed_at "nullable"
+    }
+    EXCHANGE_RECORD {
+        bigint external_system_id FK
+        enum direction
+        string kind
+        int status "nullable"
+        string reference "nullable"
+        datetime at
     }
     USER {
         string email_address UK
@@ -453,7 +500,7 @@ erDiagram
 - **BR-10** — Times are stored in UTC and displayed in Riga local time as `DD.MM.YYYY HH:MM`
 - **BR-11** — Only an address with status `existing` can be chosen for a site
 - **BR-12** — A register update never removes an address that a site uses. If the register marks it `deleted` or `erroneous`, the site keeps it and the site page shows a warning
-- **BR-13** — Every page and every API request needs a signed-in, active user. Only the sign-in page, the app manifest, the Home Screen icon, the service worker that shows the crew's notices and the address that receives Traccar Client (API-11) are open to everyone; the manifest, the icon and the service worker hold no data, and the receiver gives none. A page knows the user by the browser session, an API request by the user's personal API key (USR-04). A request may also carry the key of an active external system: that key registers calls and reads the calls it registered, nothing else (EXT-02 … EXT-05). A session ends at sign-out, when the user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08); only the session that changed the user's own password stays. An API key stops working when a new one is issued (USR-04), when its user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08)
+- **BR-13** — Every page and every API request needs a signed-in, active user. Only the sign-in page, the app manifest, the Home Screen icon, the service worker that shows the crew's notices and the address that receives Traccar Client (API-11) are open to everyone; the manifest, the icon and the service worker hold no data, and the receiver gives none. A page knows the user by the browser session, an API request by the user's personal API key (USR-04). A request may also carry the key of an active external system: that key registers calls, reads the calls it registered and reads its events, nothing else (EXT-02 … EXT-05, EVT-05). A session ends at sign-out, when the user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08); only the session that changed the user's own password stays. An API key stops working when a new one is issued (USR-04), when its user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08)
 - **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09), manage external systems (EXT-01, EXT-06) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
 - **BR-15** — There is no self-registration. Sign-in with Google succeeds only for an existing active user whose e-mail address equals the verified Google address; the first such sign-in stores `google_uid`, and afterwards only that Google account signs the user in. A change of the user's e-mail address clears `google_uid` in the same save: the Google account of the new address is stored at its first sign-in, and the one of the old address is refused
 - **BR-16** — The password form needs a solved ALTCHA check; the server verifies the solution before it checks the password. More than 10 sign-in attempts from one address within 3 minutes are refused, and so are more than 10 attempts of a user to change their password and more than 10 presses of _Take from Gravatar_; all are counted in the cache all server processes share
@@ -558,7 +605,7 @@ Rows marked _(neg)_ or _(boundary)_ describe invalid or boundary input.
   - Expected result: An active call is refused with the message "Active call cannot be deleted; cancel or close it first" (BR-8). A finished call still kept has no _Delete_ in its panel, which says "Kept until DD.MM.YYYY" instead, and a request to delete it is refused with "Call is kept until DD.MM.YYYY and cannot be deleted" (BR-23)
 - **DEL-07** **Delete calls by criteria** (clean-up of old records)
   - Input data: On the clean-up page, linked from the account menu of a supervisor and an administrator and from the settings page beside the period calls are kept for: "Received before" date D (required, the first day whose calls are still kept or earlier, as the page names it; calls received before 00:00 Riga time of D); statuses `closed` and/or `cancelled` (at least one); call type (optional); outcome (optional)
-  - Expected result: Step 1: a preview shows "N calls match". Step 2: after confirmation exactly those N calls are deleted, with their positions and photos (BR-18, BR-19), and the message "N calls deleted" is shown. If the matching calls have changed since the preview, even to as many other calls, nothing is deleted and the new number is shown. Active calls are never deleted, even if they match the date, and no call still kept is ever matched (BR-23)
+  - Expected result: Step 1: a preview shows "N calls match". Step 2: after confirmation exactly those N calls are deleted, with their positions and photos (BR-18, BR-19), and the message "N calls deleted" is shown. The records of the exchange and the events made before D are deleted with them (EVT-06). If the matching calls have changed since the preview, even to as many other calls, nothing is deleted and the new number is shown. Active calls are never deleted, even if they match the date, and no call still kept is ever matched (BR-23)
 - **DEL-08** Delete by criteria _(neg / boundary)_
   - Input data: D is tomorrow; D is later than the first day whose calls are still kept; no status is chosen; nothing matches
   - Expected result: A future date gives "Received before cannot be in the future", a day within the period "Calls received from DD.MM.YYYY on are kept; choose DD.MM.YYYY or an earlier day", a missing status "Choose closed, cancelled or both". When nothing matches, the message "No calls match" is shown and nothing is deleted
@@ -827,8 +874,8 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 ### 3.9 External systems
 
 - **EXT-01** Add, change and make inactive an external system; issue its key
-  - Input data: `name`, on _External systems_ in the account menu of the administrator
-  - Expected result: The list shows each system with its calls of the last 7 days and the time of its last request; it is searched by name and narrowed to the active or the inactive ones. The panel of a system says when its key was issued and that it may send at most 60 requests a minute (BR-33). The system is saved; its key is shown once, right after it is issued, with _Copy the key_. _Issue a new key_ replaces the key at once: the old one is refused from that moment. The key of an inactive system is refused with `401`. A system without calls can be deleted; one with calls is made inactive instead (BR-9)
+  - Input data: `name`, `events_url` (optional, `https://`), on _External systems_ in the account menu of the administrator
+  - Expected result: The list shows each system with its calls of the last 7 days and the time of its last request; it is searched by name and narrowed to the active or the inactive ones. The panel of a system says when its key was issued and that it may send at most 60 requests a minute (BR-33). The system is saved; its key and its signing secret are shown once, right after they are issued, with _Copy the key_ and _Copy the secret_. _Issue a new key_ replaces both at once: the old key is refused from that moment, and the old secret signs nothing more. The panel says where the events go and whether all are delivered, how many wait and when the next is sent, and which failed, with the way to the record of the exchange (EVT-06). The key of an inactive system is refused with `401`. A system without calls can be deleted; one with calls is made inactive instead (BR-9)
 - **EXT-02** `POST /api/v1/calls` with the key of an external system
   - Input data: The attributes of API-03 and `external_id` (required), `site_ref` (in place of `guarded_site_id`), `received_at` (optional, when the software received the alarm)
   - Expected result: `201` and the call, `pending`, of the origin `system`, with the system and no user who registered it, on every open board as after ADD-05 (API-08)
@@ -840,13 +887,31 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
   - Expected result: `422` with an error for each wrong field, as API-03. No call is created
 - **EXT-05** What the key of an external system may not do
   - Input data: Any other request of API-01 … API-09
-  - Expected result: `403` "Not allowed for an external system", except `GET /api/v1/calls/{id}` of a call it registered
+  - Expected result: `403` "Not allowed for an external system", except `GET /api/v1/calls/{id}` of a call it registered and `GET /api/v1/events` (EVT-05)
 - **EXT-06** Sending the nearest free car by itself
   - Input data: _A call from an external system sends the nearest free car by itself_ on the page of external systems, off for a new installation
   - Expected result: Off: the call waits and the board offers the nearest free car as for any call (DSP-03). On: the system dispatches that car at once, as UPD-06 does; the panel of the call says it was sent by the setting, and the dispatcher may cancel the call. No free car: the call waits for the dispatcher
 - **EXT-07** The origin of a call is shown
   - Input data: A call of each origin
   - Expected result: The panel of the call says _Came from_ Dispatcher, Monitoring software, Partner or Crew, and for a call of an external system its name and the number of the alarm in it. The list of calls says under the call "From monitoring software" or "From a partner"; it says nothing more of a call a dispatcher entered, nor of a crew's SOS, which names its crew already. _Filters_ has the group _Came from_ with the four (FLT-01). The API gives `origin`, `external_system` and `external_id` (API-02)
+
+### 3.10 Events
+
+- **EVT-01** Events for an external system
+  - Input data: A call the system registered is registered, dispatched, accepted, arrived at, closed or cancelled, on the pages, through the API or by the setting of EXT-06
+  - Expected result: An event `call.created`, `call.dispatched`, `call.accepted`, `call.arrived`, `call.closed` or `call.cancelled` is kept: its number, its kind, its time and the call with its `external_id`, status, car and times. With an `events_url` it is sent there by `POST` as JSON at once; the step of the call never waits for it
+- **EVT-02** Signature, as in Standard Webhooks
+  - Input data: Any event sent
+  - Expected result: Headers `webhook-id` (`evt_` and the number of the event), `webhook-timestamp` (seconds) and `webhook-signature`: `v1,` and the Base64 of HMAC-SHA256 over `id.timestamp.body` with the signing secret of the system (the bytes of its Base64 after `whsec_`)
+- **EVT-03** Sending again
+  - Input data: The recipient does not answer `2xx`, or does not answer within 10 seconds
+  - Expected result: Sent again at once, then after 5 seconds, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 24 hours; then marked failed and shown to the administrator in the panel of the system and in the record of the exchange
+- **EVT-05** `GET /api/v1/events?after=`
+  - Input data: The key of an external system; the number of the last event the system has, 0 or none for all
+  - Expected result: `200` and the later events of that system in order of their numbers, 100 at most, and `after`, the number to ask from next; delivered or not. `422` for an `after` that is no whole number. A user's key gets `403`
+- **EVT-06** The record of the exchange
+  - Input data: Any request with the key of an external system, answered, refused or limited, and any event sent; _Record of the exchange_ on the page of external systems and in the panel of a system
+  - Expected result: An `ExchangeRecord` with the time, the system, received or sent, what, of what and the answer. The administrator sees the list, newest first, 50 rows a page, with a filter by system, period and answer (any or failed); a failure is told by a label, not by colour alone. The records are kept as long as calls are: the clean-up of old calls deletes those made before its day (DEL-07)
 
 ---
 
@@ -997,7 +1062,7 @@ Base path `/api/v1`, JSON in and out, in English whatever the language of the us
 
 ### 4.4 Data storage
 
-- **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5), and the external systems with the digests of their keys (2.5).
+- **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5), and the external systems with the digests of their keys, their events and the record of their exchange (2.5).
 - **Photos**: Active Storage keeps their files on the server's disk, in a volume of their own that outlives a new version of the application. The system sends each only to a signed-in user allowed to see its call (BR-13, BR-19). A user's picture is kept the same way and sent to every signed-in user.
 - **Notices** pass through the push service of the phone's browser (Apple, Google, Mozilla or Microsoft), encrypted for the phone, so the service cannot read them. The server signs them with its own key pair, kept in the encrypted production credentials.
 - **Own copy of OpenStreetMap data**: the PMTiles file is built from the Geofabrik extract when the system is set up and is updated from it. It is not stored in the repository.
