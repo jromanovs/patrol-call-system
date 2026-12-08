@@ -16,13 +16,14 @@ RSpec.describe "The settings page of the administrator (TRK-05, DEL-09)" do
   context "when signed in as the administrator" do
     before { sign_in_as(create(:user, :administrator)) }
 
-    it "stands in the group Administration of the account menu, marked there as the current page", :aggregate_failures do
+    it "stands in the group Administration of the account menu, marked there as the current page (EXT-01)", :aggregate_failures do
       get settings_path
 
       expect(response).to have_http_status(:ok)
       expect(page.at_css("main h1").text).to eq("Settings")
       expect(page.css("#account-menu ul[aria-labelledby] a").map { |link| [ link.text.strip, link[:href] ] })
-        .to eq([ [ "Users", users_path ], [ "Tracking", tracking_path ], [ "Settings", settings_path ] ])
+        .to eq([ [ "Users", users_path ], [ "Tracking", tracking_path ], [ "External systems", external_systems_path ],
+                 [ "Settings", settings_path ] ])
       expect(page.css("#account-menu a[aria-current='page']").map { |link| link.text.strip }).to eq([ "Settings" ])
     end
 

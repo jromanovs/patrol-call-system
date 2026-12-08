@@ -11,7 +11,7 @@ RSpec.describe "API of an external system (EXT-02 ... EXT-06, BR-25, BR-33)" do
   end
   let(:alarm) { { external_id: "A-2026-000417", site_ref: "88-0417", alarm_type: "intrusion", sensor_zone: 3 } }
 
-  before { ExternalSystem::COUNTS.clear }
+  before { Api::V1::BaseController::COUNTS.clear }
 
   def send_as_system(method, path, body = {}, with: key)
     public_send(method, path, params: body.to_json,
@@ -50,7 +50,10 @@ RSpec.describe "API of an external system (EXT-02 ... EXT-06, BR-25, BR-33)" do
     end
 
     it "refreshes every open board, as a call from the form does (API-08)" do
-      expect { send_as_system(:post, api_v1_calls_path, alarm) }.to have_broadcasted_to(:board)
+      allow(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to)
+      send_as_system(:post, api_v1_calls_path, alarm)
+
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_refresh_later_to).with(:board, any_args)
     end
   end
 

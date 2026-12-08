@@ -50,15 +50,16 @@ RSpec.describe "The buttons of the theme, the language and the account in the he
     expect(rows("language")).to eq([ [ "language", "English" ], [ "language", "Latviešu" ], [ "language", "Русский" ] ])
   end
 
-  it "begins every row of the account menu with an icon of the same set", :aggregate_failures do
+  it "begins every row of the account menu with an icon of the same set (EXT-01)", :aggregate_failures do
     get calls_path
     expect(rows("account")).to eq([ [ "user", "Profile" ], [ "key", "API key" ], [ "arrow-right-on-rectangle", "Sign out" ] ])
 
     sign_in_as(create(:user, :administrator))
     get calls_path
     expect(rows("account")).to eq([ [ "user", "Profile" ], [ "key", "API key" ], [ "trash", "Delete old calls" ], [ "users", "Users" ],
-                                    [ "map-pin", "Tracking" ], [ "cog-6-tooth", "Settings" ], [ "arrow-right-on-rectangle", "Sign out" ] ])
-    expect(page.css("#account-menu svg").map { |icon| icon["aria-hidden"] }).to eq([ "true" ] * 7)
+                                    [ "map-pin", "Tracking" ], [ "globe-alt", "External systems" ], [ "cog-6-tooth", "Settings" ],
+                                    [ "arrow-right-on-rectangle", "Sign out" ] ])
+    expect(page.css("#account-menu svg").map { |icon| icon["aria-hidden"] }).to eq([ "true" ] * 8)
 
     sign_in_as(create(:user, :crew))
     get crew_path
