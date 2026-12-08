@@ -1,0 +1,71 @@
+# EXT-01, EXT-06: the external systems, kept by an administrator: the list,
+# the form and the panel of a system with its key.
+en:
+  external_systems:
+    index:
+      title: External systems
+      panel: External system
+      new: New system
+      auto_dispatch: A call from an external system sends the nearest free car by itself
+      auto_dispatch_off: "Off: the dispatcher sends the car."
+      auto_dispatch_on: "On: the system sends the nearest free car; the dispatcher may cancel the call."
+      save_setting: Save
+      search_hint: Part of the name, 2 characters or more
+      state: State
+      states:
+        active: Active
+        inactive: Inactive
+      count:
+        one: "%{count} system"
+        other: "%{count} systems"
+      empty: No external system yet. Add the monitoring software with New system; it gets its key at once.
+      name: Name
+      use: Use
+      last_request: Last request
+      inactive: Inactive
+      calls_in_week:
+        one: "%{count} call in 7 days"
+        other: "%{count} calls in 7 days"
+      no_calls: No calls
+      never: Never
+    form:
+      new_title: New external system
+      edit_title: Edit %{name}
+      save: Save system
+      create: Create system
+      cancel: Cancel
+      hints:
+        name: 2 to 100 characters, e.g. Monitoring software
+    panel:
+      registers: Registers calls through the API
+      inactive: "Inactive: its key is refused"
+      new_key: "New key of %{name}. Copy it now: it is shown once"
+      copy: Copy the key
+      copied: Copied
+      not_copied: "Not copied: the key is selected, copy it by hand."
+      use_key_html: The program sends it as %{header} with every request to %{url}.
+      header: "Authorization: Bearer <key>"
+      old_key: A key issued before no longer works.
+      calls: Calls
+      calls_since:
+        one: "%{count} in 7 days, the last at %{last}"
+        other: "%{count} in 7 days, the last at %{last}"
+      no_calls: None yet
+      key: Key
+      key_issued: Issued %{time}, shown once
+      no_key: Not issued
+      requests: Requests
+      at_most: At most 60 a minute
+      last_request: Last request
+      never: Never
+      issue: Issue a new key
+      make_inactive: Make inactive
+      make_active: Make active
+      ask: Delete the system %{name}?
+      removed: Its record and its key are removed. This cannot be undone.
+      keep: Keep the system
+      delete: Delete the system
+    update:
+      updated: System saved
+    destroy:
+      deleted: System deleted

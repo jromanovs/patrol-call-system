@@ -19,6 +19,12 @@
       = field_error(site, :contract_number)
       = form.text_field :contract_number, class: "code", data: field_check(GuardedSite, :contract_number),
         **marks.call(:contract_number)
+    -# EXT-02: the number the alarm monitoring software knows the site by.
+    .field
+      = form.label :site_ref
+      %span.hint{ id: form.field_id(:site_ref, :hint) }= t(".hints.site_ref")
+      = field_error(site, :site_ref)
+      = form.text_field :site_ref, class: "code", maxlength: 20, autocomplete: "off", **marks.call(:site_ref)
     .field
       = form.label :name
       %span.hint{ id: form.field_id(:name, :hint) }= t(".hints.name")

@@ -41,7 +41,7 @@
       %dd= l(call.received_at)
     %div
       %dt= t(".origin")
-      %dd= enum_name(Call, :origin, call.origin)
+      %dd= origin_words(call)
     - if site
       %div
         %dt= t(".site")

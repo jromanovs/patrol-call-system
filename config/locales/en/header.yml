@@ -32,5 +32,6 @@ en:
       administration: Administration
       users: Users
       tracking: Tracking
+      external_systems: External systems
       settings: Settings
       sign_out: Sign out

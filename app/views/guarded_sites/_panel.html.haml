@@ -31,6 +31,10 @@
         %dt= t(".contract")
         %dd= t(".contract_since", status: enum_name(GuardedSite, :contract_status, site.contract_status),
           day: l(site.contract_start_date))
+      - if site.site_ref
+        %div
+          %dt= t(".site_ref")
+          %dd.code= site.site_ref
       %div
         %dt= t(".keyholder_phone")
         %dd= site.keyholder_phone

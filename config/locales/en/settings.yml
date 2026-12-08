@@ -14,6 +14,10 @@ en:
       site_number_hint: Hint in words
       site_number_hint_hint: "Shown at the number in the form of a site, up to 100 characters; empty: the mask is told"
       now: "A site number is %{rule}. Numbers already given stay as they are."
+    keep_auto_dispatch:
+      kept:
+        "on": A call from an external system now sends the nearest free car by itself.
+        "off": A call from an external system now waits for the dispatcher.
     keep_site_numbers:
       kept:
         one: "A site number is now %{count} sign as in %{mask}"

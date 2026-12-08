@@ -50,6 +50,9 @@ ru:
     # sends through the API.
     attributes:
       call:
+        external_id: "Номер тревоги"
+        external_system: "Внешняя система"
+        site_ref: "Номер в программе пульта"
         alarm_type: "Тип тревоги"
         caller_name: "Имя звонившего"
         caller_phone: "Телефон звонившего"
@@ -63,7 +66,10 @@ ru:
         received_at: "Время поступления"
         sensor_zone: "Зона датчика"
         status: "Статус"
+      external_system:
+        name: "Название"
       guarded_site:
+        site_ref: "Номер в программе пульта"
         access_notes: "Описание доступа"
         number: "Номер"
         address: "Адрес"
@@ -124,12 +130,16 @@ ru:
               only_for_sos: "допустим только для SOS экипажа"
             reported_outcome:
               only_for_sos: "допустим только для SOS экипажа"
+            site_ref:
+              unknown: "%{ref}: нет объекта с таким номером"
             received_at:
               in_future: "не может быть в будущем"
         call_photo:
           not_a_photo: "Фотография должна быть изображением JPEG, PNG или WebP размером не более 5 МБ"
         guarded_site:
           attributes:
+            site_ref:
+              taken_by: "уже занят объектом %{site}"
             number:
               required: "обязателен: %{rule}"
               not_fitting: "не подходит: %{rule}"

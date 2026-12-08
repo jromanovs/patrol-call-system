@@ -524,7 +524,9 @@
 }
 
 // TRK-02: the identifier just issued, with what to do with it.
-.tracking-key {
+// TRK-02, EXT-01: a key just issued, shown this once.
+.tracking-key,
+.key-box {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -533,7 +535,8 @@
   border-radius: 0.5rem;
   background-color: $notice-tint;
 
-  h2 {
+  h2,
+  h3 {
     margin: 0;
     color: $notice;
     font-size: 1.0625rem;
@@ -550,7 +553,17 @@
   .secret {
     flex: 1 1 20rem;
     margin: 0;
+    overflow-wrap: anywhere;
   }
+
+  p {
+    margin: 0;
+  }
+}
+
+// EXT-01: the key stands inside the panel of its system.
+.key-box {
+  margin-block: 0.75rem;
 }
 
 // What the copying came to; it takes no room while empty and is still read

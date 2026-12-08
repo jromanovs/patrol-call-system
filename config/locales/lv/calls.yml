@@ -151,6 +151,7 @@ lv:
       late: Pieņemts pēc atgādinājumiem
       to_arrival: min līdz ierašanās
     panel:
+      from_system: "%{origin}: %{name}, trauksme %{number}"
       close: Aizvērt paneli
       kept_until: Tiek glabāts līdz %{day}
       confirm_delete: Dzēst šo izsaukumu? Šo darbību nevar atsaukt.
@@ -175,6 +176,7 @@ lv:
       received_partner: Saņemts no partnera
       sent_by: "%{car} nosūtīja %{name}"
       sent: "%{car} nosūtīta"
+      sent_automatically: "%{car} nosūtīta automātiski, pēc ārējo sistēmu iestatījuma"
       accepted: Pieņēma %{car} grupa
       arrived: Ieradās
       reported: "Ziņoja %{name}: %{outcome}"

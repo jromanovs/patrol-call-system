@@ -60,6 +60,12 @@ class SettingsController < ApplicationController
                                status: :see_other
   end
 
+  # EXT-06: told on the page of external systems, where the setting stands.
+  def keep_auto_dispatch
+    @setting.update!(auto_dispatch: params[:auto_dispatch] == "1")
+    redirect_to external_systems_path, notice: t(".kept.#{@setting.auto_dispatch? ? 'on' : 'off'}"), status: :see_other
+  end
+
   private
 
   def load_page

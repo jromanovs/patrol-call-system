@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   include KindByContent
+  include ApiKeyed
 
   # USR-07: the user's picture — a photo of theirs or their Gravatar.
   PICTURE_TYPES = %w[ image/jpeg image/png image/webp ].freeze
@@ -60,24 +61,8 @@ class User < ApplicationRecord
   # both are kept or neither.
   after_update :end_other_sessions, if: :saved_change_to_password_digest?
 
-  # USR-04, BR-13: the active user the API key belongs to. The key is random
-  # and long, so a plain digest is enough to find it and nothing to recover
-  # it from.
-  def self.find_by_api_key(key)
-    where(active: true).find_by(api_key_digest: api_key_digest(key)) if key.present?
-  end
-
-  def self.api_key_digest(key) = Digest::SHA256.hexdigest(key)
-
   # USR-07: why a picture is refused, also for a file too large to be read.
   def self.picture_refusal = I18n.t("activerecord.errors.models.user.attributes.avatar.not_a_small_image")
-
-  # A new key replaces the old one; only its digest is kept.
-  def issue_api_key
-    SecureRandom.base58(40).tap do |key|
-      update!(api_key_digest: self.class.api_key_digest(key), api_key_issued_at: Time.current)
-    end
-  end
 
   # USR-06: the user's own change of the password. The current one is asked
   # for, so that a session left open cannot take the account for good. The

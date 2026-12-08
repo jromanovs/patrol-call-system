@@ -2,7 +2,7 @@
 # page, adding, editing and deleting.
 class GuardedSitesController < ApplicationController
   # In the order of the form, where a refused form puts the focus (#182).
-  FIELDS = %i[ number contract_number name client_name address_id site_type district contract_status keyholder_phone
+  FIELDS = %i[ number contract_number site_ref name client_name address_id site_type district contract_status keyholder_phone
                contract_start_date access_notes ].freeze
 
   # #174: so many sites are offered for what is typed, at most.

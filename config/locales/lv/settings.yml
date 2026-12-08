@@ -15,6 +15,10 @@ lv:
       site_number_hint: Paskaidrojums vārdiem
       site_number_hint_hint: "Rāda pie numura objekta formā, līdz 100 rakstzīmēm; tukšs: tiek nosaukta maska"
       now: "Objekta numurs ir %{rule}. Jau piešķirtie numuri paliek kā ir."
+    keep_auto_dispatch:
+      kept:
+        "on": Ārējās sistēmas izsaukums tagad pats nosūta tuvāko brīvo grupu.
+        "off": Ārējās sistēmas izsaukums tagad gaida dispečeru.
     keep_site_numbers:
       kept:
         zero: "Objekta numurs tagad ir %{count} zīmes kā %{mask}"

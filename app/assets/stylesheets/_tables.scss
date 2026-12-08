@@ -159,3 +159,28 @@
 .multiline {
   white-space: pre-line;
 }
+
+// EXT-06: the setting above the list of external systems, apart from its
+// search: a tick, what it means now, and its button.
+.auto-dispatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: $divider-light;
+
+  .field {
+    flex: 1 1 20rem;
+    margin: 0;
+  }
+}
+
+// EXT-01: a list with nothing in it says what to do first.
+.empty-list {
+  margin: 0;
+  padding-block: 0.75rem;
+  color: $text-muted;
+}

@@ -73,6 +73,12 @@ Rails.application.routes.draw do
   patch "settings/closer" => "settings#keep_closer", as: :settings_closer
   # #167: the format of the number of a site.
   patch "settings/site_numbers" => "settings#keep_site_numbers", as: :settings_site_numbers
+  # EXT-06: whether a call from an external system sends the nearest free car.
+  patch "settings/auto_dispatch" => "settings#keep_auto_dispatch", as: :settings_auto_dispatch
+  # EXT-01: the programs that work with the API by a key of their own.
+  resources :external_systems, path: "external-systems", except: :show do
+    post :key, on: :member
+  end
   # STO-06, BR-13: the published map files, to signed-in users only, in the
   # pieces a browser asks for, as binary data (no compression of ranges); a
   # name never reused lets browsers keep each file.

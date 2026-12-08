@@ -50,6 +50,9 @@ en:
     # sends through the API.
     attributes:
       call:
+        external_id: "Number of the alarm"
+        external_system: "External system"
+        site_ref: "Number in the monitoring software"
         alarm_type: "Alarm type"
         caller_name: "Caller name"
         caller_phone: "Caller phone"
@@ -63,7 +66,10 @@ en:
         received_at: "Time received"
         sensor_zone: "Sensor zone"
         status: "Status"
+      external_system:
+        name: "Name"
       guarded_site:
+        site_ref: "Number in the monitoring software"
         access_notes: "Access notes"
         number: "Number"
         address: "Address"
@@ -124,12 +130,16 @@ en:
               only_for_sos: "is only for a crew's SOS"
             reported_outcome:
               only_for_sos: "is only for a crew's SOS"
+            site_ref:
+              unknown: "%{ref}: no site has this number"
             received_at:
               in_future: "cannot be in the future"
         call_photo:
           not_a_photo: "Photo must be a JPEG, PNG or WebP image of at most 5 MB"
         guarded_site:
           attributes:
+            site_ref:
+              taken_by: "is taken by %{site}"
             number:
               required: "is required: %{rule}"
               not_fitting: "does not fit: %{rule}"

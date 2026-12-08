@@ -20,6 +20,10 @@ en:
         other: "%{count} calls match now"
     client_call:
       summary: Client call
+    external_system:
+      kept_by_calls:
+        one: External system has %{count} call and cannot be deleted; make it inactive instead
+        other: External system has %{count} calls and cannot be deleted; make it inactive instead
     guarded_site:
       kept_by_calls:
         one: Site has %{count} call and cannot be deleted; suspend the contract instead

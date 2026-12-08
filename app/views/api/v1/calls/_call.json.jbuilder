@@ -1,6 +1,9 @@
 json.id call.id
 json.kind Api::V1::CallsController::KINDS.fetch(call.class)
 json.origin call.origin
+# EXT-07: the external system that registered the call, and its number of the alarm.
+json.external_system call.external_system&.name
+json.external_id call.external_id
 json.call(call, :priority, :status, :outcome, :alarm_type, :sensor_zone, :caller_name, :caller_phone, :description,
           :closing_note, :cancellation_reason)
 if call.guarded_site

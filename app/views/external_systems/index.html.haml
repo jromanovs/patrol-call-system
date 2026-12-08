@@ -1,0 +1,71 @@
+- content_for(:title, "#{t('.title')} — Patrol Call System")
+-#
+  EXT-01, EXT-06: the external systems, with a system, its form or its new
+  key in the panel beside it; above the list, the setting of the car a call
+  of a system sends by itself. Turbo keeps no copy of the page that shows a
+  key, so Back never shows it again.
+- content_for :head do
+  = turbo_refreshes_with method: :morph, scroll: :preserve
+  - if @issued
+    = tag.meta(name: "turbo-cache-control", content: "no-cache")
+- forming = action_name.in?(%w[ new edit create update ])
+.panel-screen
+  .panel-list
+    .page-heading.panel-heading
+      %h1= t(".title")
+      = render "add_command", label: t(".new"), path: new_external_system_path, open: forming
+    = form_with url: settings_auto_dispatch_path, method: :patch, class: "auto-dispatch" do |form|
+      .field.field-checkbox
+        = form.hidden_field :auto_dispatch, value: "0", id: nil
+        = form.check_box :auto_dispatch,
+          { checked: @setting.auto_dispatch?, aria: { describedby: "auto-dispatch-state" } }, "1", nil
+        %span.field-text
+          = form.label :auto_dispatch, t(".auto_dispatch")
+          %span.hint#auto-dispatch-state= t(".auto_dispatch_#{@setting.auto_dispatch? ? 'on' : 'off'}")
+      = form.submit t(".save_setting"), class: "button button-secondary button-small"
+    = form_with url: external_systems_path, method: :get, class: "filters",
+      data: { controller: "auto-submit" } do |form|
+      = hidden_field_tag :system, @shown&.id
+      .field
+        = form.label :q, t("common.search")
+        %span.hint#q-hint= t(".search_hint")
+        = form.search_field :q, value: @text, autocomplete: "off", aria: { describedby: "q-hint" },
+          data: { action: "input->auto-submit#submit" }
+      .field
+        = form.label :state, t(".state")
+        %span.hint#state-hint= t("common.any_or_one")
+        = form.select :state, ExternalSystem::STATES.map { |state| [ t(".states.#{state}"), state ] },
+          { include_blank: t("common.all"), selected: params[:state] },
+          aria: { describedby: "state-hint" }, data: { action: "change->auto-submit#submit" }
+    .list-summary
+      %p.count= t(".count", count: @systems.size)
+      - if params.values_at(:q, :state).any?(&:present?)
+        = link_to t("common.clear"), external_systems_path, class: "clear"
+    - if @systems.empty? && params.values_at(:q, :state).none?(&:present?)
+      %p.empty-list= t(".empty")
+    - elsif @systems.any?
+      %table.data-table{ data: { controller: "row-link", action: "click->row-link#open" } }
+        %thead
+          %tr
+            %th= t(".name")
+            %th= t(".use")
+            %th= t(".last_request")
+        %tbody
+          - @systems.each do |system|
+            %tr{ aria: { current: ("true" if system == @shown) } }
+              %td{ data: { label: t(".name") } }
+                = link_to system.name,
+                  external_systems_path(request.query_parameters.except("system", "ask").merge(system: system.id)),
+                  class: "thing-link", data: { thing: system.id, turbo_action: "replace" }
+                - unless system.active?
+                  %span.status-label.status-inactive= t(".inactive")
+              %td{ data: { label: t(".use") } }
+                = @in_week[system.id] ? t(".calls_in_week", count: @in_week[system.id]) : t(".no_calls")
+              %td.numeric{ data: { label: t(".last_request") } }
+                = system.last_used_at ? l(system.last_used_at) : t(".never")
+  %aside#thing-panel{ aria: { label: t(".panel") },
+    data: { controller: "thing-panel", thing_panel_thing_value: (forming ? "form" : @shown&.id) } }
+    - if forming
+      = render "form", system: @system
+    - elsif @shown
+      = render "external_systems/panel", system: @shown, issued: @issued, asked: @asked

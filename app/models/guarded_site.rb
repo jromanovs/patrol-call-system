@@ -15,6 +15,12 @@ class GuardedSite < ApplicationRecord
   normalizes :number, with: ->(number) { number.strip }
   validates :number, length: { maximum: 20 }, uniqueness: { case_sensitive: false, allow_blank: true, message: :in_use }
   validate :number_in_format, if: -> { new_record? || will_save_change_to_number? }
+  # EXT-02: the number the alarm monitoring software knows the site by; none
+  # when the software sends no calls for it. A number taken names the site
+  # that has it, so that the administrator knows which one to mend.
+  normalizes :site_ref, with: ->(ref) { ref.strip.presence }
+  validates :site_ref, length: { maximum: 20 }
+  validate :site_ref_free, if: -> { site_ref.present? && will_save_change_to_site_ref? }
   validates :name, :client_name, presence: true, length: { in: 2..100 }
   phone_number :keyholder_phone
   validates :contract_start_date, presence: true
@@ -67,12 +73,22 @@ class GuardedSite < ApplicationRecord
     SQL
   end
 
+  # EXT-02: the site of a number of the monitoring software, in any letter case.
+  def self.find_by_ref(ref)
+    find_by("lower(site_ref) = lower(?)", ref.strip) if ref.is_a?(String) && ref.strip.present?
+  end
+
   def label = "#{number} #{name}"
 
   # DEL-02: why a site with calls stays (BR-9).
   def kept_reason = I18n.t("models.guarded_site.kept_by_calls", count: calls.count)
 
   private
+
+  def site_ref_free
+    other = self.class.where.not(id:).find_by_ref(site_ref)
+    errors.add(:site_ref, :taken_by, site: other.name) if other
+  end
 
   def number_in_format
     setting = Setting.current
