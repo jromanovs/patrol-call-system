@@ -77,6 +77,19 @@ RSpec.describe CallCleanup do
       expect(Call.all).to contain_exactly(records[:pending], records[:later])
     end
 
+    it "deletes the records of the exchange and the events made before its day, and keeps the later ones (EVT-06)",
+       :aggregate_failures do
+      system = create(:external_system)
+      old_record = create(:exchange_record, external_system: system, at: Time.zone.local(2026, 8, 31, 23, 59))
+      new_record = create(:exchange_record, external_system: system, at: Time.zone.local(2026, 9, 1, 0, 0))
+      old_event = create(:outbound_event, external_system: system, created_at: Time.zone.local(2026, 8, 31, 23, 59))
+      new_event = create(:outbound_event, external_system: system, created_at: Time.zone.local(2026, 9, 1, 0, 0))
+      cleanup.delete(previewed)
+
+      expect([ ExchangeRecord.all.to_a, OutboundEvent.all.to_a ]).to eq([ [ new_record ], [ new_event ] ])
+      expect([ old_record, old_event ].map { |row| row.class.exists?(row.id) }).to eq([ false, false ])
+    end
+
     it "deletes the crew's positions with their calls (BR-18)" do
       create(:step_position, call: records[:closed])
       kept = create(:step_position, call: records[:later])

@@ -46,6 +46,55 @@ RSpec.describe ExternalSystem do
     end
   end
 
+  describe "its signing secret (EVT-02)" do
+    let(:system) { create(:external_system) }
+
+    it "comes with the key, as whsec_ and the Base64 of 32 bytes, and is the same when it is read again", :aggregate_failures do
+      system.issue_api_key
+      secret = system.signing_secret
+
+      expect(secret).to match(/\Awhsec_[A-Za-z0-9+\/]{43}=\z/)
+      expect(Base64.strict_decode64(secret.delete_prefix("whsec_")).bytesize).to eq(32)
+      expect(described_class.find(system.id).signing_secret).to eq(secret)
+    end
+
+    it "is kept nowhere in the database, and changes with a new key", :aggregate_failures do
+      system.issue_api_key
+      secret = system.signing_secret
+      row = described_class.where(id: system.id).pick(*described_class.column_names).join(" ")
+
+      expect(row).not_to include(secret.delete_prefix("whsec_"))
+      system.issue_api_key
+      expect(system.signing_secret).not_to eq(secret)
+    end
+
+    it "is none before the first key" do
+      expect(system.signing_secret).to be_nil
+    end
+  end
+
+  describe "its address for events (EVT-01)" do
+    it "takes an https address, or none", :aggregate_failures do
+      expect(build(:external_system, events_url: "https://monitor.example.test/events")).to be_valid
+      expect(create(:external_system, events_url: "  ").events_url).to be_nil
+    end
+
+    it "refuses any other address, and a longer one than 500 characters", :aggregate_failures do
+      [ "http://monitor.example.test/events", "ftp://monitor.example.test", "monitor", "https://", "https://#{'a' * 493}.test" ]
+        .each do |address|
+          system = build(:external_system, events_url: address)
+          expect(system).not_to be_valid, address
+          expect(system.errors.full_messages_for(:events_url)).to eq([ "Address for events must begin with https:// and name a host, up to 500 characters" ])
+        end
+    end
+
+    it "takes http of this computer on a local installation only, for the test program", :aggregate_failures do
+      expect(build(:external_system, events_url: "http://127.0.0.1:9292/events")).to be_valid
+      allow(Rails.env).to receive(:local?).and_return(false)
+      expect(build(:external_system, events_url: "http://127.0.0.1:9292/events")).not_to be_valid
+    end
+  end
+
   describe "deletion (BR-9)" do
     it "deletes a system without calls" do
       system = create(:external_system)

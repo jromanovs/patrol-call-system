@@ -69,6 +69,58 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
       expect(panel.at_css("#external-key")).to be_nil
     end
 
+    it "shows the signing secret once beside the key (EVT-02)", :aggregate_failures do
+      post external_systems_path, params: { external_system: { name: "Demo Monitor" } }
+      follow_redirect!
+
+      expect(panel.at_css("#external-secret").text.strip).to eq(ExternalSystem.sole.signing_secret)
+      expect(panel.css(".key-box button").map { |button| button.text.squish }).to eq([ "Copy the key", "Copy the secret" ])
+      get external_systems_path(system: ExternalSystem.sole.id)
+      expect(panel.at_css("#external-secret")).to be_nil
+    end
+
+    it "keeps the address for events, and refuses one that is not https at the field (EVT-01)", :aggregate_failures do
+      system = create(:external_system)
+      patch external_system_path(system), params: { external_system: { events_url: "https://monitor.example.test/events" } }
+      expect(system.reload.events_url).to eq("https://monitor.example.test/events")
+
+      patch external_system_path(system), params: { external_system: { events_url: "http://monitor.example.test/events" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.at_css("#external_system_events_url_error").text.squish)
+        .to eq("Address for events must begin with https:// and name a host, up to 500 characters")
+    end
+
+    it "tells in the panel where the events go, which failed and which wait, with the way to the record (EVT-03, EVT-06)",
+       :aggregate_failures do
+      system = create(:external_system, name: "Demo Monitor", events_url: "https://monitor.example.test/events")
+      travel_to(Time.zone.local(2026, 12, 8, 16, 22)) do
+        create(:outbound_event, external_system: system, delivered_at: 1.minute.ago)
+        create(:outbound_event, external_system: system, kind: "call.dispatched", attempts: 11, failed_at: 1.day.ago,
+                                body: { "call" => { "id" => 4127 } })
+        create(:outbound_event, external_system: system, attempts: 3, next_attempt_at: Time.zone.local(2026, 12, 8, 16, 45))
+        get external_systems_path(system: system.id)
+      end
+
+      facts = panel.css("dl.details > div").to_h { |fact| [ fact.at_css("dt").text.squish, fact.at_css("dd").text.squish ] }
+      expect(facts).to include("Events go to" => "https://monitor.example.test/events",
+                               "Events" => "1 failed: call.dispatched of call 4127, given up at 07.12.2026 16:22. " \
+                                           "1 waits, the next at 08.12.2026 16:45. Record of the exchange")
+      expect(panel.at_css("dl.details a[href='#{exchange_records_path(system: system.id)}']")).to be_present
+    end
+
+    it "says when all events are delivered, and when there is no address", :aggregate_failures do
+      system = create(:external_system, events_url: "https://monitor.example.test/events")
+      create(:outbound_event, external_system: system, delivered_at: Time.current)
+      get external_systems_path(system: system.id)
+      facts = panel.css("dl.details > div").to_h { |fact| [ fact.at_css("dt").text.squish, fact.at_css("dd").text.squish ] }
+      expect(facts["Events"]).to eq("All delivered, none waits. Record of the exchange")
+
+      system.update!(events_url: nil)
+      get external_systems_path(system: system.id)
+      facts = panel.css("dl.details > div").to_h { |fact| [ fact.at_css("dt").text.squish, fact.at_css("dd").text.squish ] }
+      expect(facts["Events go to"]).to eq("Nowhere: the software reads them by GET /api/v1/events")
+    end
+
     it "refuses a name another system has, at the field", :aggregate_failures do
       create(:external_system, name: "Demo Monitor")
       post external_systems_path, params: { external_system: { name: "demo monitor" } }
@@ -77,7 +129,8 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
       expect(response.parsed_body.at_css("#external_system_name_error").text.squish).to eq("Name has already been taken")
     end
 
-    it "tells of a system in its panel: its calls, its key and the limit of its requests", :aggregate_failures do
+    it "tells of a system in its panel: its calls, its key, the limit of its requests and its events (EXT-01, EVT-01)",
+       :aggregate_failures do
       system = travel_to(Time.zone.local(2026, 12, 1, 9, 0)) { create(:external_system, name: "Demo Monitor").tap(&:issue_api_key) }
       travel_to(Time.zone.local(2026, 12, 8, 16, 22)) do
         create(:alarm_call, :from_system, external_system: system, received_at: 2.minutes.ago)
@@ -86,7 +139,9 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
 
       facts = panel.css("dl.details > div").to_h { |fact| [ fact.at_css("dt").text.squish, fact.at_css("dd").text.squish ] }
       expect(facts).to eq("Calls" => "1 in 7 days, the last at 08.12.2026 16:20", "Key" => "Issued 01.12.2026 09:00, shown once",
-                          "Requests" => "At most 60 a minute", "Last request" => "Never")
+                          "Requests" => "At most 60 a minute", "Last request" => "Never",
+                          "Events go to" => "Nowhere: the software reads them by GET /api/v1/events",
+                          "Events" => "None yet. Record of the exchange")
       expect(panel.css(".panel-bar .button").map { |button| button.text.squish })
         .to eq([ "Edit", "Issue a new key", "Make inactive" ])
     end
