@@ -64,6 +64,25 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
     expect(page.at_css(".call-row .call-row-state").text.squish).to include("Demo Security Two")
   end
 
+  it "hands over a call that has its own car, from its row on the board and from its panel (HND-02, BR-26)", :aggregate_failures do
+    create(:partner, :ready, name: "Demo Security Two", cities: [ "Rīga" ])
+    call.update!(status: :dispatched, dispatched_at: 2.minutes.ago, patrol_car: create(:patrol_car, call_sign: "P-03"))
+
+    get root_path
+    expect(page.css("##{ActionView::RecordIdentifier.dom_id(call)} .row-actions a").map { |link| link.text.squish })
+      .to include("Hand over to a partner")
+    get calls_path(call: call.id)
+    expect(page.css("#call-panel .call-panel-actions a").map { |link| link.text.squish }).to include("Hand over to a partner")
+  end
+
+  it "shows the handover of a call in its row on the board, with Withdraw (HND-07)" do
+    create(:handover, call:, partner: create(:partner, name: "Demo Security Two"), offered_at: Time.zone.parse("2026-12-08 11:20"))
+    get root_path
+    lines = page.css("##{ActionView::RecordIdentifier.dom_id(call)} .handovers li").map { |line| line.text.squish }
+
+    expect(lines).to eq([ "Demo Security Two: offered 11:20 Withdraw" ])
+  end
+
   describe "a call that follows its handover (BR-31)" do
     let(:handover) do
       create(:handover, call:, partner: create(:partner, name: "Demo Security Two"), status: :accepted, accepted_at: 4.minutes.ago,
