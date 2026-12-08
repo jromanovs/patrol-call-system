@@ -5,7 +5,8 @@ require "open3"
 # EXT-03): it sends one alarm to a running installation, and then the same
 # alarm again. The board hears the call through Action Cable and a job, which
 # the tests otherwise keep to their test adapters: here the cable runs in this
-# process, as the server of the test does, and jobs run when they are queued.
+# process, as the server of the test does, and the job of the refresh runs
+# when it is queued; no other job does, such as the build of a map.
 RSpec.describe "The alarm sender" do
   include_context "without the seeded records"
 
@@ -18,11 +19,20 @@ RSpec.describe "The alarm sender" do
     ActionCable.server.config.cable = { "adapter" => "async" }
     ActionCable.server.restart
     ActiveJob::Base.queue_adapter.perform_enqueued_jobs = true
+    ActiveJob::Base.queue_adapter.filter = [ Turbo::Streams::BroadcastStreamJob ]
     example.run
   ensure
     ActiveJob::Base.queue_adapter.perform_enqueued_jobs = false
+    ActiveJob::Base.queue_adapter.filter = nil
     ActionCable.server.config.cable = cable
     ActionCable.server.restart
+  end
+
+  # The board as it is once its map is built, as in the other tests of the
+  # board: a server of the checks has no map file.
+  before do
+    allow(MapBuild).to receive(:new)
+      .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
   end
 
   def run_sender(*arguments, key: self.key) = Open3.capture2e(Rails.root.join("bin/alarm-sender").to_s, *arguments, stdin_data: "#{key}\n")
