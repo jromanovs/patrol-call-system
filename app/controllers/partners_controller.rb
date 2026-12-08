@@ -64,8 +64,9 @@ class PartnersController < ApplicationController
 
   # The key travels in the flash of the encrypted session, for one request.
   def issue
+    replaced = @partner.inbound_key_digest.present?
     key, secret = @partner.issue_key
-    flash[:partner_key] = { "partner" => @partner.id, "key" => key, "secret" => secret }
+    flash[:partner_key] = { "partner" => @partner.id, "key" => key, "secret" => secret, "replaced" => replaced }
     redirect_to partners_path(partner: @partner.id), status: :see_other
   end
 
