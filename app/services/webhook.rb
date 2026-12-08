@@ -14,9 +14,10 @@ module Webhook
     "v1,#{Base64.strict_encode64(OpenSSL::HMAC.digest('SHA256', key, "#{id}.#{timestamp}.#{body}"))}"
   end
 
-  def headers(secret, id, time, body)
+  # PRT-05: a message to a partner carries also the key the partner gave.
+  def headers(secret, id, time, body, key: nil)
     { "Content-Type" => "application/json", "webhook-id" => id, "webhook-timestamp" => time.to_i.to_s,
-      "webhook-signature" => signature(secret, id, time.to_i, body) }
+      "webhook-signature" => signature(secret, id, time.to_i, body), "Authorization" => ("Bearer #{key}" if key) }.compact
   end
 
   # The status of the answer, or nil when none came.
