@@ -1,5 +1,6 @@
-# DSP-05: a mark on the map — a site with its most urgent active call, or the
-# place of a crew's SOS, which has no site (BR-21).
+# DSP-05: a mark on the map — a site with its most urgent active call, the
+# place of a crew's SOS, which has no site (BR-21), or the place of a call
+# taken from a partner, which has the partner's site instead (HND-03).
 MapMarker = Data.define(:site, :call) do
   # The sites given, each with the active call that comes first on the board.
   def self.for(sites)
@@ -20,13 +21,21 @@ MapMarker = Data.define(:site, :call) do
   # What the mark stands for and is named after in the page.
   def subject = site || call
 
-  def kind = ("sos" unless site)
+  def kind = ("sos" if sos?)
+
+  def sos? = call.is_a?(SosCall)
 
   def priority = call&.priority || "none"
 
-  # What stands beside the mark: the number of the site (#167), or the crew
-  # that asks for help.
-  def number = site ? site.number : "#{I18n.t('common.sos')} \u00b7 #{call.raised_by.call_sign}"
+  # What stands beside the mark: the number of the site (#167), the crew
+  # that asks for help, or the partner's number of its site when its rules
+  # give it, else the street of the address it gave (BR-27).
+  def number
+    return site.number if site
+    return "#{I18n.t('common.sos')} \u00b7 #{call.raised_by.call_sign}" if sos?
+
+    call.partner_site_number || call.place_detail.to_s.split(",").first
+  end
 
   def sign = SIGNS[arrival]
 
@@ -42,16 +51,16 @@ MapMarker = Data.define(:site, :call) do
   # stands inside the sentence, so its name begins with a small letter.
   def label
     return site.name unless call
-    return I18n.t("models.map_marker.sos", car: call.raised_by.call_sign, state:) unless site
+    return I18n.t("models.map_marker.sos", car: call.raised_by.call_sign, state:) if sos?
 
-    I18n.t("models.map_marker.site", site: site.name, state:,
+    I18n.t("models.map_marker.site", site: site&.name || call.place, state:,
                                      priority: I18n.t("enums.call.priority.#{call.priority}").downcase_first)
   end
 
   # Where the car of the call is, in the words of the legend, inside a
   # sentence. A crew's SOS has no site to be far from (BR-21).
   def state
-    return I18n.t("models.map_marker.far_from_signal", metres: StepPosition::FAR) if arrival == "far" && site.nil?
+    return I18n.t("models.map_marker.far_from_signal", metres: StepPosition::FAR) if arrival == "far" && sos?
 
     I18n.t("maps.arrivals.#{arrival}", minutes: Call::REMINDERS, metres: StepPosition::FAR).downcase_first
   end
