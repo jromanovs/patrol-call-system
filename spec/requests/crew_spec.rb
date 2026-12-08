@@ -21,6 +21,17 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
 
   def dispatched = call.tap { CallStep.new(call, dispatcher).dispatch(car) }
 
+  # HND-03: a call of a partner by occurrence, with every field of its site its rules may give.
+  def taken_from_partner
+    site = { "address_text" => "Tērbatas iela 14, Rīga, LV-1011", "number" => "00014177", "name" => "Demo Shop 14",
+             "contract_number" => "D-2026-014", "keyholder_phone" => "+37100000014", "access_notes" => "Key at the guard post" }
+    Call.create!(type: "AlarmCall", origin: :partner, alarm_type: :intrusion, sensor_zone: 3, priority: :high,
+                 latitude: 56.9561, longitude: 24.1235, site_copy: site).tap do |taken|
+      create(:handover, call: taken, partner: create(:partner, :ready, name: "Demo Security One", accepts_calls: true),
+                        direction: :received)
+    end
+  end
+
   describe "the crew screen (CRW-01)" do
     before { sign_in_as(crew) }
 
@@ -48,6 +59,23 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
         .to include("While notices are on, a reminder sounds every minute until you accept, up to 5 times.")
       expect(page.at_css("a[href='#{new_call_closing_path(call)}']")).to be_nil
       expect(page.at_css(".map-small [data-map-target=site]")[:id]).to eq("map_guarded_site_#{site.id}")
+    end
+
+    # HND-06, BR-27: the crew of the contractor sees the partner's site as
+    # the partner's rules give it, in place of a site of ours.
+    it "shows a call taken from a partner with what the partner gave of its site", :aggregate_failures do
+      taken = taken_from_partner
+      CallStep.new(taken, dispatcher).dispatch(car)
+      get crew_path
+
+      screen = page.at_css(".crew-call")
+      expect(page.at_css(".crew [role=status]").text.squish).to eq("Call for P-12: Demo Shop 14, high, dispatched")
+      expect(screen.text.squish).to include("Demo Shop 14", "From Demo Security One, its site 00014177",
+                                            "Tērbatas iela 14, Rīga, LV-1011", "D-2026-014", "Alarm: intrusion",
+                                            "Zone 3", "Key at the guard post", "P-12 sent")
+      expect(screen.at_css("a[href='tel:+37100000014']").text).to eq("+37100000014")
+      marker = page.at_css(".map-small [data-map-target=site]")
+      expect([ marker[:id], marker["data-number"], marker["data-kind"] ]).to eq([ "map_alarm_call_#{taken.id}", "00014177", nil ])
     end
 
     it "says when the reminders have stopped (CRW-06)", :aggregate_failures do
