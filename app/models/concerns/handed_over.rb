@@ -22,8 +22,9 @@ module HandedOver
 
   def place_detail = partner_given["address_text"]
 
-  # The number of the site at the partner, when it was given.
-  def partner_site_ref = partner_site&.site_ref || partner_given["number"]
+  # BR-27: the number of the site at the partner, only when its rules give it;
+  # the reference of a site of its list is for matching, not for its people.
+  def partner_site_number = partner_given["number"]
 
   def handover_taken = handovers.received.first
 
