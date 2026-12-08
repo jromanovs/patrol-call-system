@@ -52,6 +52,7 @@ class CallCleanup
   # long as calls are.
   def delete_records_of(ids)
     StepPosition.where(call_id: ids).delete_all
+    Handover.where(call_id: ids).delete_all
     Backup.where(call_id: ids).delete_all
     CallPhoto.where(call_id: ids).find_each(&:destroy!)
     ExchangeRecord.where(at: ...day.in_time_zone).delete_all

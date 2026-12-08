@@ -32,6 +32,9 @@ en:
       it_requires:
         requires_arrival_position: "It requires the position at arrival; our rules return no positions"
         requires_photo: "It requires a photo; our rules return no photos"
+    handover:
+      on_site: "The crew is on site: the call-out cannot be withdrawn"
+      no_reason: "Say why the call is refused"
     guarded_site:
       kept_by_calls:
         one: Site has %{count} call and cannot be deleted; suspend the contract instead

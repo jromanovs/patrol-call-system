@@ -134,6 +134,7 @@ en:
               out_of_range: "must be from 1 to 99"
         call:
           active: "Active call cannot be deleted; cancel or close it first"
+          no_partner_place: "A call from a partner names the partner's site or carries a copy of it"
           contract_suspended: "Contract %{contract} is suspended — call cannot be registered"
           finished: "A closed or cancelled call cannot be changed"
           kept: "Call is kept until %{day} and cannot be deleted"

@@ -18,6 +18,7 @@ class Partner < ApplicationRecord
   has_many :partner_sites, dependent: :restrict_with_exception
   has_many :outbound_events, dependent: :restrict_with_exception
   has_many :exchange_records, dependent: :restrict_with_exception
+  has_many :handovers, dependent: :restrict_with_exception
   # BR-9: a partner that exchanged with us stays; it is made inactive instead.
   before_destroy :never_exchanged, prepend: true
 
@@ -115,11 +116,23 @@ class Partner < ApplicationRecord
 
   def tell_withdrawn(site) = tell("site.withdrawn", { "site_ref" => site.number })
 
-  private
-
+  # PRT-05: a message to its installation, sent once the exchange works.
   def tell(kind, body)
     outbound_events.create!(kind:, body:) if ready?
   end
+
+  # BR-27: the fields of a site the ticks give: its name and type, its number
+  # to be seen, its notes, the key holder, the client and the contract.
+  def detail_keys
+    keys = (%w[ access_notes keyholder_phone client_name contract_number ] & shared_fields)
+    keys += %w[ name site_type ] if shared_fields.include?("site_name")
+    keys << "number" if shared_fields.include?("site_number")
+    keys
+  end
+
+  def details_of(site) = site.slice(*(PartnerSite::DETAILS & detail_keys)).to_h
+
+  private
 
   def tell_rules = tell("partner.rules", slice(*RULES))
 
@@ -131,16 +144,10 @@ class Partner < ApplicationRecord
   # there and the rest as the ticks say.
   def site_message(site)
     message = { "site_ref" => site.number, "address_text" => site.address.full_address, "latitude" => site.address.latitude.to_s,
-                "longitude" => site.address.longitude.to_s, "details" => site_details(site) }
+                "longitude" => site.address.longitude.to_s, "details" => details_of(site) }
     # Read again: the site may hold a list of its pictures loaded before a new one.
     message["pictures"] = SiteFile.where(guarded_site: site).order(:id).map { |picture| picture_message(picture) } if shared_fields.include?("site_files")
     message
-  end
-
-  def site_details(site)
-    details = shared_fields.include?("site_name") ? { "name" => site.name, "site_type" => site.site_type } : {}
-    details["number"] = site.number if shared_fields.include?("site_number")
-    details.merge(site.slice(*(%w[ access_notes keyholder_phone client_name contract_number ] & shared_fields)))
   end
 
   def picture_message(picture)
@@ -156,7 +163,7 @@ class Partner < ApplicationRecord
   end
 
   def never_exchanged
-    return unless [ site_shares, partner_sites, outbound_events, exchange_records ].any?(&:exists?)
+    return unless [ site_shares, partner_sites, outbound_events, exchange_records, handovers ].any?(&:exists?)
 
     errors.add(:base, kept_reason)
     throw :abort

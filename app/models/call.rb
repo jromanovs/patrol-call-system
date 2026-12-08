@@ -34,6 +34,7 @@ class Call < ApplicationRecord
   has_many :photos, class_name: "CallPhoto", dependent: :destroy
 
   include StatusTransitions
+  include HandedOver
 
   enum :priority, { low: 0, normal: 1, high: 2, critical: 3 }, validate: true
   # Accepted came later; its value is new, its place is in the order of the life of a call.
@@ -62,7 +63,7 @@ class Call < ApplicationRecord
   broadcasts_refreshes_to ->(_call) { :board }
 
   validates :type, presence: true
-  validates :guarded_site, presence: { message: :required }, if: -> { at_site? && !from_system? }
+  validates :guarded_site, presence: { message: :required }, if: -> { at_site? && !from_system? && !from_partner? }
   # EXT-02, EXT-04: an external system names the site by the number it knows
   # it by; what it sent is told back when no site has that number.
   attribute :site_ref, :string
@@ -107,13 +108,14 @@ class Call < ApplicationRecord
 
   # Where the call is: the name of its site, its words in a heading, the
   # district whose cars are offered first, and what a route leads to.
-  def place = guarded_site.name
+  def place = guarded_site ? guarded_site.name : partner_place
 
   def title = I18n.t("models.call.title", summary:, place:)
 
-  def district = guarded_site.district
+  def district = guarded_site&.district
 
-  def destination = guarded_site.address
+  # HND-03: a call taken from a partner leads to the coordinates of its site.
+  def destination = guarded_site ? guarded_site.address : (self if latitude)
 
   # UPD-09: the outcomes offered at closing; Help given is for a crew's SOS.
   def outcome_choices = self.class.outcomes.keys - %w[ help_given ]
