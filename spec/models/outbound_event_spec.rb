@@ -45,6 +45,7 @@ RSpec.describe OutboundEvent do
     end
 
     it "sends an event after the step is saved, and never holds the step up" do
+      call
       expect { CallStep.new(call, nil).dispatch(car) }.to have_enqueued_job(OutboundEventJob)
     end
 
@@ -99,8 +100,9 @@ RSpec.describe OutboundEvent do
     it "queues the next sending for its time" do
       allow(Webhook).to receive(:post).and_return(500)
       event.deliver
+      travel(1.second) { event.deliver }
 
-      expect { travel(1.second) { event.deliver } }.to have_enqueued_job(OutboundEventJob).with(event).at(event.reload.next_attempt_at)
+      expect(OutboundEventJob).to have_been_enqueued.with(event).at(event.reload.next_attempt_at)
     end
 
     it "records each sending with its answer, none when nobody answered (EVT-06)", :aggregate_failures do
