@@ -90,6 +90,21 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
       expect(page.at_css(".map-small [data-map-target=site]")["data-number"]).to eq("Tērbatas iela 14")
     end
 
+    # #293: an alarm call without a zone says its kind alone, for a site of
+    # ours and for a partner's.
+    it "shows the kind of an alarm call without a zone with no comma after it", :aggregate_failures do
+      dispatched.update_columns(sensor_zone: nil)
+      get crew_path
+      expect(page.at_css(".crew-call p.secondary").text.squish).to eq("#{site.contract_number} · Alarm: panic")
+
+      CallStep.new(call.reload, dispatcher).cancel("Test")
+      taken = taken_from_partner
+      taken.update_columns(sensor_zone: nil)
+      CallStep.new(taken, dispatcher).dispatch(car)
+      get crew_path
+      expect(page.at_css(".crew-call p.secondary").text.squish).to eq("D-2026-014 · Alarm: intrusion")
+    end
+
     it "says when the reminders have stopped (CRW-06)", :aggregate_failures do
       travel_to(6.minutes.ago) { dispatched }
       get crew_path
