@@ -64,6 +64,60 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
     expect(page.at_css(".call-row .call-row-state").text.squish).to include("Demo Security Two")
   end
 
+  describe "the call-out of the partner (HND-06, HND-12, HND-15)" do
+    let(:partner) { create(:partner, name: "Demo Security Two", accept_minutes: 5) }
+
+    it "shows the steps of the partner as those of an own car, and offers its outcome to close the call", :aggregate_failures do
+      create(:handover, call:, partner:, sent_by: dispatcher, status: :completed, offered_at: 20.minutes.ago,
+                        accepted_at: 19.minutes.ago, dispatched_at: 18.minutes.ago, crew_accepted_at: 17.minutes.ago,
+                        arrived_at: 9.minutes.ago, completed_at: 2.minutes.ago, call_sign: "B-4",
+                        arrival_position: { "latitude" => 56.9562, "longitude" => 24.1236, "accuracy" => 8, "distance" => 12 },
+                        contractor_outcome: :intrusion_confirmed, contractor_note: "Back door forced")
+      call.update_columns(status: Call.statuses[:on_scene], dispatched_at: 18.minutes.ago, accepted_at: 17.minutes.ago,
+                          arrived_at: 9.minutes.ago, reported_at: 2.minutes.ago, reported_note: "Back door forced",
+                          reported_outcome: Call.outcomes[:intrusion_confirmed])
+      get calls_path(call: call.id)
+      panel = page.at_css("#call-panel")
+
+      expect(panel.css("ol.call-steps .step-words").map { |words| words.text.squish }.drop(1))
+        .to eq([ "Handed over to Demo Security Two by Demo Dispatcher", "Accepted by Demo Security Two", "Demo Security Two sent B-4",
+                 "Accepted by the crew of B-4", "Arrived, 12 m from the site", "Closed by Demo Security Two: Intrusion confirmed" ])
+      expect(panel.css(".call-panel-actions button").map { |action| action.text.squish }).to include("Close: Intrusion confirmed")
+    end
+
+    it "warns at the call when a period of the partner has passed, and changes nothing (BR-30)", :aggregate_failures do
+      create(:handover, call:, partner:, offered_at: 6.minutes.ago)
+      get root_path
+
+      expect(page.css("##{ActionView::RecordIdentifier.dom_id(call)} .handover-overdue").map { |warning| warning.text.squish })
+        .to eq([ "Not accepted in 5 min" ])
+      expect(call.reload.status).to eq("pending")
+    end
+
+    it "suggests the result of an ended handover for us, beside what the partner says, and keeps the one chosen",
+       :aggregate_failures do
+      handover = create(:handover, call:, partner:, status: :withdrawn, ended_at: 1.minute.ago, partner_result: :not_made)
+      get calls_path(call: call.id)
+      result = page.at_css("#call-panel .handover-result")
+
+      expect(result.at_css("select option[selected]").text).to eq("Not made")
+      expect(result.at_css(".partner-result").text.squish).to eq("Partner says: Not made")
+      patch call_handover_result_path(call, handover), params: { result: "recalled" }
+      expect(handover.reload.result).to eq("recalled")
+    end
+
+    it "gives the handovers of a call in the API (API-02)" do
+      handover = create(:handover, call:, partner:, offered_at: Time.zone.parse("2026-12-08 11:20"), result: :carried_out)
+      body = api_get(api_v1_call_path(call), user: dispatcher)
+
+      expect(body["handovers"]).to eq([ { "number" => handover.number, "partner" => "Demo Security Two", "direction" => "sent",
+                                         "status" => "offered", "offered_at" => handover.offered_at.iso8601, "accepted_at" => nil,
+                                         "dispatched_at" => nil, "crew_accepted_at" => nil, "arrived_at" => nil,
+                                         "completed_at" => nil, "ended_at" => nil, "result" => "carried_out",
+                                         "partner_result" => nil } ])
+    end
+  end
+
   it "hands over a call that has its own car, from its row on the board and from its panel (HND-02, BR-26)", :aggregate_failures do
     create(:partner, :ready, name: "Demo Security Two", cities: [ "Rīga" ])
     call.update!(status: :dispatched, dispatched_at: 2.minutes.ago, patrol_car: create(:patrol_car, call_sign: "P-03"))
@@ -85,18 +139,20 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
 
   describe "a call that follows its handover (BR-31)" do
     let(:handover) do
-      create(:handover, call:, partner: create(:partner, name: "Demo Security Two"), status: :accepted, accepted_at: 4.minutes.ago,
-                        dispatched_at: 3.minutes.ago)
+      create(:handover, call:, partner: create(:partner, name: "Demo Security Two"), status: :accepted, offered_at: 5.minutes.ago,
+                        accepted_at: 4.minutes.ago, dispatched_at: 3.minutes.ago)
     end
 
     before { call.update_columns(status: Call.statuses[:dispatched], dispatched_at: handover.dispatched_at) }
 
-    it "offers no step of an own car it has not, and names the partner in its steps", :aggregate_failures do
+    # BR-26: an own car is sent beside the partner's, as a further car.
+    it "offers no step of an own car it has not, but an own car, and names the partner in its steps", :aggregate_failures do
       get calls_path(call: call.id)
       panel = page.at_css("#call-panel")
 
-      expect(panel.css(".call-panel-actions a, .call-panel-actions button").map { |action| action.text.squish }).to eq(%w[ Edit Cancel ])
-      expect(panel.css("ol.call-steps .step-words").map { |words| words.text.squish }.second).to eq("Demo Security Two sent")
+      expect(panel.css(".call-panel-actions a, .call-panel-actions button").map { |action| action.text.squish })
+        .to eq([ "Own car", "Edit", "Cancel" ])
+      expect(panel.css("ol.call-steps .step-words").map { |words| words.text.squish }.last).to eq("Demo Security Two sent a car")
       get root_path
       expect(page.css(".call-row .row-actions button").map { |action| action.text.squish }).not_to include("Accepted", "Arrived")
     end

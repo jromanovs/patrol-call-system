@@ -45,4 +45,28 @@ RSpec.describe Handover do
 
     expect([ live.map(&:live?).uniq, over.map(&:live?).uniq ]).to eq([ [ true ], [ false ] ])
   end
+
+  describe "#overdue (HND-12, BR-30)" do
+    let(:partner) { create(:partner, accept_minutes: 5, arrival_minutes: 20, completion_minutes: 60) }
+    let(:now) { Time.zone.local(2026, 12, 8, 16, 0) }
+
+    def handover(**attributes) = build(:handover, partner:, offered_at: now - 6.minutes, **attributes)
+
+    it "names the period that has passed, counted from the step before it", :aggregate_failures do
+      expect(handover.overdue(now)).to eq("Not accepted in 5 min")
+      expect(handover(status: :accepted, accepted_at: now - 21.minutes).overdue(now)).to eq("Not arrived in 20 min")
+      expect(handover(status: :on_scene, accepted_at: now - 80.minutes, arrived_at: now - 61.minutes).overdue(now))
+        .to eq("Not completed in 60 min")
+    end
+
+    it "names none within the period, without a period, for a handover that has ended or one taken from a partner",
+       :aggregate_failures do
+      expect(handover(offered_at: now - 4.minutes).overdue(now)).to be_nil
+      partner.accept_minutes = nil
+      expect(handover.overdue(now)).to be_nil
+      partner.accept_minutes = 5
+      expect(handover(status: :withdrawn).overdue(now)).to be_nil
+      expect(handover(direction: :received).overdue(now)).to be_nil
+    end
+  end
 end
