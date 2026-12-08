@@ -56,8 +56,7 @@ class OutboundEvent < ApplicationRecord
     text = payload.to_json
     return Webhook.post(external_system.events_url, Webhook.headers(external_system.signing_secret, "evt_#{id}", now, text), text) unless partner
 
-    headers = Webhook.headers(partner.outbound_secret, "evt_#{id}", now, text).merge("Authorization" => "Bearer #{partner.outbound_key}")
-    Webhook.post(partner.message_url, headers, text)
+    Webhook.post(partner.message_url, Webhook.headers(partner.outbound_secret, "evt_#{id}", now, text, key: partner.outbound_key), text)
   end
 
   # EVT-03: taken, sent again after its wait, or given up after the last.
