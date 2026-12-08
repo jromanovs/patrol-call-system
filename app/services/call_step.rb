@@ -62,7 +62,8 @@ class CallStep
       raise Refused, I18n.t("services.call_step.dispatcher_closes") if @user&.crew? && Setting.current.closed_by_dispatcher?
 
       @call.update!(status: :closed, closed_at: Time.current, outcome:, closing_note: note.presence, closed_by: @user)
-      car.update!(status: :available) unless @call.reported?
+      # BR-31: a call a partner's crew served has no car of ours to free.
+      car&.update!(status: :available) unless @call.reported?
       record(:closing, position)
       free_backups
     end

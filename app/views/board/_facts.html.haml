@@ -15,7 +15,7 @@
   - unless call.pending?
     .car-state{ data: { label: t(".arrival") } }
       = render "board/arrival", call:, live: true
-      - if call.dispatched? || call.accepted?
+      - if (call.dispatched? || call.accepted?) && call.patrol_car
         .row-actions{ data: { label: t("common.actions") } }
           - if call.dispatched?
             = button_to t("calls.steps.accepted"), call_acceptance_path(call),
