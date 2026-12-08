@@ -788,7 +788,7 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 
 - **EXT-07** The origin of a call is shown
   - Input data: A call of each origin
-  - Expected result: The panel of the call says _Came from_ Dispatcher, Monitoring software, Partner or Crew. The list of calls says under the call "From monitoring software", "From a partner" or "From the crew of" its car for a call no dispatcher entered, and nothing for one a dispatcher entered. _Filters_ has the group _Came from_ with the four (FLT-01). The API gives `origin` (API-02)
+  - Expected result: The panel of the call says _Came from_ Dispatcher, Monitoring software, Partner or Crew. The list of calls says under the call "From monitoring software" or "From a partner"; it says nothing more of a call a dispatcher entered, nor of a crew's SOS, which names its crew already. _Filters_ has the group _Came from_ with the four (FLT-01). The API gives `origin` (API-02)
 
 ---
 

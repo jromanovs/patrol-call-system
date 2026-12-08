@@ -155,10 +155,9 @@ ru:
       handling: Обработка, мин
       arrival: До прибытия, мин
     line:
-      # EXT-07: a call no dispatcher entered says where it came from.
+      # EXT-07: a call neither a dispatcher nor a crew raised says where it came from.
       from_system: От программы пульта
       from_partner: От партнёра
-      from_crew: "От экипажа %{car}"
       far_html: Прибыл в %{distance} от объекта
       late: Принят после напоминаний
       to_arrival: мин до прибытия

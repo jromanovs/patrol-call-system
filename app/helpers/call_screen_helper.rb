@@ -102,12 +102,12 @@ module CallScreenHelper
 
   def filters_cleared? = chosen.except("sort", "direction").empty?
 
-  # EXT-07: where a call came from, said only when no dispatcher entered it.
+  # EXT-07: where a call came from, said only when neither a dispatcher nor a
+  # crew raised it: a crew's SOS names its crew already.
   def call_from_words(call)
     case call.origin
     when "system" then t("calls.line.from_system")
     when "partner" then t("calls.line.from_partner")
-    when "crew" then t("calls.line.from_crew", car: call.raised_by.call_sign)
     end
   end
 
