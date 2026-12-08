@@ -35,6 +35,13 @@ RSpec.describe "Record of the exchange (EVT-06)" do
       expect(response.parsed_body.css("tbody .status-label").map { |label| label.text.squish }).to eq(%w[ Failed Failed ])
     end
 
+    it "labels a request of a system that was refused as refused, not failed" do
+      create(:exchange_record, external_system: monitor, kind: "GET /api/v1/sites", status: 403)
+      get exchange_records_path
+
+      expect(rows.first.last).to eq("Refused 403")
+    end
+
     it "narrows the list by system, period and answer", :aggregate_failures do
       create(:exchange_record, external_system: monitor, at: Time.zone.local(2026, 12, 8, 10, 0))
       create(:exchange_record, external_system: monitor, status: 500, direction: :sent, kind: "call.created",
