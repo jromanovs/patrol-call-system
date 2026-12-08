@@ -28,6 +28,46 @@ RSpec.describe Call do
     expect(kinds.flat_map { |kind| %i[ summary detail ].map { |word| kind.instance_method(word).owner } }).to match_array(kinds * 2)
   end
 
+  describe "origin (BR-24)" do
+    it { is_expected.to define_enum_for(:origin).with_values(user: 0, system: 1, partner: 2, crew: 3).with_prefix(:from) }
+
+    it "is a dispatcher for a call at a site and the crew for a crew's SOS", :aggregate_failures do
+      expect([ create(:alarm_call), create(:client_call), create(:sos_call) ].map(&:origin)).to eq(%w[ user user crew ])
+    end
+
+    it "is never changed once the call is registered" do
+      call = create(:alarm_call)
+
+      expect { call.update(origin: :system) }.to raise_error(ActiveRecord::ReadonlyAttributeError)
+    end
+
+    it "needs who registered a dispatcher's call, and nobody for one of an external system or a partner",
+       :aggregate_failures do
+      own = build(:alarm_call, registered_by: nil)
+
+      expect(own).not_to be_valid
+      expect(own.errors.of_kind?(:registered_by, :blank)).to be(true)
+      expect(build(:alarm_call, registered_by: nil, origin: :system)).to be_valid
+      expect(build(:client_call, registered_by: nil, origin: :partner)).to be_valid
+    end
+
+    it "is the crew for a crew's SOS and for nothing else", :aggregate_failures do
+      expect(build(:sos_call, origin: :user)).not_to be_valid
+      expect(build(:alarm_call, origin: :crew)).not_to be_valid
+    end
+
+    it "is held by the database too", :aggregate_failures do
+      own = create(:alarm_call)
+      sent = create(:alarm_call, registered_by: nil, origin: :system)
+
+      expect { described_class.transaction(requires_new: true) { own.update_columns(registered_by_id: nil) } }
+        .to raise_error(ActiveRecord::StatementInvalid, /calls_site/)
+      expect { described_class.transaction(requires_new: true) { own.update_columns(origin: 3) } }
+        .to raise_error(ActiveRecord::StatementInvalid, /calls_origin/)
+      expect(sent.reload.registered_by).to be_nil
+    end
+  end
+
   describe "status transitions (2.10)" do
     it "knows which status may follow which", :aggregate_failures do
       expect(described_class.next_statuses("pending")).to eq(%w[dispatched cancelled])

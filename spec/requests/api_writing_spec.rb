@@ -124,10 +124,11 @@ RSpec.describe "API writing (API-03, API-04, API-05, API-08)" do
                                                         status: "closed", patrol_car_id: car.id, outcome: "false_alarm",
                                                         dispatched_at: "2026-10-01T09:00:00+03:00", registered_by_id: supervisor.id,
                                                         type: "ClientCall", closing_note: "Typed in the body",
-                                                        cancellation_reason: "Typed in the body" })
+                                                        cancellation_reason: "Typed in the body", origin: "system" })
 
       expect(body).to include("kind" => "alarm", "status" => "pending", "car" => nil, "outcome" => nil, "dispatched_at" => nil,
-                              "registered_by" => dispatcher.name, "closing_note" => nil, "cancellation_reason" => nil)
+                              "registered_by" => dispatcher.name, "closing_note" => nil, "cancellation_reason" => nil,
+                              "origin" => "user")
     end
 
     it "registers a client call (API-03)" do
