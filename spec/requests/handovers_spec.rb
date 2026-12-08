@@ -218,6 +218,25 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
       expect(lead.css(".handover-answer a, .handover-answer button").map { |action| action.text.squish }).to eq(%w[ Accept Refuse ])
     end
 
+    # #278: a mark of its own at the partner's coordinates, told apart from
+    # the sites of ours, with the way of the nearest free car of ours.
+    it "marks the call on the map at the partner's coordinates, with the way of the nearest free car", :aggregate_failures do
+      allow(MapBuild).to receive(:new)
+        .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
+      taken
+      car = create(:patrol_car, call_sign: "P-03", position_source: :traccar)
+      create(:car_position, patrol_car: car, latitude: 56.9400, longitude: 24.0700, recorded_at: 1.minute.ago)
+      get root_path
+
+      mark = page.at_css(".map-sites li#map_alarm_call_#{taken.id}")
+      expect(mark.to_h.values_at("data-latitude", "data-longitude", "data-number", "data-origin", "data-sign"))
+        .to eq(%w[ 56.9561 24.1235 00014177 partner waiting ])
+      expect(mark["data-label"]).to eq("Demo Shop 14, high call from Demo Security One, waiting for a car")
+      expect(page.at_css(".map-ways li")["data-to"]).to eq("[24.1235,56.9561]")
+      expect(page.at_css("#legend-panel").text.squish)
+        .to include("Dashed frame: a call from a partner, at the place it gave, named by its number of the site or by the street")
+    end
+
     # #287: a site the partner gave no name is named by its address, once;
     # beside it the contract number, as for a site of ours.
     it "names a site without a name by its address once, with the contract number the rules give", :aggregate_failures do
