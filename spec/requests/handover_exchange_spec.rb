@@ -201,7 +201,8 @@ RSpec.describe "A handover between two installations" do
 
       expect(sent).to have_attributes(call_sign: "B-4", crew_names: "Example Crewmember-Longname",
                                       contractor_outcome: "intrusion_confirmed", contractor_note: "Back door forced, the police called")
-      expect(sent.arrival_position).to include("latitude" => 56.9562, "longitude" => 24.1236, "accuracy" => 8, "distance" => 12)
+      # 0.0001 degrees north and east of the site: 12.6 m.
+      expect(sent.arrival_position).to include("latitude" => 56.9562, "longitude" => 24.1236, "accuracy" => 8, "distance" => 13)
       expect(sent.closing_position).to include("latitude" => 56.9562)
       expect(sent.track).to contain_exactly(include("latitude" => 56.9555, "longitude" => 24.1201))
     end

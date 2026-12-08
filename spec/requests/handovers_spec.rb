@@ -73,7 +73,8 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
                         arrived_at: 9.minutes.ago, completed_at: 2.minutes.ago, call_sign: "B-4",
                         arrival_position: { "latitude" => 56.9562, "longitude" => 24.1236, "accuracy" => 8, "distance" => 12 },
                         contractor_outcome: :intrusion_confirmed, contractor_note: "Back door forced")
-      call.update_columns(status: Call.statuses[:on_scene], dispatched_at: 18.minutes.ago, accepted_at: 17.minutes.ago,
+      call.update_columns(status: Call.statuses[:on_scene], received_at: 21.minutes.ago, dispatched_at: 18.minutes.ago,
+                          accepted_at: 17.minutes.ago,
                           arrived_at: 9.minutes.ago, reported_at: 2.minutes.ago, reported_note: "Back door forced",
                           reported_outcome: Call.outcomes[:intrusion_confirmed])
       get calls_path(call: call.id)
@@ -143,7 +144,9 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
                         accepted_at: 4.minutes.ago, dispatched_at: 3.minutes.ago)
     end
 
-    before { call.update_columns(status: Call.statuses[:dispatched], dispatched_at: handover.dispatched_at) }
+    before do
+      call.update_columns(status: Call.statuses[:dispatched], received_at: 6.minutes.ago, dispatched_at: handover.dispatched_at)
+    end
 
     # BR-26: an own car is sent beside the partner's, as a further car.
     it "offers no step of an own car it has not, but an own car, and names the partner in its steps", :aggregate_failures do
