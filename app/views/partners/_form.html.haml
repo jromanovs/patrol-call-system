@@ -1,0 +1,71 @@
+-#
+  PRT-01, PRT-03, PRT-04: the form of a partner in three parts, each saved
+  apart: the partner and the key it gave, what we give, what we return.
+- current = partner.persisted? ? part : "partner"
+= form_with model: partner, url: (partner.persisted? ? partner_path(partner, part: current) : partners_path),
+  class: "thing-panel form" do |form|
+  .panel-body
+    = render "panel_head",
+      title: partner.persisted? ? t(".edit_title", name: partner.name_in_database) : t(".new_title")
+    = partner_tabs(partner, current) if partner.persisted?
+    = render "error_summary", form: form, record: partner
+    - case current
+    - when "partner"
+      - %i[ name registration_number base_url ].each do |field|
+        .field
+          = form.label field
+          %span.hint{ id: form.field_id(field, :hint) }= t(".hints.#{field}")
+          = field_error(partner, field)
+          = form.text_field field, autocomplete: "off", aria: { describedby: form.field_id(field, :hint) }
+      .field
+        = form.label :cooperation
+        %span.hint{ id: form.field_id(:cooperation, :hint) }= t(".hints.cooperation")
+        = form.select :cooperation, enum_options(Partner, :cooperation), {},
+          aria: { describedby: form.field_id(:cooperation, :hint) }
+      - %i[ outbound_key_given outbound_secret_given ].each do |field|
+        .field
+          = form.label field
+          %span.hint{ id: form.field_id(field, :hint) }= t(".hints.#{field}")
+          = field_error(partner, field)
+          = form.password_field field, value: "", autocomplete: "off",
+            aria: { describedby: form.field_id(field, :hint) }
+    - when "give"
+      %p.form-group= t(".always_given")
+      %fieldset.ticks
+        %legend= t(".given_when_ticked")
+        = partner_ticks(form, :shared_fields, Partner::SHARED)
+      - if partner.site_list?
+        %p.form-group
+          = t(".on_its_list", count: partner.site_shares.count)
+          = link_to t(".choose_sites"), edit_partner_list_path(partner), class: "button button-secondary button-small"
+      - else
+        .field
+          = form.label :cities
+          %span.hint{ id: form.field_id(:cities, :hint) }= t(".hints.cities")
+          = form.text_field :cities, value: partner.cities.join(", "),
+            aria: { describedby: form.field_id(:cities, :hint) }
+      - %i[ accept_minutes arrival_minutes completion_minutes sites_kept_months ].each do |field|
+        .field
+          = form.label field
+          %span.hint{ id: form.field_id(field, :hint) }= t(".hints.#{field}")
+          = field_error(partner, field)
+          = form.number_field field, aria: { describedby: form.field_id(field, :hint) }
+      %fieldset.ticks
+        %legend= t(".we_require")
+        - %i[ requires_arrival_position requires_photo ].each do |field|
+          %label.field-checkbox
+            = form.check_box field
+            %span.field-text= t(".#{field}")
+    - when "return"
+      %label.field-checkbox
+        = form.check_box :accepts_calls
+        %span.field-text= t(".accepts_calls")
+      %p.form-group= t(".always_returned")
+      %fieldset.ticks
+        %legend= t(".returned_when_ticked")
+        = partner_ticks(form, :returned_fields, Partner::RETURNED)
+      %p.note= t(".never_given")
+  .panel-bar
+    = form.submit t(partner.persisted? ? ".save" : ".create"), class: "button"
+    = link_to t(".cancel"), partner.persisted? ? partners_path(partner: partner.id) : partners_path,
+      class: "button button-secondary"

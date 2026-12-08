@@ -73,6 +73,11 @@ lv:
       direction:
         received: Saņemts
         sent: Nosūtīts
+    # PRT-01: how a partner is given our sites.
+    partner:
+      cooperation:
+        site_list: Pēc objektu saraksta
+        on_occurrence: Pēc gadījuma
     patrol_car:
       district:
         centre: Centrs

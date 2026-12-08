@@ -3,7 +3,7 @@
   EVT-06: the record of the exchange, newest first: the time to the second,
   the system, received or sent, what, of what and the answer. A request that
   was not answered 2xx carries a label, not a colour alone.
-- filtered = params.values_at(:system, :from, :to, :answer).any?(&:present?)
+- filtered = params.values_at(:system, :partner, :from, :to, :answer).any?(&:present?)
 .page-heading
   %h1= t(".title")
   %p.note= t(".kept", count: Setting.current.call_months)
@@ -14,6 +14,13 @@
     = form.select :system, @systems.map { |system| [ system.name, system.id ] },
       { include_blank: t("common.all"), selected: params[:system] },
       aria: { describedby: "system-hint" }, data: { action: "change->auto-submit#submit" }
+  - if @partners.any?
+    .field
+      = form.label :partner, t(".partner")
+      %span.hint#partner-hint= t("common.any_or_one")
+      = form.select :partner, @partners.map { |partner| [ partner.name, partner.id ] },
+        { include_blank: t("common.all"), selected: params[:partner] },
+        aria: { describedby: "partner-hint" }, data: { action: "change->auto-submit#submit" }
   .field
     = form.label :from, t(".from")
     %span.hint#from-hint= t(".day_hint")

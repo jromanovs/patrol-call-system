@@ -1,0 +1,130 @@
+# PRT-01 ... PRT-09: the partners, kept by an administrator.
+lv:
+  partners:
+    index:
+      title: Partneri
+      panel: Partneris
+      new: Jauns partneris
+      search_hint: Nosaukuma vai reģistrācijas numura daļa, vismaz 2 rakstzīmes
+      state: Stāvoklis
+      states:
+        active: Aktīvi
+        inactive: Neaktīvi
+      count:
+        zero: "%{count} partneru"
+        one: "%{count} partneris"
+        other: "%{count} partneri"
+      empty: Partneru vēl nav. Pievienojiet citu apsardzes uzņēmumu ar “Jauns partneris”; pēc tam katrs dod otram atslēgu.
+      name: Nosaukums
+      cooperation: Sadarbība
+      exchange: Apmaiņa
+      inactive: Neaktīvs
+      exchanges:
+        works: Darbojas
+        waits: Gaida tā atslēgu
+        stopped: Apturēta
+    panel:
+      parts: Partnera daļas
+      part:
+        partner: Partneris
+        give: Mēs dodam
+        return: Mēs atgriežam
+      registration: Reģ. Nr. %{number}
+      new_key: "Mūsu atslēga un paraksta noslēpums partnerim %{name}. Nododiet tos tā administratoram tagad: tie tiek parādīti tikai vienreiz"
+      old_key: Iepriekš izsniegtā atslēga un noslēpums darbojas līdz partnera pirmajam ziņojumam ar šiem.
+      installation: Instalācija
+      cooperation: Sadarbība
+      by_list:
+        zero: "Pēc objektu saraksta: %{count} mūsu objektu"
+        one: "Pēc objektu saraksta: %{count} mūsu objekts"
+        other: "Pēc objektu saraksta: %{count} mūsu objekti"
+      takes_our_calls: Pieņem mūsu izsaukumus
+      we_take_its_calls: Mēs pieņemam tā izsaukumus
+      "yes": Jā
+      "no": Nē
+      not_told: Vēl nav paziņots
+      last_message: Pēdējais ziņojums
+      none_yet: Vēl nav
+      keys: Atslēgas
+      ours_issued: Mūsējā izsniegta %{time};
+      ours_none: Mūsējā nav izsniegta;
+      theirs_entered: tā atslēga ievadīta %{time}.
+      theirs_none: tā atslēga nav ievadīta.
+      issue: Izsniegt jaunu atslēgu
+      make_inactive: Padarīt neaktīvu
+      make_active: Padarīt aktīvu
+      ask: Dzēst partneri %{name}?
+      removed: Tiek dzēsts tā ieraksts un atslēgas. Šo darbību nevar atsaukt.
+      keep: Paturēt partneri
+      delete: Dzēst partneri
+    form:
+      new_title: Jauns partneris
+      edit_title: Labot %{name}
+      save: Saglabāt
+      create: Izveidot partneri
+      cancel: Atcelt
+      hints:
+        name: No 2 līdz 100 rakstzīmēm, piem., Demo Security Two
+        registration_number: 11 cipari, piem., 40000000002
+        base_url: https:// un partnera instalācijas adrese
+        cooperation: "Pēc objektu saraksta: dodam tam mūsu objektu sarakstu. Pēc gadījuma: jebkurš objekts, izsaukums pa izsaukumam"
+        outbound_key_given: Atslēga, ko tā instalācija izsniedza mums; glabāta, lai sistēma to sūtītu, vairs netiek rādīta. Tukšs saglabā esošo
+        outbound_secret_given: whsec_ un noslēpums, ko tā instalācija izsniedza mums. Tukšs saglabā esošo
+        cities: Pilsētas, kuru objektus var nodot, atdalītas ar komatiem; tukšs nozīmē jebkuru
+        accept_minutes: Brīdināt, ja tas nav pieņēmis tik minūtēs, no 1 līdz 1440; tukšs nozīmē bez brīdinājuma
+        arrival_minutes: Brīdināt, ja tā ekipāža nav ieradusies tik minūtēs, no 1 līdz 1440
+        completion_minutes: Brīdināt, ja tas nav pabeidzis tik minūtēs, no 1 līdz 1440
+        sites_kept_months: Cik ilgi tā objekti paliek pēc tam, kad tas padarīts neaktīvs, no 0 līdz 120 mēnešiem
+      always_given: "Vienmēr dod: objekta numuru, adresi un koordinātas."
+      given_when_ticked: Dod, ja atzīmēts
+      on_its_list:
+        zero: "%{count} objektu tā sarakstā"
+        one: "%{count} objekts tā sarakstā"
+        other: "%{count} objekti tā sarakstā"
+      choose_sites: Izvēlēties objektus
+      we_require: Pirms izbraukums pabeigts, mēs prasām
+      requires_arrival_position: Atrašanās vietu ierodoties
+      requires_photo: Vismaz vienu fotoattēlu
+      accepts_calls: Mēs pieņemam šī partnera izsaukumus
+      always_returned: "Vienmēr atgriež par pieņemtu izsaukumu: katra soļa stāvokli un laiku, ekipāžas iznākumu, atteikuma iemeslu."
+      returned_when_ticked: Atgriež, ja atzīmēts
+      never_given: Mašīnas atrašanās vieta ārpus izsaukuma netiek dota nekad.
+      shared_fields:
+        zone: Sensora zona
+        site_name: Objekta nosaukums un veids
+        site_number: Objekta numurs
+        access_notes: Piekļuves piezīmes
+        keyholder_phone: Atbildīgās personas tālrunis
+        site_files: Objekta attēli
+        description_and_caller: Apraksts, zvanītājs
+        client_name: Klienta nosaukums
+        contract_number: Līguma numurs
+        company_and_dispatcher: Mūsu nosaukums, dispečers
+      returned_fields:
+        call_sign: Mašīnas izsaukuma signāls
+        crew_note: Ekipāžas piezīme
+        step_positions: Atrašanās vietas ierodoties un aizverot
+        track: Mašīnas ceļš izbraukuma laikā
+        photos: Fotoattēli no objekta, kā failu kopijas
+        crew_names: Ekipāžas vārdi
+        forwarded_to: Uzņēmums, kam izsaukums nodots tālāk
+    update:
+      updated: Partneris saglabāts
+    destroy:
+      deleted: Partneris dzēsts
+  partner_lists:
+    edit:
+      title: Partnera %{name} saraksta objekti
+      about: Atzīmēts objekts tiek nosūtīts partnera instalācijai ar laukiem, kas atzīmēti sadaļā “Mēs dodam”; objekta izmaiņas seko pašas; noņemts objekts tur kļūst neaktīvs.
+      search_hint: Numurs, līguma numurs, nosaukums, klients vai adrese, vismaz 2 rakstzīmes
+      on_list:
+        zero: "%{count} objektu sarakstā"
+        one: "%{count} objekts sarakstā"
+        other: "%{count} objekti sarakstā"
+      save: Saglabāt sarakstu
+      cancel: Atcelt
+    update:
+      saved:
+        zero: "%{count} objektu sarakstā"
+        one: "%{count} objekts sarakstā"
+        other: "%{count} objekti sarakstā"

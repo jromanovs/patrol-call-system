@@ -73,6 +73,11 @@ en:
       direction:
         received: Received
         sent: Sent
+    # PRT-01: how a partner is given our sites.
+    partner:
+      cooperation:
+        site_list: By site list
+        on_occurrence: By occurrence
     patrol_car:
       district:
         centre: Centre

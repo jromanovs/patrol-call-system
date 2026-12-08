@@ -7,6 +7,7 @@ en:
         one: "Kept as long as calls are: %{count} month"
         other: "Kept as long as calls are: %{count} months"
       system: System
+      partner: Partner
       from: From
       to: To
       day_hint: A day, Riga time

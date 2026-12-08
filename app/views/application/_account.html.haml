@@ -45,6 +45,10 @@
           = outline_icon("globe-alt", 16)
           = t(".external_systems")
       %li
+        = link_to partners_path, aria: { current: ("page" if current_page?(partners_path)) } do
+          = outline_icon("flag", 16)
+          = t(".partners")
+      %li
         = link_to settings_path, aria: { current: ("page" if current_page?(settings_path)) } do
           = outline_icon("cog-6-tooth", 16)
           = t(".settings")
