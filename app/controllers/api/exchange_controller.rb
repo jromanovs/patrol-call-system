@@ -87,7 +87,7 @@ module Api
 
     def record
       id = request.headers["webhook-id"]
-      kind = request.get? ? "GET /exchange/v1/handovers" : "POST /exchange/v1/messages"
+      kind = action_name == "show" ? "GET /exchange/v1/handovers" : "POST /exchange/v1/messages"
       @partner.exchange_records.create!(direction: :received, kind:, status: response.status,
                                         reference: [ @type, id ].compact.join(", ").presence, at: Time.current,
                                         message_id: (id if response.status == 200 && !@again))
