@@ -62,7 +62,7 @@ RSpec.describe Call do
 
       expect { described_class.transaction(requires_new: true) { own.update_columns(registered_by_id: nil) } }
         .to raise_error(ActiveRecord::StatementInvalid, /calls_site/)
-      expect { described_class.transaction(requires_new: true) { own.update_columns(origin: 3) } }
+      expect { described_class.transaction(requires_new: true) { described_class.where(id: own.id).update_all(origin: 3) } }
         .to raise_error(ActiveRecord::StatementInvalid, /calls_origin/)
       expect(sent.reload.registered_by).to be_nil
     end
