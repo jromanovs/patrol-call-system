@@ -55,6 +55,12 @@ RSpec.describe "The description of the API (API-12)" do
     expect(described).to eq(routed)
   end
 
+  it "finds a field of an answer the file does not name, and a status it does not name", :aggregate_failures do
+    expect(differences({ "id" => 1, "colour" => "red" }, { "$ref" => "#/components/schemas/Error" }, "car"))
+      .to eq([ 'car: ["colour", "id"] against ["error"]' ])
+    expect(held([ [ "get", "/api/v1/sites", 418, nil ] ])).to eq([ "get /api/v1/sites: 418 is not named" ])
+  end
+
   it "is OpenAPI 3.1 and names the key every address takes", :aggregate_failures do
     expect(description["openapi"]).to start_with("3.1")
     expect(description.dig("components", "securitySchemes", "key")).to eq("type" => "http", "scheme" => "bearer")
