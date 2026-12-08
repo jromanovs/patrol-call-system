@@ -2,10 +2,11 @@
 - if call.pending?
   = link_to t("calls.steps.dispatch"), new_call_dispatch_path(call), class: "button button-small",
     data: { turbo_frame: "modal" }
-- if call.dispatched?
+-# BR-31: a call that follows its handover has no step of an own car.
+- if call.dispatched? && call.patrol_car
   = button_to t("calls.steps.accepted"), call_acceptance_path(call), class: "button button-secondary button-small",
     form: { data: { turbo_frame: "_top" } }
-- if call.dispatched? || call.accepted?
+- if (call.dispatched? || call.accepted?) && call.patrol_car
   = button_to t("calls.steps.arrived"), call_arrival_path(call), class: "button button-small",
     form: { data: { turbo_frame: "_top" } }
 = render "board/steps", call: call

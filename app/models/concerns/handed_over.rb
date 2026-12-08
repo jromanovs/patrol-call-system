@@ -27,6 +27,9 @@ module HandedOver
 
   def handover_taken = handovers.received.first
 
+  # BR-31: who serves the call: its own car, or the partner that sent one.
+  def serving = patrol_car&.call_sign || handovers.sent.where.not(dispatched_at: nil).order(:dispatched_at).first&.partner&.name
+
   # BR-31: the furthest step a contractor told, or waiting again when no
   # handover can be carried out.
   def follow_handovers

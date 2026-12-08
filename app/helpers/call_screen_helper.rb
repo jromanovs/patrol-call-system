@@ -32,7 +32,7 @@ module CallScreenHelper
 
   # DSP-02: the steps of a call with their times and who made each.
   def call_steps(call)
-    car = call.patrol_car&.call_sign
+    car = call.serving
     steps = [ [ call.received_at, received_words(call) ] ]
     steps << [ call.dispatched_at, sent_words(call, car) ] if call.dispatched_at
     steps << [ call.accepted_at, t("calls.panel_steps.accepted", car:) ] if call.accepted_at
