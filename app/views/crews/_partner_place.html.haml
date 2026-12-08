@@ -3,7 +3,8 @@
   rules give it: what is not given is not shown.
 - given = call.partner_given
 %p= from_partner_words(call)
-%p.crew-address= given["address_text"]
+- if call.place_detail
+  %p.crew-address= call.place_detail
 %p.secondary= [ given["contract_number"], "#{call.summary}, #{call.detail}" ].compact_blank.join(" · ")
 - if given["keyholder_phone"].present? || given["access_notes"].present?
   %dl.crew-details

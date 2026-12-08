@@ -31,10 +31,14 @@ module BoardHelper
   # The priority as the first words of a line.
   def priority_words(call) = t("board.priority", priority: enum_name(Call, :priority, call.priority))
 
-  # What identifies the place of a call beside its name.
+  # What identifies the place of a call beside its name; for a partner's site
+  # as far as its rules give it, none when nothing is left (#287).
   def call_place_detail(call)
     site = call.guarded_site
-    site ? "#{site.contract_number} · #{site.address.full_address}" : call.place_detail
+    return "#{site.contract_number} · #{site.address.full_address}" if site
+    return call.place_detail unless call.from_partner?
+
+    [ call.partner_given["contract_number"], call.place_detail ].compact_blank.join(" · ").presence
   end
 
   # #199: the level of a call that waits for a car, and what the browser

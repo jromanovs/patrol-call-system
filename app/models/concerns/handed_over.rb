@@ -20,7 +20,9 @@ module HandedOver
 
   def partner_place = partner_given["name"].presence || partner_given["address_text"]
 
-  def place_detail = partner_given["address_text"]
+  # #287: the address beside the name; a site without a name is named by
+  # its address, which then stands once.
+  def place_detail = (partner_given["address_text"] if partner_given["name"].present?)
 
   # BR-27: the number of the site at the partner, only when its rules give it;
   # the reference of a site of its list is for matching, not for its people.
