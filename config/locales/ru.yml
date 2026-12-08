@@ -69,6 +69,8 @@ ru:
       external_system:
         events_url: "Адрес для событий"
         name: "Название"
+      site_file:
+        caption: "Подпись"
       guarded_site:
         site_ref: "Номер в программе пульта"
         access_notes: "Описание доступа"

@@ -1,0 +1,19 @@
+# FIL-01, FIL-02: the pictures of a site.
+en:
+  guarded_sites:
+    pictures:
+      count:
+        one: "Pictures: %{count}"
+        other: "Pictures: %{count}"
+      of_site: "Pictures of the site"
+      alt: "Picture %{number} of the site"
+      file: "Picture"
+      file_hint: "A photo of the entrance or an approach scheme: JPEG, PNG or WebP, up to 5 MB"
+      caption: "Caption"
+      caption_hint: "Up to 100 characters, e.g. Entrance from the yard"
+      add: "Add a picture"
+  site_files:
+    create:
+      added: "Picture added"
+    destroy:
+      deleted: "Picture deleted"

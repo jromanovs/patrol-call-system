@@ -69,6 +69,8 @@ en:
       external_system:
         events_url: "Address for events"
         name: "Name"
+      site_file:
+        caption: "Caption"
       guarded_site:
         site_ref: "Number in the monitoring software"
         access_notes: "Access notes"
