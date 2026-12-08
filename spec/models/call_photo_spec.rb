@@ -12,7 +12,15 @@ RSpec.describe CallPhoto do
   def refusal(record) = record.tap(&:validate).errors[:base]
 
   it { is_expected.to belong_to(:call) }
-  it { is_expected.to belong_to(:user) }
+  # HND-10: a photo is a crew user's, or a copy that came with a handover; exactly one of the two.
+  it { is_expected.to belong_to(:user).optional }
+  it { is_expected.to belong_to(:handover).optional }
+
+  it "comes from a crew user or with a handover, never both or neither (HND-10)", :aggregate_failures do
+    expect(build(:call_photo, user: nil, handover: build(:handover))).to be_valid
+    expect(refusal(build(:call_photo, handover: build(:handover)))).to eq([ "A photo comes from a crew user or with a handover" ])
+    expect(refusal(build(:call_photo, user: nil))).to eq([ "A photo comes from a crew user or with a handover" ])
+  end
 
   it "takes a JPEG, PNG or WebP image (CRW-10)", :aggregate_failures do
     %w[ photo.jpg photo.png photo.webp ].each { |name| expect(photo(name)).to be_valid }
