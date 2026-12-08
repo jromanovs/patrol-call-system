@@ -108,20 +108,39 @@ RSpec.describe "The marks of the map on the main screen" do
   end
 
   # #278: a call taken from a partner, at the place the partner gave.
+  def taken(number, latitude, longitude)
+    call = Call.create!(type: "AlarmCall", origin: :partner, alarm_type: :intrusion, priority: :high, latitude:, longitude:,
+                        site_copy: { "address_text" => "Tērbatas iela 71, Rīga, LV-1001", "number" => number })
+    create(:handover, call:, partner: create(:partner, :ready, accepts_calls: true), direction: :received)
+    call
+  end
+
+  def frame(mark, part = "borderTopStyle") = page.evaluate_script("getComputedStyle(arguments[0]).#{part}", mark)
+
   it "frames the mark of a call taken from a partner apart, and marks its call in the column when pressed", :aggregate_failures do
-    principal = create(:partner, :ready, name: "Demo Security One", accepts_calls: true)
-    taken = Call.create!(type: "AlarmCall", origin: :partner, alarm_type: :intrusion, priority: :high, latitude: 56.9561,
-                         longitude: 24.1235, site_copy: { "address_text" => "Tērbatas iela 71, Rīga, LV-1001", "number" => "00014177" })
-    create(:handover, call: taken, partner: principal, direction: :received)
+    taken("00014177", 56.9561, 24.1235)
     call_at(site("Demo Office 1", 56.9496, 24.1052), :dispatched)
     visit root_path
-    frame = "getComputedStyle(arguments[0]).borderTopStyle"
 
     mark = find(".map-canvas .map-marker[data-origin=partner]", text: "00014177")
-    expect(page.evaluate_script(frame, mark)).to eq("dashed")
-    expect(page.evaluate_script(frame, find(".map-canvas .map-marker[data-sign=going]"))).to eq("solid")
+    expect(frame(mark)).to eq("dashed")
+    expect(frame(find(".map-canvas .map-marker[data-sign=going]"))).to eq("solid")
     mark.click
     expect(page).to have_css("[data-board-target=card].marked", text: "Tērbatas iela 71")
+  end
+
+  it "keeps the dashes of a partner's mark apart from its square in every state of its call" do
+    steps = ->(call) { CallStep.new(call.reload, create(:user)) }
+    taken("00014177", 56.9561, 24.1235)
+    steps.(taken("00014178", 56.9520, 24.1330)).dispatch(create(:patrol_car))
+    there = taken("00014179", 56.9440, 24.1180)
+    steps.(there).dispatch(create(:patrol_car))
+    steps.(there).arrive
+    visit root_path
+
+    marks = all(".map-canvas .map-marker[data-origin=partner]", count: 3)
+    expect(marks.to_h { |mark| [ mark[:"data-sign"], frame(mark, "borderTopColor") == frame(mark, "backgroundColor") ] })
+      .to eq("waiting" => false, "going" => false, "there" => false)
   end
 
   it "points from the edge of the map at a site of an active call outside the view, and goes to it when pressed",
