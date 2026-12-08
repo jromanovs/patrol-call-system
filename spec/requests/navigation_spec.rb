@@ -101,7 +101,7 @@ RSpec.describe "Navigation" do
   context "when signed in as an administrator" do
     let(:user) { create(:user, :administrator) }
 
-    it "keeps the pages of running the system in a group of the account menu, not among the sections (EXT-01)",
+    it "keeps the pages of running the system in a group of the account menu, not among the sections (EXT-01, PRT-01)",
        :aggregate_failures do
       get "/"
 
@@ -109,12 +109,13 @@ RSpec.describe "Navigation" do
       expect(menu.css("a").map { |link| [ link.text.strip, link[:href] ] })
         .to eq([ [ "Profile", profile_path ], [ "API key", api_key_path ], [ "Delete old calls", new_call_cleanup_path ],
                  [ "Users", users_path ], [ "Tracking", tracking_path ], [ "External systems", external_systems_path ],
-                 [ "Settings", settings_path ] ])
+                 [ "Partners", partners_path ], [ "Settings", settings_path ] ])
       group = menu.at_css("ul[aria-labelledby]")
       expect(menu.at_css("##{group['aria-labelledby']}").text.strip).to eq("Administration")
-      expect(group.css("a").map { |link| link.text.strip }).to eq([ "Users", "Tracking", "External systems", "Settings" ])
+      expect(group.css("a").map { |link| link.text.strip }).to eq([ "Users", "Tracking", "External systems", "Partners", "Settings" ])
       expect(menu.css("a, button").map { |item| item.text.strip })
-        .to eq([ "Profile", "API key", "Delete old calls", "Users", "Tracking", "External systems", "Settings", "Sign out" ])
+        .to eq([ "Profile", "API key", "Delete old calls", "Users", "Tracking", "External systems", "Partners", "Settings",
+                 "Sign out" ])
       expect(response.parsed_body.css("nav[aria-label='Main'] a").map(&:text)).to eq(pages.keys)
     end
 
