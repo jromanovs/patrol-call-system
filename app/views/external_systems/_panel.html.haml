@@ -19,7 +19,7 @@
           %code.secret#external-key{ data: { clipboard_target: "source" } }= issued["key"]
           %button.button{ type: "button", data: { action: "clipboard#copy", clipboard_target: "button" } }= t(".copy")
         %p.tracking-key-status{ role: "status", data: { clipboard_target: "status" } }
-        %p= t(".use_key_html", header: tag.code(t(".header")), url: tag.code(api_v1_calls_url))
+        %p= t(".use_key_html", url: tag.code(api_v1_calls_url))
         %p= t(".old_key")
     %dl.details
       %div

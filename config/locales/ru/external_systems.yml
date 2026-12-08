@@ -47,8 +47,7 @@ ru:
       copy: Скопировать ключ
       copied: Скопировано
       not_copied: "Не скопировано: ключ выделен, скопируйте его вручную."
-      use_key_html: Программа передаёт его как %{header} в каждом запросе к %{url}.
-      header: "Authorization: Bearer <key>"
+      use_key_html: "Программа передаёт ключ в каждом запросе к %{url}: Authorization: Bearer и ключ."
       old_key: Ключ, выданный раньше, больше не действует.
       calls: Вызовы
       calls_since:
