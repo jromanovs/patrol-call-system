@@ -1,0 +1,39 @@
+# HND-01 ... HND-08: the handovers of calls to partners.
+ru:
+  handovers:
+    new:
+      title: "Передать партнёру"
+      none: "Ни один партнёр не может принять этот объект: его нет ни в чьём списке, и никто не принимает объекты в его городе."
+      hand_over: "Передать"
+    create:
+      handed: "Передано партнёру %{partner}"
+      not_offered: "Этот партнёр не может принять этот объект"
+  handover_withdrawals:
+    new:
+      title: "Отозвать передачу партнёру %{partner}"
+      reason: "Причина"
+      reason_hint: "Сообщается партнёру, до 1000 знаков"
+      submit: "Отозвать"
+    create:
+      withdrawn: "Передача партнёру %{partner} отозвана"
+  handover_acceptances:
+    create:
+      accepted: "Вызов партнёра %{partner} принят"
+  handover_refusals:
+    new:
+      title: "Отклонить вызов"
+      reason: "Причина"
+      reason_hint: "Сообщается партнёру; вызов отменяется"
+      submit: "Отклонить"
+    create:
+      refused: "Вызов партнёра %{partner} отклонён"
+  calls:
+    handovers:
+      title: "Передачи"
+      sent: "%{partner}: %{status} %{time}"
+      received: "От %{partner}: %{status} %{time}"
+      withdraw: "Отозвать"
+      accept: "Принять"
+      refuse: "Отклонить"
+      from: "От %{partner}"
+      from_with_site: "От %{partner}, его объект %{site}"

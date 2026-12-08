@@ -19,6 +19,7 @@
     %strong #{enum_name(Call, :priority, call.priority)}.
     #{[ call.summary, call.detail ].compact_blank.join(', ')}.
     #{enum_name(Call, :status, call.status)}.
+  = render "calls/handovers", call: call
   %ol.call-steps
     - call_steps(call).each do |time, words|
       %li
@@ -46,8 +47,13 @@
       %div
         %dt= t(".site")
         %dd= link_to site.name, site
-    - else
+    - elsif call.is_a?(SosCall)
       = render "calls/sos_details", call: call
+    - else
+      -# HND-03: a call taken from a partner: from whom, and its site there.
+      %div
+        %dt= t(".from_partner")
+        %dd= from_partner_words(call)
     %div
       %dt= t(".car")
       %dd= call.patrol_car ? link_to(call.patrol_car.call_sign, call.patrol_car) : dash

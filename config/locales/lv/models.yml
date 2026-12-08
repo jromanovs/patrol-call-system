@@ -26,6 +26,10 @@ lv:
         one: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukums; tā vietā padariet to neaktīvu
         other: Ārējo sistēmu nevar dzēst, jo tai ir %{count} izsaukumi; tā vietā padariet to neaktīvu
     partner:
+      offered:
+        on_list: "Objekts ir tā sarakstā"
+        any: "Tas pieņem jebkuru objektu"
+        city: "Tas pieņem objektus pilsētā %{city}"
       kept: "Partnerim ir apmaiņa ar mums, to nevar dzēst; tā vietā padariet to neaktīvu"
       we_require:
         requires_arrival_position: "Mēs prasām atrašanās vietu ierodoties; tā noteikumi vietas neatgriež"

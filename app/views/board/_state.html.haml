@@ -1,7 +1,8 @@
 -#
   DSP-03, CRW-06: where the car of a call is, in the few words of a row, and
-  the minutes of that state, recounted every minute (DYN-03).
-- car = call.patrol_car&.call_sign
+  the minutes of that state, recounted every minute (DYN-03). BR-31: a call
+  without an own car names the partner its handover went to.
+- car = call.patrol_car&.call_sign || call.handovers.sent.live.includes(:partner).first&.partner&.name
 - minutes = counted_minutes([ minutes_between(Time.current, call.arrival_since), 0 ].max, call.arrival_since)
 - case call.arrival
 - when "waiting"

@@ -78,6 +78,20 @@ ru:
       cooperation:
         site_list: По списку объектов
         on_occurrence: По случаю
+    # HND-01: a handover of a call between partners.
+    handover:
+      direction:
+        sent: "Передано"
+        received: "Получено"
+      status:
+        offered: "Предложено"
+        accepted: "Принято"
+        rejected: "Отклонено"
+        withdrawn: "Отозвано"
+        recalled: "Отозвано с выезда"
+        on_scene: "На объекте"
+        completed: "Завершено"
+        failed: "Не доставлено"
     patrol_car:
       district:
         centre: Центр

@@ -20,6 +20,7 @@ ru:
       with_call: "%{count} с активным вызовом"
     priority: "%{priority}."
     lead:
+      hand_over: "Передать партнёру"
       dispatch: Отправить %{car}
       other_car: Другая машина
       nearest_html: "Ближайшая свободная машина: %{car}, %{distance} по прямой"

@@ -78,6 +78,20 @@ en:
       cooperation:
         site_list: By site list
         on_occurrence: By occurrence
+    # HND-01: a handover of a call between partners.
+    handover:
+      direction:
+        sent: "Sent"
+        received: "Received"
+      status:
+        offered: "Offered"
+        accepted: "Accepted"
+        rejected: "Refused"
+        withdrawn: "Withdrawn"
+        recalled: "Recalled"
+        on_scene: "On site"
+        completed: "Completed"
+        failed: "Not delivered"
     patrol_car:
       district:
         centre: Centre

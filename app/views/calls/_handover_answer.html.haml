@@ -1,0 +1,6 @@
+-# HND-05: the answer to a call a partner handed over; a car sent accepts it too.
+%span.handover-answer
+  = button_to t("calls.handovers.accept"), call_handover_acceptance_path(call),
+    class: "button button-secondary button-small", form: { data: { turbo_frame: "_top" } }
+  = link_to t("calls.handovers.refuse"), new_call_handover_refusal_path(call),
+    class: "button button-secondary button-small", data: { turbo_frame: "modal" }

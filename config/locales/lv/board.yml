@@ -19,6 +19,7 @@ lv:
       with_call: "%{count} ar aktīvu izsaukumu"
     priority: "%{priority}."
     lead:
+      hand_over: "Nodot partnerim"
       dispatch: Nosūtīt %{car}
       other_car: Cita grupa
       nearest_html: "Tuvākā brīvā grupa: %{car}, %{distance} taisnā līnijā"

@@ -18,6 +18,7 @@ en:
       with_call: "%{count} with an active call"
     priority: "%{priority}."
     lead:
+      hand_over: "Hand over to a partner"
       dispatch: Dispatch %{car}
       other_car: Other car
       nearest_html: "Nearest free car: %{car}, %{distance} in a straight line"
