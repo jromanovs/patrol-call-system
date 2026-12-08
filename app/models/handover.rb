@@ -75,6 +75,9 @@ class Handover < ApplicationRecord
 
   def suggested_result = SUGGESTED[status]
 
+  # EXP-01, BR-29: the result marked, or else the one the status suggests.
+  def final_result = result || suggested_result
+
   # HND-15, BR-29: the result for this installation; the partner shows it
   # beside its own.
   def mark!(value)

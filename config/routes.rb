@@ -21,6 +21,8 @@ Rails.application.routes.draw do
 
   root "board#index"
   resource :call_cleanup, path: "calls/cleanup", only: %i[ new create ]
+  # EXP-01, EXP-02: the call-outs of partners, a view of the screen of calls.
+  get "calls/partners" => "call_outs#index", as: :call_outs
   resources :calls, only: %i[ index show new create edit update destroy ] do
     resource :dispatch, only: %i[ new create ]
     resource :acceptance, only: :create
@@ -126,6 +128,7 @@ Rails.application.routes.draw do
 
   # PRT-05: the address where the installation of a partner sends its messages.
   post "exchange/v1/messages" => "api/exchange#create"
+  get "exchange/v1/handovers" => "api/exchange#index", as: :exchange_handovers
   get "exchange/v1/handovers/:number" => "api/exchange#show", as: :exchange_handover, as: :exchange_messages
 
   # 4.2: the API, with the personal API key of the user (BR-13).
@@ -142,6 +145,8 @@ Rails.application.routes.draw do
       post "calls/:id/cancel" => "call_steps#cancel", as: :call_cancel
       resource :statistics, only: :show
       resources :addresses, only: :index
+      # EXP-03: the call-outs of partners by pages.
+      resources :handovers, only: :index
       # EVT-05: the events of the external system of the key.
       get "events" => "events#index", as: :events
     end

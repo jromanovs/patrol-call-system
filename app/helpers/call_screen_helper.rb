@@ -92,8 +92,10 @@ module CallScreenHelper
   # to nil drops a criterion.
   def list_path(changes = {}) = calls_path(chosen.merge(changes.stringify_keys).compact_blank)
 
+  # EXP-01: the call-outs of partners are the third view.
   def view_links
-    [ [ t("calls.index.list"), list_path, !summary? ], [ t("calls.index.summary"), list_path(view: "summary"), summary? ] ]
+    [ [ t("calls.index.list"), list_path, !summary? ], [ t("calls.index.summary"), list_path(view: "summary"), summary? ],
+      [ t("calls.index.partners"), call_outs_path, false ] ]
   end
 
   # The links that stay in the view: the tags of the filter and its clearing.

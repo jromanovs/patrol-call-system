@@ -1,0 +1,81 @@
+- content_for(:title, "#{t('.title')} — Patrol Call System")
+-#
+  EXP-01, EXP-04: the call-outs of partners, the third view of the screen of
+  calls: a row a handover with its result, the totals by result, the file of
+  the same rows, and the comparison with one partner. No money.
+- change = "change->auto-submit#submit"
+- query = @list.query
+= form_with url: call_outs_path, method: :get, class: "call-filter", data: { controller: "auto-submit" } do |form|
+  .page-heading
+    %h1= t("calls.index.title")
+    %nav.views{ aria: { label: t("calls.index.views") } }
+      = link_to t("calls.index.list"), calls_path
+      = link_to t("calls.index.summary"), calls_path(view: "summary")
+      = link_to t("calls.index.partners"), call_outs_path, aria: { current: "page" }
+  .filters
+    .field
+      = form.label :partner_id, t(".partner")
+      = form.select :partner_id, @partners.map { |partner| [ partner.name, partner.id ] },
+        { include_blank: t(".all_partners"), selected: @list.partner_id }, data: { action: change }
+    - %i[ from to ].each do |day|
+      .field
+        = form.label day, t(".#{day}")
+        = form.date_field day, value: @list.public_send(day), data: { action: change }
+    %fieldset.field
+      %legend= t(".direction")
+      .chips
+        - [ "", *Handover.directions.keys ].each do |value|
+          - id = "direction-#{value.presence || 'all'}"
+          = radio_button_tag :direction, value, @list.direction.to_s == value, id:, data: { action: change }
+          = label_tag id, value.present? ? t("call_outs.directions.#{value}") : t(".all")
+    .field
+      = form.label :status, t(".status")
+      = form.select :status, enum_options(Handover, :status),
+        { include_blank: t(".any_status"), selected: @list.status }, data: { action: change }
+    .field
+      = form.label :result, t(".result")
+      = form.select :result, CallOutList::RESULTS.map { |value| [ t("call_outs.results.#{value}"), value ] },
+        { include_blank: t(".any_result"), selected: @list.result }, data: { action: change }
+.call-outs-summary
+  %p.call-outs-totals= call_out_totals(@totals)
+  .actions
+    - if @list.partner
+      = link_to t(".compare"), call_outs_path(query.merge(compare: 1)), class: "button button-secondary"
+    - else
+      %span.hint= t(".choose_partner")
+    = link_to t(".download"), call_outs_path(query.merge(format: :csv)), class: "button button-secondary"
+- if @comparison
+  %p.comparison{ role: "status" }= comparison_words(@comparison, @compared)
+- if @handovers.empty?
+  %p.empty-list= t(".none")
+- else
+  .table-scroll
+    %table.data-table.call-outs
+      %thead
+        %tr
+          - %w[ number site partner direction received arrived minutes result ].each do |column|
+            %th{ class: ("numeric" if column == "minutes") }= t(".columns.#{column}")
+      %tbody
+        - @handovers.each do |handover|
+          - row = CallOutRow.new(handover)
+          - difference = @compared&.differences&.dig(handover.number)
+          %tr{ class: ("differs" if difference) }
+            %td.code= row.number
+            %td= row.site
+            %td= handover.partner.name
+            %td= row.direction
+            %td.numeric= l(handover.call.received_at, format: "%d.%m %H:%M")
+            %td.numeric= handover.arrived_at ? l(handover.arrived_at, format: "%H:%M") : "-"
+            %td.numeric= row.minutes || "-"
+            %td
+              = row.result
+              - if difference
+                %strong.difference= difference
+- if @compared&.only_there.present?
+  %section.only-at-partner
+    %h2= t(".only_there", partner: @list.partner.name)
+    %ul
+      - @compared.only_there.each do |theirs|
+        %li
+          %span.code= theirs["number"].first(8)
+          = t("enums.handover.status.#{theirs['status']}", default: theirs["status"].to_s)

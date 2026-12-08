@@ -64,6 +64,7 @@ lv:
       views: Skati
       list: Saraksts
       summary: Kopsavilkums
+      partners: "Partneri"
       panel: Izsaukums
       count:
         zero: "%{count} izsaukumu"
