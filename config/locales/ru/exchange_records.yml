@@ -24,9 +24,6 @@ ru:
       way: Направление
       what: Что
       of_what: О чём
-      ways:
-        received: Получен
-        sent: Отправлен
       failed: Не удалось
       no_answer: Нет ответа
       pages: Страницы журнала

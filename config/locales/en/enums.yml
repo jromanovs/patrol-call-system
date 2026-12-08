@@ -68,6 +68,11 @@ en:
       contract_status:
         active: Active
         suspended: Suspended
+    # EVT-06: the way of a request of the exchange.
+    exchange_record:
+      direction:
+        received: Received
+        sent: Sent
     patrol_car:
       district:
         centre: Centre
