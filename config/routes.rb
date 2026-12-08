@@ -40,6 +40,13 @@ Rails.application.routes.draw do
     # UPD-13: a crew's SOS is seen by a dispatcher.
     resource :acknowledgement, only: :create
     resources :photos, only: %i[ create show ], controller: "call_photos"
+    # HND-01 ... HND-08: the handovers of the call to partners, and the
+    # answer to one a partner handed over.
+    resources :handovers, only: %i[ new create ] do
+      resource :withdrawal, only: %i[ new create ], controller: "handover_withdrawals"
+    end
+    resource :handover_acceptance, only: :create
+    resource :handover_refusal, only: %i[ new create ]
   end
   resources :guarded_sites, path: "sites" do
     # #174: the sites that match what is typed in the form of a new call.

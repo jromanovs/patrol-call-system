@@ -151,6 +151,7 @@ lv:
       late: Pieņemts pēc atgādinājumiem
       to_arrival: min līdz ierašanās
     panel:
+      from_partner: "Pienāca no"
       from_system: "%{origin}: %{name}, trauksme %{number}"
       close: Aizvērt paneli
       kept_until: Tiek glabāts līdz %{day}

@@ -53,6 +53,17 @@ class Partner < ApplicationRecord
     partners
   end
 
+  # HND-01, HND-02: the partners a call may be handed over to, each with
+  # why: not one that holds a live handover of the call, nor the one the
+  # call came from.
+  def self.offered_for(call)
+    taken = call.handovers.live.pluck(:partner_id)
+    where(active: true).where.not(id: taken).order(:name).select(&:ready?).filter_map do |partner|
+      why = partner.why_offered(call)
+      [ partner, why ] if why
+    end
+  end
+
   # PRT-05, PRT-06: the active partner a key belongs to, and whether the key
   # is its current one or the one a new key replaced.
   def self.by_key(key)
@@ -110,6 +121,18 @@ class Partner < ApplicationRecord
   end
 
   def kept_reason = I18n.t("models.partner.kept")
+
+  # HND-01: by site list, the site is on its list; by occurrence, its city is
+  # among the partner's cities, or the partner takes any.
+  def why_offered(call)
+    site = call.guarded_site
+    return (I18n.t("models.partner.offered.on_list") if site && site_shares.exists?(guarded_site: site)) if site_list?
+    return I18n.t("models.partner.offered.any") if cities.empty?
+
+    address = (site&.address&.full_address || call.place_detail).to_s.downcase
+    city = cities.find { |each| address.include?(each.downcase) }
+    I18n.t("models.partner.offered.city", city:) if city
+  end
 
   # PRT-07: a site of its list, or one taken off it, told to its installation.
   def tell_site(site) = tell("site.shared", site_message(site))

@@ -78,6 +78,20 @@ lv:
       cooperation:
         site_list: Pēc objektu saraksta
         on_occurrence: Pēc gadījuma
+    # HND-01: a handover of a call between partners.
+    handover:
+      direction:
+        sent: "Nodots"
+        received: "Saņemts"
+      status:
+        offered: "Piedāvāts"
+        accepted: "Pieņemts"
+        rejected: "Atteikts"
+        withdrawn: "Atsaukts"
+        recalled: "Atsaukts ar izbraukumu"
+        on_scene: "Objektā"
+        completed: "Pabeigts"
+        failed: "Nav piegādāts"
     patrol_car:
       district:
         centre: Centrs

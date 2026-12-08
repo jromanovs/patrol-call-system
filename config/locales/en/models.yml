@@ -25,6 +25,10 @@ en:
         one: External system has %{count} call and cannot be deleted; make it inactive instead
         other: External system has %{count} calls and cannot be deleted; make it inactive instead
     partner:
+      offered:
+        on_list: "The site is on its list"
+        any: "It takes any site"
+        city: "It takes sites in %{city}"
       kept: "Partner has exchanged with us and cannot be deleted; make it inactive instead"
       we_require:
         requires_arrival_position: "We require the position at arrival; its rules return no positions"

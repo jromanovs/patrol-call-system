@@ -1,0 +1,39 @@
+# HND-01 ... HND-08: the handovers of calls to partners.
+en:
+  handovers:
+    new:
+      title: "Hand over to a partner"
+      none: "No partner may take this site: none has it on its list or takes sites in its city."
+      hand_over: "Hand over"
+    create:
+      handed: "Handed over to %{partner}"
+      not_offered: "This partner may not take this site"
+  handover_withdrawals:
+    new:
+      title: "Withdraw the handover to %{partner}"
+      reason: "Reason"
+      reason_hint: "Told to the partner, up to 1000 characters"
+      submit: "Withdraw"
+    create:
+      withdrawn: "Handover to %{partner} withdrawn"
+  handover_acceptances:
+    create:
+      accepted: "Call of %{partner} accepted"
+  handover_refusals:
+    new:
+      title: "Refuse the call"
+      reason: "Reason"
+      reason_hint: "Told to the partner; the call is cancelled"
+      submit: "Refuse"
+    create:
+      refused: "Call of %{partner} refused"
+  calls:
+    handovers:
+      title: "Handovers"
+      sent: "%{partner}: %{status} %{time}"
+      received: "From %{partner}: %{status} %{time}"
+      withdraw: "Withdraw"
+      accept: "Accept"
+      refuse: "Refuse"
+      from: "From %{partner}"
+      from_with_site: "From %{partner}, its site %{site}"

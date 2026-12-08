@@ -162,6 +162,7 @@ ru:
       late: Принят после напоминаний
       to_arrival: мин до прибытия
     panel:
+      from_partner: "Пришёл от"
       from_system: "%{origin}: %{name}, тревога %{number}"
       close: Закрыть панель
       kept_until: Хранится до %{day}

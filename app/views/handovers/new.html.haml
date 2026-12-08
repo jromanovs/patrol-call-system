@@ -1,0 +1,16 @@
+-#
+  HND-01: the partners the call may be handed over to, each saying why it is
+  offered; a press hands it over.
+= render layout: "dialog", locals: { title: t("handovers.new.title") } do
+  %p.note= @call.title
+  - if @offered.empty?
+    %p.empty-list= t("handovers.new.none")
+  - else
+    %ul.choice-list
+      - @offered.each do |partner, why|
+        %li.partner-choice
+          %span.field-text
+            %strong.choice-name= partner.name
+            %span.choice-why.hint= why
+          = button_to t("handovers.new.hand_over"), call_handovers_path(@call), params: { partner_id: partner.id },
+            class: "button button-small", form: { data: { turbo_frame: "_top" } }

@@ -1,0 +1,10 @@
+-# HND-05: the reason of a refusal, told to the partner; the call is cancelled.
+= render layout: "dialog", locals: { title: t("handover_refusals.new.title") } do
+  %p.note= @call.title
+  = form_with url: call_handover_refusal_path(@call), class: "form", data: { turbo_frame: "_top" } do |form|
+    .field
+      = form.label :reason, t("handover_refusals.new.reason")
+      %span.hint#reason-hint= t("handover_refusals.new.reason_hint")
+      = form.text_area :reason, rows: 2, maxlength: 1000, required: true, aria: { describedby: "reason-hint" }
+    %div
+      = form.submit t("handover_refusals.new.submit"), class: "button"

@@ -179,6 +179,21 @@ module CallScreenHelper
   # #183: the calls older than they are kept for (BR-23), which may be deleted.
   def calls_past_keeping = Call.where.not(status: Call::ACTIVE).where(received_at: ...Setting.current.calls_kept_from.beginning_of_day).count
 
+  # HND-03: the partner a call was taken from, and the number of its site there.
+  def from_partner_words(call)
+    partner = call.handover_taken&.partner&.name
+    ref = call.partner_site_ref
+    ref ? t("calls.handovers.from_with_site", partner:, site: ref) : t("calls.handovers.from", partner:)
+  end
+
+  # HND-01, HND-03: to whom or from whom, where it stands and since when.
+  def handover_words(handover)
+    time = [ handover.ended_at, handover.completed_at, handover.arrived_at, handover.accepted_at, handover.offered_at ].compact.first
+    t("calls.handovers.#{handover.direction}", partner: handover.partner.name,
+                                               status: enum_name(Handover, :status, handover.status).downcase_first,
+                                               time: l(time, format: "%H:%M"))
+  end
+
   # EXT-07: where a call came from; for an external system also its name and
   # its number of the alarm.
   def origin_words(call)

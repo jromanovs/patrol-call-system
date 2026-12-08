@@ -19,6 +19,8 @@
         = counted_minutes(call.waiting_minutes, call.received_at)
       %span.secondary= l(call.received_at)
   %p{ data: { label: sos ? t("board.facts.crew") : t("board.facts.site") } }= call_place_detail(call)
+  - if call.from_partner? && call.handover_taken
+    %p.call-from-partner= from_partner_words(call)
   %p
     %strong{ data: { label: t("board.facts.priority") } }= priority_words(call)
     %span{ data: { label: t("board.facts.call") } } #{call.summary} #{call.detail}
@@ -39,4 +41,9 @@
       = link_to new_call_dispatch_path(call), class: "button button-dispatch", data: { turbo_frame: "modal" } do
         = outline_icon("paper-airplane", 24)
         = t("calls.steps.dispatch")
+    - if call.handovers.received.offered.exists?
+      = render "calls/handover_answer", call: call
+    - if Partner.offered_for(call).any?
+      = link_to t("board.lead.hand_over"), new_call_handover_path(call), class: "button button-secondary button-small",
+        data: { turbo_frame: "modal" }
     = render "board/changes", call: call
