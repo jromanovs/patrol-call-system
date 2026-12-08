@@ -55,6 +55,7 @@ en:
     map_marker:
       site: "%{site}, %{priority} call, %{state}"
       sos: SOS of %{car}, %{state}
+      partner: "%{site}, %{priority} call from %{partner}, %{state}"
       far_from_signal: arrived farther than %{metres} m from the place of the signal
     patrol_car:
       # TRK-01: what a chosen source means for the car.

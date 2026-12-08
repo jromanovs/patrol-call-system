@@ -94,6 +94,12 @@
   }
 }
 
+// #278: a call taken from a partner, at the place it gave: the same square
+// and sign in a dashed frame, so it is told apart without colour.
+.map-marker[data-origin="partner"] {
+  border-style: dashed;
+}
+
 .map-marker[data-sign="waiting"] {
   border-color: $mark-paper;
   background-color: $mark-wait;

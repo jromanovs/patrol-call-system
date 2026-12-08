@@ -57,6 +57,7 @@ lv:
     map_marker:
       site: "%{site}, %{priority} prioritāte, %{state}"
       sos: SOS no %{car}, %{state}
+      partner: "%{site}, %{priority} prioritāte, izsaukums no %{partner}, %{state}"
       far_from_signal: ieradās tālāk par %{metres} m no signāla vietas
     patrol_car:
       # TRK-01: what a chosen source means for the car.

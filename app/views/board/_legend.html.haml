@@ -18,3 +18,8 @@
   %li
     %span.map-marker{ data: { priority: "critical", kind: "sos" } } #{t("common.sos")} · P-12
     = t(".sos_place")
+  -# #278: a call taken from a partner, at the place the partner gave.
+  %li
+    %span.map-marker{ data: { sign: "waiting", origin: "partner" } }
+      %span.map-number 00014177
+    = t(".partner")

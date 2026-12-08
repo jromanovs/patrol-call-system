@@ -41,8 +41,8 @@
 
   .board-map
     - if @map
-      = render "maps/view", map: @map, markers: @markers + @sos, focus: @focus, fill: true, positions: @positions,
-        headings: @headings, sos: @sos, ways: @ways, places: places_map_path
+      = render "maps/view", map: @map, markers: @markers + @sos + @partners, focus: @focus, fill: true,
+        positions: @positions, headings: @headings, sos: @sos, ways: @ways, places: places_map_path
       .board-legend
         %button.button.button-secondary.legend-button{ type: "button",
           aria: { controls: "legend-panel", expanded: board_choices.key?("legend").to_s },

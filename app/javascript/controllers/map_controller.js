@@ -471,7 +471,7 @@ export default class extends Controller {
   // #168: a square with the sign of where the car of its call is, and its
   // number beside it; a site without a call is a grey square with its number.
   draw(marker, site) {
-    const { latitude, longitude, priority, number, sign, wait, label, kind, waitingSince } = site.dataset
+    const { latitude, longitude, priority, number, sign, wait, label, kind, origin, waitingSince } = site.dataset
     const button = marker.getElement()
     marker.setLngLat([ Number(longitude), Number(latitude) ])
     marker.number = number
@@ -487,6 +487,9 @@ export default class extends Controller {
       // a reader who speaks to the page says (WCAG 2.5.3).
       button.setAttribute("aria-label", `${[ number, wait ].filter(Boolean).join(" ")}, ${label}`)
       button.dataset.sign = sign ?? "idle"
+      // #278: a call taken from a partner, framed apart from the sites of ours.
+      if (origin) button.dataset.origin = origin
+      else delete button.dataset.origin
       const plate = Object.assign(document.createElement("span"), { className: "map-number", textContent: number })
       if (wait) plate.append(" ", Object.assign(document.createElement("i"), { textContent: wait }))
       button.replaceChildren(plate)

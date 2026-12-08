@@ -89,6 +89,9 @@ lv:
         "off": Automašīna nedarbojas
       way: Tuvākā brīvā automašīna gaidošam izsaukumam
       sos_place: Mobilās grupas SOS vieta
+      partner: >-
+        Raustīts rāmis: izsaukums no partnera tā norādītajā vietā, apzīmēts ar partnera objekta numuru vai
+        ielu
   maps:
     # The words the map library shows or reads out; in English they are its own.
     view:

@@ -12,6 +12,10 @@ MapMarker = Data.define(:site, :call) do
   # signal without a place has no mark.
   def self.sos(calls) = calls.grep(SosCall).select(&:placed?).map { |call| new(site: nil, call:) }
 
+  # #278: the calls taken from a partner among the calls given, at the place
+  # the partner gave; one that names a site of ours is marked with that site.
+  def self.partner(calls) = calls.select { |call| call.from_partner? && !call.guarded_site && call.latitude }.map { |call| new(site: nil, call:) }
+
   # #168: the sign of a mark for where the car of its call is: the call waits
   # for a car, a car is sent or on the way, a car is on site, or something is
   # not normal: a car sent and not accepted, or arrived far from the site.
@@ -24,6 +28,9 @@ MapMarker = Data.define(:site, :call) do
   def kind = ("sos" if sos?)
 
   def sos? = call.is_a?(SosCall)
+
+  # #278: what tells the mark of a partner's site from the sites of ours.
+  def origin = ("partner" if !site && call&.from_partner?)
 
   def priority = call&.priority || "none"
 
@@ -52,10 +59,13 @@ MapMarker = Data.define(:site, :call) do
   def label
     return site.name unless call
     return I18n.t("models.map_marker.sos", car: call.raised_by.call_sign, state:) if sos?
+    return I18n.t("models.map_marker.site", site: site.name, state:, priority: priority_words) if site
 
-    I18n.t("models.map_marker.site", site: site&.name || call.place, state:,
-                                     priority: I18n.t("enums.call.priority.#{call.priority}").downcase_first)
+    I18n.t("models.map_marker.partner", site: call.place, partner: call.handover_taken&.partner&.name, state:,
+                                        priority: priority_words)
   end
+
+  def priority_words = I18n.t("enums.call.priority.#{call.priority}").downcase_first
 
   # Where the car of the call is, in the words of the legend, inside a
   # sentence. A crew's SOS has no site to be far from (BR-21).
