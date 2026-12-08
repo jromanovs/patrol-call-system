@@ -287,8 +287,10 @@ RSpec.describe "Calls list" do
 
       sent = received(now - 1.hour, registered_by: nil, origin: :system)
       get calls_path(call: sent.id)
-      expect(response.parsed_body.css("#call-panel dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] })
+      page = response.parsed_body
+      expect(page.css("#call-panel dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] })
         .to include("Came from" => "Monitoring software")
+      expect(page.at_css("#call-panel ol.call-steps .step-words").text.squish).to eq("Received from monitoring software")
     end
 
     it "lists the steps with their times, who made each and how long after the call", :aggregate_failures do
