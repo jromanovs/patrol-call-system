@@ -86,7 +86,7 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `Partner` — Another security company the installation exchanges calls with, in an installation of its own. Own attributes: 26.
 - `PartnerSite` — A site of a partner, kept apart from the installation's own sites. Own attributes: 8.
 
-Together: 18 object types stored in 18 database tables, 21 classes and 181 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 18 object types stored in 18 database tables, 21 classes and 193 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -250,6 +250,12 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 - `parent` — reference → `Handover`, optional. The handover a call taken from a partner came with, when it is handed over further (HND-14).
 - `offered_at`, `accepted_at`, `dispatched_at`, `crew_accepted_at`, `arrived_at`, `completed_at`, `ended_at` — datetimes. The last is the time of a refusal, a withdrawal, a recall or a failure.
 - `reason` — text, optional. Up to 1000 characters. Why it was refused, withdrawn or recalled.
+- `sent_by` — reference → `User`, optional. The dispatcher who handed the call over; none for a handover taken from a partner.
+- `call_sign`, `crew_names`, `forwarded_to` — strings, optional. The contractor's car, its crew and the company it handed the call over further to, when the contractor's rules return them (BR-27, HND-06, HND-14).
+- `contractor_outcome` — enum `Outcome`, optional; `contractor_note` — text, optional. What the contractor closed its call with (HND-06).
+- `arrival_position`, `closing_position` — JSON, optional. Where the contractor's crew was at Arrived and at Close: latitude, longitude, accuracy and the distance from the site, when the rules return the positions of the steps (HND-06).
+- `track` — JSON, optional. The positions of the contractor's car with their times between its dispatch and the close, when the rules return the track (HND-06).
+- `result` — enum `HandoverResult`, optional; `partner_result` — enum `HandoverResult`, optional. What this installation, and what the partner, says became of the call-out (BR-29, HND-15).
 
 `PushSubscription` — a technical record of one phone that receives the crew's notices (CRW-04), belonging to the crew's sign-in on that phone (`Session`): the address its push service gave it, the two keys that encrypt a notice for it, and the language of the crew screen that last sent it (USR-10). Deleted when the crew turns the notices off on that phone or signs out on it, or when the push service no longer knows the phone.
 
@@ -325,7 +331,7 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 `CallPhoto` — a photo the crew took on site of a call (CRW-10, BR-19); its time is when it reached the server (`created_at`):
 
 - `call` — reference → `Call`, required.
-- `user` — reference → `User`, required: the crew user who sent it.
+- `user` — reference → `User`: the crew user who sent it; `handover` — reference → `Handover`: the handover a copy of a partner's photo came with (HND-10). Exactly one of the two.
 - `image` — file, required. A JPEG, PNG or WebP image of at most 5 MB, as the phone sent it after shrinking it to at most 1600 px on its longer side. Kept by Active Storage on the server's disk.
 
 ### 2.7 Enumerations
@@ -348,6 +354,7 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - **`ExchangeDirection`** — received, sent
 - **`HandoverDirection`** — sent, received (we hand the call over, or we took it)
 - **`HandoverStatus`** — offered, accepted, rejected, withdrawn, recalled, on_scene, completed, failed
+- **`HandoverResult`** — carried_out, recalled, not_made (what became of a call-out, for one installation; BR-29)
 - **`Cooperation`** — site_list, on_occurrence (the partner gets a list of our sites, or any site call by call)
 - **`SharedField`** — zone, site_name, site_number, access_notes, keyholder_phone, site_files, description_and_caller, client_name, contract_number, company_and_dispatcher
 - **`ReturnedField`** — call_sign, crew_note, step_positions, track, photos, crew_names, forwarded_to
@@ -404,7 +411,12 @@ erDiagram
     BACKUP |o--o| STEP_POSITION : "arrives at"
     USER ||--o{ STEP_POSITION : "records"
     CALL ||--o{ CALL_PHOTO : "is shown by"
-    USER ||--o{ CALL_PHOTO : "takes"
+    USER |o--o{ CALL_PHOTO : "takes"
+    CALL ||--o{ HANDOVER : "is handed over by"
+    PARTNER ||--o{ HANDOVER : "takes or gives"
+    HANDOVER |o--o{ HANDOVER : "goes further as"
+    USER |o--o{ HANDOVER : "hands over"
+    HANDOVER |o--o{ CALL_PHOTO : "brings a copy of"
     EXTERNAL_SYSTEM |o--o{ CALL : "registers"
     GUARDED_SITE |o--o{ SITE_FILE : "is pictured by"
     PARTNER_SITE |o--o{ SITE_FILE : "is pictured by"
@@ -527,6 +539,12 @@ erDiagram
         datetime offered_at
         datetime ended_at "nullable"
         text reason "nullable"
+        bigint sent_by_id FK "nullable"
+        string call_sign "nullable"
+        enum contractor_outcome "nullable"
+        json track "nullable"
+        enum result "nullable"
+        enum partner_result "nullable"
     }
     PARTNER {
         string name UK
@@ -606,7 +624,8 @@ erDiagram
     }
     CALL_PHOTO {
         bigint call_id FK
-        bigint user_id FK
+        bigint user_id FK "nullable"
+        bigint handover_id FK "nullable"
         file image
     }
 ```
@@ -641,6 +660,8 @@ erDiagram
 - **BR-27** — What is given to a partner with a call or a site of its list, and what is returned about a call taken from it, is set for each partner (PRT-03, PRT-04). Always given: the address and coordinates, and the number of the site at the giver as the reference the other installation matches the site by; its people see that number only when `site_number` is on. Everything else only when the rule of that partner says so; a new partner has every rule off. The position of a car outside a call is never given
 - **BR-26** — The choice is the dispatcher's. For any active call, the installation's own or one taken from a partner, the dispatcher may send an own car, hand the call over to one or several partners, or both. A call taken from a partner may be handed over further; each handover knows the one it was made from. The system refuses no handover for a reason of contract
 - **BR-28** — A handover is withdrawn only before the contractor's crew is on site: before the contractor sent a car it becomes `withdrawn`, after that `recalled`. Once the arrival is told the handover cannot be withdrawn. Cancelling a call withdraws its handovers that can still be withdrawn
+- **BR-29** — Each installation marks the result of a call-out for itself: carried out, recalled, or not made. The system suggests it from the status (`completed`: carried out; `recalled`: recalled; `rejected`, `withdrawn` and `failed`: not made). What the partner marked is shown beside it and changes nothing
+- **BR-30** — The three periods of a partner (PRT-03) give warnings only: the time to accept from the offer, to arrive from the acceptance, to complete from the arrival. When one has passed the dispatcher sees a warning at the call and decides; the system withdraws nothing and changes no status by itself
 - **BR-31** — A call without an own car follows its handovers: it is `dispatched` when a contractor first tells a car sent, `accepted` when a crew accepts, `on_scene` when a crew arrives. When no handover that can still be carried out remains and the call has no car, it waits again (`pending`)
 - **BR-32** — Sites of a partner are kept apart from the installation's own sites and are never offered for a call of the origin `user` or `system`. With the cooperation `site_list` they are kept while the partner is active and deleted `sites_kept_months` after it is made inactive
 - **BR-33** — More than 60 requests within a minute with one key of an external system or a partner are answered `429`
@@ -1120,6 +1141,9 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 - **HND-05** Accept or refuse
   - Input data: The contractor's dispatcher presses _Accept_, or _Refuse_ with a reason, on the board or in the panel of the call
   - Expected result: `accepted`, or `rejected` and the call cancelled with that reason; the principal is told by `handover.accepted` or `handover.rejected`. Dispatching a car to the call accepts it as well, and tells `handover.dispatched`; the crew's acceptance, arrival and closing tell `handover.crew_accepted`, `handover.arrived` and `handover.completed`
+- **HND-06** The crew of the contractor works the call
+  - Input data: The steps of CRW-01 … CRW-03 and CRW-10 at the contractor's installation
+  - Expected result: Each step is told to the principal with the fields the contractor's rules return for that partner: the call sign and the crew's names with `handover.dispatched`, the position with `handover.arrived`, the outcome, the closing note, the position and the track with `handover.completed`. The principal's call page shows them in the list of its steps, as it shows those of an own car, and offers the contractor's outcome to close a call that has no own car (BR-31)
 - **HND-07** Withdraw a handover
   - Input data: The principal's dispatcher presses _Withdraw_ with a reason
   - Expected result: `withdrawn` before the contractor sent a car, `recalled` after (BR-28); the partner is told by `handover.withdrawn`, and its call is cancelled with the reason and its car is free
@@ -1128,13 +1152,28 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
   - Expected result: Refused: "The crew is on site: the call-out cannot be withdrawn"
 - **HND-09** The messages of a handover
   - Input data: Messages of PRT-05 between the two installations
-  - Expected result: The principal sends `handover.offered` and `handover.withdrawn`; the contractor sends `handover.accepted`, `handover.rejected`, `handover.dispatched`, `handover.crew_accepted`, `handover.arrived` and `handover.completed`, each naming the handover by its number. A message about a handover the receiver does not hold, or in an order its statuses do not allow, gets `422`
+  - Expected result: The principal sends `handover.offered` and `handover.withdrawn`; the contractor sends `handover.accepted`, `handover.rejected`, `handover.dispatched`, `handover.crew_accepted`, `handover.arrived` and `handover.completed`, each naming the handover by its number; the contractor also sends `handover.photo` and `handover.forwarded`, and either side `handover.result`. A message about a handover the receiver does not hold, or in an order its statuses do not allow, gets `422`
+- **HND-10** A photo comes as a copy
+  - Input data: The contractor's rules return photos; its crew takes one (CRW-10)
+  - Expected result: `handover.photo` carries the file; the principal's installation keeps a copy of it, checked as a photo of its own (BR-19), of the same size and digest, and shows it on the call page. Rule off: nothing is sent
+- **HND-11** What the principal requires
+  - Input data: The principal's rules require the arrival position or a photo (PRT-04)
+  - Expected result: The contractor's installation refuses to close the call without it and says what is missing
+- **HND-12** The three periods
+  - Input data: A handover offered, accepted or on site longer than the partner's period
+  - Expected result: The principal's board and call page show at the call which period has passed. Nothing else changes (BR-30)
 - **HND-13** A handover that cannot be delivered
   - Input data: The partner's installation does not take `handover.offered` for the whole schedule of EVT-03, or refuses it (HND-04)
   - Expected result: `failed`; the dispatcher sees it at the call, which waits again if it has no car (BR-31)
 - **HND-14** Hand over further
   - Input data: A call taken from a partner, and another partner
-  - Expected result: A handover with the one it came with as its parent
+  - Expected result: A handover with the one it came with as its parent. The first principal is told the name of the further company by `handover.forwarded` only when its rule `forwarded_to` is on (BR-27)
+- **HND-15** Each side marks the result
+  - Input data: The dispatcher chooses the result of a handover that has ended
+  - Expected result: Saved for this installation and told to the partner by `handover.result`; the partner shows it beside its own (BR-29)
+- **HND-16** Two installations disagree
+  - Input data: A message about a handover that the partner refuses with `422`
+  - Expected result: The installation reads the handover at the partner, `GET /exchange/v1/handovers/{number}` with the key and signature of PRT-05, and takes the status of the side that sets it: the contractor's for acceptance, refusal, the steps and completion; the principal's for withdrawal and recall
 
 ---
 
@@ -1213,7 +1252,7 @@ Base path `/api/v1`, JSON in and out, in English whatever the language of the us
   - Expected result: `200` and a JSON list together with the number of records found. A search text shorter than 2 characters is left out, as on the pages; a period whose start is after its end gives `422` with the message of FLT-02
 - **API-02** `GET /api/v1/{resource}/{id}`
   - Input data: id
-  - Expected result: `200` and the object. `404` `{"error": "Not found"}` when it does not exist. A call names its `kind`: `alarm`, `client` or `sos`, and gives `closing_note` and `cancellation_reason` apart from `description`, each `null` until that step says one. A crew's SOS has no `site` and may have no `registered_by`; it gives `raised_by` (the car), `place` (latitude, longitude, accuracy and `placed_at`, the time the place was taken; `null` when the call has no place), `signals`, `signalled_at`, `acknowledged_at` and `acknowledged_by`, which are `null` for any other call. A call gives `origin`: `user`, `system`, `partner` or `crew` (BR-24), and `external_system` (its name) and `external_id`, `null` for a call of any other origin. A call gives `backups`: its further cars, each with the car and the times `sent_at`, `accepted_at`, `arrived_at` and `released_at`. Further cars are not sent through the API
+  - Expected result: `200` and the object. `404` `{"error": "Not found"}` when it does not exist. A call names its `kind`: `alarm`, `client` or `sos`, and gives `closing_note` and `cancellation_reason` apart from `description`, each `null` until that step says one. A crew's SOS has no `site` and may have no `registered_by`; it gives `raised_by` (the car), `place` (latitude, longitude, accuracy and `placed_at`, the time the place was taken; `null` when the call has no place), `signals`, `signalled_at`, `acknowledged_at` and `acknowledged_by`, which are `null` for any other call. A call gives `origin`: `user`, `system`, `partner` or `crew` (BR-24), and `external_system` (its name) and `external_id`, `null` for a call of any other origin. A call gives `backups`: its further cars, each with the car and the times `sent_at`, `accepted_at`, `arrived_at` and `released_at`. Further cars are not sent through the API. A call gives `handovers`: each with its number, partner, direction, status, the times of its steps, `result` and `partner_result`
 - **API-03** `POST /api/v1/sites`, `/api/v1/patrol_cars`, `/api/v1/calls`
   - Input data: The attributes of ADD-01, ADD-03, ADD-05 or ADD-07; for a call also `kind`, `alarm` (the default, as on the form) or `client`. The user or the external system of the key registers the call (EXT-02); its status, car, steps and outcome are never taken from the body
   - Expected result: `201` and the created object. `422` with an error for each wrong field and the same messages as the forms (ADD-02, ADD-08). A crew's SOS is not registered through the API
