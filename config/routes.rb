@@ -127,9 +127,9 @@ Rails.application.routes.draw do
   resource :language, path: "profile/language", only: :update
 
   # PRT-05: the address where the installation of a partner sends its messages.
-  post "exchange/v1/messages" => "api/exchange#create"
+  post "exchange/v1/messages" => "api/exchange#create", as: :exchange_messages
   get "exchange/v1/handovers" => "api/exchange#index", as: :exchange_handovers
-  get "exchange/v1/handovers/:number" => "api/exchange#show", as: :exchange_handover, as: :exchange_messages
+  get "exchange/v1/handovers/:number" => "api/exchange#show", as: :exchange_handover
 
   # 4.2: the API, with the personal API key of the user (BR-13).
   namespace :api do
