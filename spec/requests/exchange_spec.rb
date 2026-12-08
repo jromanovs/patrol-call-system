@@ -16,7 +16,7 @@ RSpec.describe "The exchange between two installations" do
   let(:sent) { [] }
 
   before do
-    ExchangeController::COUNTS.clear
+    Api::ExchangeController::COUNTS.clear
     key_for_two, secret_for_two = two.issue_key
     key_for_one, secret_for_one = one.issue_key
     one.update!(outbound_key_given: key_for_two, outbound_secret_given: secret_for_two)

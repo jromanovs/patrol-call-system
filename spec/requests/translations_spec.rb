@@ -316,10 +316,12 @@ RSpec.describe "Texts from the translation files" do
       file.readlines.each_with_index.map { |line, index| [ index + 1, line ] }
     end
 
-    # The JSON API speaks to programs and keeps its own messages; the
-    # services named here load data and speak to whoever runs the server.
+    # The JSON API speaks to programs and keeps its own messages, as do the
+    # address of the exchange and the messages to other installations
+    # (PRT-05); the services named here load data and speak to whoever runs
+    # the server.
     it "no model, helper, service or controller of the pages words a refusal or a telling, or names a value by its own word" do
-      apart = %r{/controllers/api/|/services/(?:map_build|demo_data|demo_calls|address_register_load)\.rb}
+      apart = %r{/controllers/api/|/services/(?:map_build|demo_data|demo_calls|address_register_load|webhook)\.rb}
       files = Rails.root.glob("app/{models,controllers,services,helpers,views}/**/*.{rb,haml}").reject { |file| file.to_s.match?(apart) }
       found = files.flat_map do |file|
         code_of(file).filter_map { |number, line| "#{file.relative_path_from(Rails.root)}:#{number}" if worded?(line) }
