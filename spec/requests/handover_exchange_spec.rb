@@ -182,6 +182,112 @@ RSpec.describe "A handover between two installations" do
     end
   end
 
+  describe "what comes back to the principal (HND-06, HND-10, BR-27)" do
+    let(:there) { { latitude: 56.9562, longitude: 24.1236, accuracy: 8 } }
+
+    before { hand_over }
+
+    def work_the_call(outcome: "intrusion_confirmed", note: "Back door forced, the police called")
+      create(:user, :crew, name: "Example Crewmember-Longname", patrol_car: car)
+      exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
+      create(:car_position, patrol_car: car, latitude: 56.9555, longitude: 24.1201, recorded_at: 1.second.from_now)
+      exchanged { CallStep.new(taken_call, dispatcher).arrive(position: there) }
+      exchanged { CallStep.new(taken_call, dispatcher).close(outcome, note, position: there) }
+    end
+
+    it "gives the call sign, the crew, the positions, the track and the note its rules return", :aggregate_failures do
+      two.update!(returned_fields: %w[ call_sign crew_names step_positions track crew_note ])
+      work_the_call
+
+      expect(sent).to have_attributes(call_sign: "B-4", crew_names: "Example Crewmember-Longname",
+                                      contractor_outcome: "intrusion_confirmed", contractor_note: "Back door forced, the police called")
+      expect(sent.arrival_position).to include("latitude" => 56.9562, "longitude" => 24.1236, "accuracy" => 8, "distance" => 12)
+      expect(sent.closing_position).to include("latitude" => 56.9562)
+      expect(sent.track).to contain_exactly(include("latitude" => 56.9555, "longitude" => 24.1201))
+    end
+
+    it "gives only the steps and the outcome when no rule is on, and offers the outcome to close the call", :aggregate_failures do
+      work_the_call
+
+      expect(sent).to have_attributes(call_sign: nil, crew_names: nil, contractor_note: nil, arrival_position: nil, track: nil,
+                                      contractor_outcome: "intrusion_confirmed")
+      expect(call.reload).to have_attributes(reported_outcome: "intrusion_confirmed", status: "on_scene")
+    end
+
+    it "keeps a copy of a photo of the crew, of the same size and digest, only when the rules return photos", :aggregate_failures do
+      exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
+      exchanged { create(:call_photo, call: taken_call) }
+      expect(call.photos).to be_empty
+
+      two.update!(returned_fields: %w[ photos ])
+      photo = exchanged { create(:call_photo, call: taken_call) }
+      copy = call.photos.sole
+
+      expect(copy).to have_attributes(handover: sent, user: nil)
+      expect([ copy.image.byte_size, copy.image.checksum ]).to eq([ photo.image.byte_size, photo.image.checksum ])
+    end
+  end
+
+  describe "what the principal requires (HND-11)" do
+    before do
+      exchanged { one.update!(requires_arrival_position: true, requires_photo: true) }
+      hand_over
+      exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
+      exchanged { CallStep.new(taken_call, dispatcher).arrive }
+    end
+
+    it "refuses to close the contractor's call without the arrival position and a photo, and says what is missing" do
+      expect { CallStep.new(taken_call, dispatcher).close("false_alarm", "") }
+        .to raise_error(CallStep::Refused, "Demo Security One requires the position of the arrival and a photo")
+      expect(taken_call.status).to eq("on_scene")
+    end
+
+    it "closes it once both are there" do
+      taken_call.step_positions.create!(step: :arrival, user: dispatcher, latitude: 56.9562, longitude: 24.1236)
+      create(:call_photo, call: taken_call)
+      exchanged { CallStep.new(taken_call, dispatcher).close("false_alarm", "") }
+
+      expect(taken_call.status).to eq("closed")
+    end
+  end
+
+  describe "the result of each side (HND-15, BR-29)" do
+    before { hand_over }
+
+    it "is suggested from the status, saved for its side and shown to the partner", :aggregate_failures do
+      exchanged { sent.withdraw!("Client called back") }
+      expect([ sent.suggested_result, taken.suggested_result ]).to eq(%w[ not_made not_made ])
+
+      exchanged { sent.mark!("not_made") }
+      expect([ sent.result, sent.partner_result, taken.result, taken.partner_result ]).to eq([ "not_made", nil, nil, "not_made" ])
+    end
+  end
+
+  it "takes the contractor's status when a withdrawal finds its crew on site (HND-16)", :aggregate_failures do
+    hand_over
+    exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
+    CallStep.new(taken_call, dispatcher).arrive
+    clear_enqueued_jobs
+    allow(Webhook).to receive(:get) do |url, headers|
+      get URI(url).path, headers: headers
+      [ response.status, response.body ]
+    end
+    perform_enqueued_jobs(only: [ OutboundEventJob, HandoverSyncJob ]) { sent.withdraw!("Our car is closer") }
+
+    expect([ sent.status, taken.status, taken_call.status ]).to eq(%w[ on_scene on_scene on_scene ])
+    expect(sent.arrived_at).to be_present
+  end
+
+  it "tells the first principal the further company only when its rule says so (HND-14, BR-27)", :aggregate_failures do
+    hand_over
+    exchanged { Handover.offer(taken_call, create(:partner, :ready, name: "Demo Security Three")) }
+    expect(sent.forwarded_to).to be_nil
+
+    two.update!(returned_fields: %w[ forwarded_to ])
+    exchanged { Handover.offer(taken_call, create(:partner, :ready, name: "Demo Security Four")) }
+    expect(sent.forwarded_to).to eq("Demo Security Four")
+  end
+
   it "hands a call taken from a partner over further, keeping where it came from (HND-14)", :aggregate_failures do
     hand_over
     three = create(:partner, :ready, name: "Demo Security Three")
