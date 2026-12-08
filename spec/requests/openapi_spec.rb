@@ -149,6 +149,16 @@ RSpec.describe "The description of the API (API-12)" do
       expect(held(answers)).to eq([])
     end
 
+    it "gives the call-outs of partners as the file says (EXP-03)" do
+      create(:handover, status: :completed, arrived_at: 1.minute.ago, contractor_outcome: :false_alarm)
+      create(:handover, status: :recalled, ended_at: 1.minute.ago, reason: "Our car is closer")
+      first = ask(:get, "/api/v1/handovers?limit=1", "/api/v1/handovers")
+      ask(:get, "/api/v1/handovers?after=#{first['next']}&result=recalled", "/api/v1/handovers")
+      ask(:get, "/api/v1/handovers", "/api/v1/handovers", key: system.issue_api_key)
+
+      expect(held(answers)).to eq([])
+    end
+
     it "takes the calls of an external system and gives its events as the file says" do
       key = system.issue_api_key
       alarm = { external_id: "A-1", site_ref: "88-0417", alarm_type: "intrusion", sensor_zone: 3 }

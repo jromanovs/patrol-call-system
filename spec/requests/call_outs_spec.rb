@@ -103,15 +103,29 @@ RSpec.describe "The call-outs of partners (EXP-01 ... EXP-04)" do
   describe "comparing with the partner (EXP-04)" do
     # Here "two" holds only the contractor's records of the handovers of "one".
     before do
-      two.handovers.delete_all
+      Handover.where(partner: two).delete_all
       key_for_two, secret_for_two = two.issue_key
       key_for_one, secret_for_one = one.issue_key
       one.update!(outbound_key_given: key_for_two, outbound_secret_given: secret_for_two)
       two.update!(outbound_key_given: key_for_one, outbound_secret_given: secret_for_one)
+      # The other installation answers as the address of EXP-04 does, to the
+      # partner its key names.
       allow(Webhook).to receive(:get) do |url, headers|
-        get url.delete_prefix(one.base_url), headers: headers
-        [ response.status, response.body ]
+        asked, = Partner.by_key(headers["Authorization"].delete_prefix("Bearer "))
+        period = Rack::Utils.parse_query(URI(url).query).symbolize_keys
+        [ 200, { handovers: CallOutList.new(period).listing(asked) }.to_json ]
       end
+    end
+
+    it "gives the partner of the key its handovers of the period, signed as the messages are", :aggregate_failures do
+      handover = one.handovers.order(:id).first
+      key, = one.issue_key
+      headers = Webhook.headers(one.inbound_secret, "list_1", Time.current, "", key:)
+      get exchange_handovers_path(from: "2026-12-08", to: "2026-12-08"), headers: headers
+
+      expect(response.parsed_body["handovers"].pluck("number")).to include(handover.number)
+      get exchange_handovers_path(from: "2026-12-08", to: "2026-12-08"), headers: headers.merge("Authorization" => "Bearer wrong")
+      expect(response).to have_http_status(:unauthorized)
     end
 
     # The contractor's own record of each handover of "one", with the same
