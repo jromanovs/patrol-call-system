@@ -60,6 +60,20 @@ RSpec.describe "The call-outs of partners (EXP-01 ... EXP-04)" do
       expect(page.at_css(".call-outs-totals").text.squish).to eq("1 call-out: 1 not made")
     end
 
+    it "says when nothing matches, without totals or a file to download", :aggregate_failures do
+      get call_outs_path(result: "recalled", partner_id: create(:partner).id)
+
+      expect(page.at_css(".empty-list").text.squish).to eq("No call-outs of partners match the filters in this period.")
+      expect(page.css(".call-outs-totals, a[href*='.csv']")).to be_empty
+    end
+
+    it "names the column of each cell, for the cards of a narrow window" do
+      get call_outs_path
+
+      expect(page.css(".call-outs tbody tr").first.css("td").map { |cell| cell["data-label"] })
+        .to eq([ "Handover", "Site", "Partner", "Direction", "Received", "Arrived", "Min", "Result" ])
+    end
+
     it "is a view of the screen of calls, which the crew does not see", :aggregate_failures do
       get calls_path
       expect(page.css(".views a").map { |link| link.text.squish }).to eq(%w[ List Summary Partners ])
