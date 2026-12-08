@@ -12,6 +12,8 @@
       = call.place
   %td.call
     = [ call.summary, call.detail ].compact_blank.join(", ")
+    - if (from = call_from_words(call))
+      %span.call-from= from
     - if mark
       %span.call-mark
         = outline_icon("exclamation-triangle", 16)

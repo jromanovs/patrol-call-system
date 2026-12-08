@@ -1,6 +1,6 @@
 # FLT-01 ... FLT-03, SRT-01: the calls that match the chosen criteria, in the
 # chosen order; equal values follow the received time, newest first. #179:
-# priority, kind, district and outcome take one value or several.
+# priority, kind, origin (BR-24), district and outcome take one value or several.
 class CallFilter
   include ActiveModel::Model
   include ActiveModel::Attributes
@@ -8,7 +8,7 @@ class CallFilter
   KINDS = { "alarm" => "AlarmCall", "client" => "ClientCall", "sos" => "SosCall" }.freeze
   SORTS = %w[ received_at priority site type status car outcome time response ].freeze
   URGENCY = %w[ critical high normal low ].freeze
-  LISTS = %i[ priority kind district outcome ].freeze
+  LISTS = %i[ priority kind origin district outcome ].freeze
   # #179: the periods of the screen of calls, in days up to today.
   PERIODS = { "today" => 1, "7" => 7, "30" => 30 }.freeze
   # The state Open stands for every status of an active call.
@@ -71,7 +71,7 @@ class CallFilter
 
   def plain_criteria
     { status: statuses, priority: priority.presence, type: kind.filter_map { |name| KINDS[name] }.presence,
-      outcome: outcome.presence, guarded_site_id: site_id, patrol_car_id: car_id }.compact_blank
+      origin: origin.presence, outcome: outcome.presence, guarded_site_id: site_id, patrol_car_id: car_id }.compact_blank
   end
 
   def statuses = status == OPEN ? Call::ACTIVE : status

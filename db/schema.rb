@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_035652) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -118,6 +118,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
     t.datetime "reported_at"
     t.bigint "reported_by_id"
     t.bigint "closed_by_id"
+    t.integer "origin", default: 0, null: false
     t.index ["acknowledged_by_id"], name: "index_calls_on_acknowledged_by_id"
     t.index ["closed_by_id"], name: "index_calls_on_closed_by_id"
     t.index ["dispatched_by_id"], name: "index_calls_on_dispatched_by_id"
@@ -128,8 +129,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
     t.index ["registered_by_id"], name: "index_calls_on_registered_by_id"
     t.index ["reported_by_id"], name: "index_calls_on_reported_by_id"
     t.index ["status"], name: "index_calls_on_status"
+    t.check_constraint "(type::text = 'SosCall'::text) = (origin = 3)", name: "calls_origin"
     t.check_constraint "type::text <> 'SosCall'::text OR raised_by_id IS NOT NULL AND signals IS NOT NULL AND signalled_at IS NOT NULL AND (latitude IS NULL) = (longitude IS NULL)", name: "calls_sos_place"
-    t.check_constraint "type::text = 'SosCall'::text OR guarded_site_id IS NOT NULL AND registered_by_id IS NOT NULL", name: "calls_site"
+    t.check_constraint "type::text = 'SosCall'::text OR guarded_site_id IS NOT NULL AND (registered_by_id IS NOT NULL OR origin <> 0)", name: "calls_site"
   end
 
   create_table "car_positions", force: :cascade do |t|

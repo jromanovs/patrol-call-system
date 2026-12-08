@@ -34,6 +34,12 @@ ru:
         technical_fault: Техническая неисправность
         other: Другое
         help_given: Помощь оказана
+      # BR-24: where a call came from.
+      origin:
+        user: Диспетчер
+        system: Программа пульта
+        partner: Партнёр
+        crew: Экипаж
       # #178: the outcome the crew reports, of the same names.
       reported_outcome:
         false_alarm: Ложная тревога

@@ -34,6 +34,12 @@ lv:
         technical_fault: Tehniska kļūme
         other: Cits
         help_given: Palīdzība sniegta
+      # BR-24: where a call came from.
+      origin:
+        user: Dispečers
+        system: Pults programma
+        partner: Partneris
+        crew: Mobilā grupa
       # #178: the outcome the crew reports, of the same names.
       reported_outcome:
         false_alarm: Viltus trauksme

@@ -6,6 +6,9 @@ class SosCall < Call
   # DYN-19: what a strip shows or depends on.
   STRIP = %w[ status acknowledged_at signals ].freeze
 
+  # BR-24: a crew's SOS comes from the crew, and nothing else does.
+  attribute :origin, default: "crew"
+  validates :origin, inclusion: { in: %w[ crew ] }
   validates :raised_by, presence: { message: :required }
   # #143: critical at any time, not only when it is registered.
   validates :priority, inclusion: { in: %w[ critical ], message: :always_critical }
