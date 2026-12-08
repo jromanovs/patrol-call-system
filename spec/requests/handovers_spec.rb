@@ -64,6 +64,33 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
     expect(page.at_css(".call-row .call-row-state").text.squish).to include("Demo Security Two")
   end
 
+  describe "a call that follows its handover (BR-31)" do
+    let(:handover) do
+      create(:handover, call:, partner: create(:partner, name: "Demo Security Two"), status: :accepted, accepted_at: 4.minutes.ago,
+                        dispatched_at: 3.minutes.ago)
+    end
+
+    before { call.update_columns(status: Call.statuses[:dispatched], dispatched_at: handover.dispatched_at) }
+
+    it "offers no step of an own car it has not, and names the partner in its steps", :aggregate_failures do
+      get calls_path(call: call.id)
+      panel = page.at_css("#call-panel")
+
+      expect(panel.css(".call-panel-actions a, .call-panel-actions button").map { |action| action.text.squish }).to eq(%w[ Edit Cancel ])
+      expect(panel.css("ol.call-steps .step-words").map { |words| words.text.squish }.second).to eq("Demo Security Two sent")
+      get root_path
+      expect(page.css(".call-row .row-actions button").map { |action| action.text.squish }).not_to include("Accepted", "Arrived")
+    end
+
+    it "is closed by the dispatcher once the partner's crew arrived" do
+      handover.update!(status: :on_scene, arrived_at: 1.minute.ago)
+      call.update_columns(status: Call.statuses[:on_scene], arrived_at: handover.arrived_at)
+      post call_closing_path(call), params: { outcome: "false_alarm" }
+
+      expect(call.reload.status).to eq("closed")
+    end
+  end
+
   it "withdraws a handover with a reason, and refuses it after the arrival (HND-07, HND-08)", :aggregate_failures do
     handover = create(:handover, call:, partner: create(:partner, :ready))
     post call_handover_withdrawal_path(call, handover), params: { reason: "Client called back" }
