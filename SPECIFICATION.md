@@ -243,7 +243,7 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 
 `Handover` — one call handed over to one partner, or taken from one (HND-01, HND-03):
 
-- `number` — string, required. Unique. A random identifier both installations use for the handover.
+- `number` — string, required. A random identifier both installations use for the handover; unique for its direction.
 - `call` — reference → `Call`, required. `partner` — reference → `Partner`, required.
 - `direction` — enum `HandoverDirection`, required.
 - `status` — enum `HandoverStatus`, required. Default `offered`. See 2.10.
@@ -518,7 +518,7 @@ erDiagram
         datetime received_at
     }
     HANDOVER {
-        string number UK
+        string number
         bigint call_id FK
         bigint partner_id FK
         enum direction
@@ -673,6 +673,7 @@ stateDiagram-v2
     offered --> rejected : contractor refuses
     offered --> withdrawn : principal withdraws
     offered --> failed : not delivered
+    accepted --> rejected : contractor cancels its call
     accepted --> withdrawn : principal withdraws, no car sent
     accepted --> recalled : principal withdraws, car sent
     accepted --> on_scene : crew arrives

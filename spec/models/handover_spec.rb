@@ -5,7 +5,8 @@ RSpec.describe Handover do
 
   # 2.10: the transitions of the life of a handover; every other is refused.
   let(:allowed) do
-    { "offered" => %w[ accepted rejected withdrawn failed ], "accepted" => %w[ withdrawn recalled on_scene ], "on_scene" => %w[ completed ] }
+    { "offered" => %w[ accepted rejected withdrawn failed ], "accepted" => %w[ rejected withdrawn recalled on_scene ],
+      "on_scene" => %w[ completed ] }
   end
 
   it { is_expected.to define_enum_for(:direction).with_values(sent: 0, received: 1) }
