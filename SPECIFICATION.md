@@ -82,10 +82,10 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 7.
 - `OutboundEvent` — A message the system sends to an external system or a partner. Own attributes: 8.
 - `ExchangeRecord` — One request of the exchange with an external system or a partner, received or sent. Own attributes: 8.
-- `Partner` — Another security company the installation exchanges calls with, in an installation of its own. Own attributes: 25.
+- `Partner` — Another security company the installation exchanges calls with, in an installation of its own. Own attributes: 26.
 - `PartnerSite` — A site of a partner, kept apart from the installation's own sites. Own attributes: 8.
 
-Together: 17 object types stored in 17 database tables, 20 classes and 164 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 17 object types stored in 17 database tables, 20 classes and 165 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -227,7 +227,7 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 - `accept_minutes`, `arrival_minutes`, `completion_minutes` — integers, optional, 1–1440. The three periods of a handover.
 - `requires_arrival_position`, `requires_photo` — booleans, required. Default `false`. What the installation asks of the partner before a handover is completed.
 - `sites_kept_months` — integer, required. Default 0, 0–120. For how long the partner's sites are kept after it is made inactive (PRT-08).
-- `active` — boolean, required. Default `true`.
+- `active` — boolean, required. Default `true`. `inactive_since` — datetime, optional: when it was made inactive (PRT-08).
 - `their_rules` — JSON. The partner's rules about us as its last `partner.rules` message told them: whether it takes our calls, what it returns, what it requires (PRT-09).
 - `last_message_at` — datetime, optional. When the partner last sent a message that was taken.
 
