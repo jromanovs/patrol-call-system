@@ -1,0 +1,68 @@
+- content_for(:title, "#{t('.title')} — Patrol Call System")
+-#
+  EVT-06: the record of the exchange, newest first: the time to the second,
+  the system, received or sent, what, of what and the answer. A request that
+  was not answered 2xx carries a label, not a colour alone.
+- filtered = params.values_at(:system, :from, :to, :answer).any?(&:present?)
+.page-heading
+  %h1= t(".title")
+  %p.note= t(".kept", count: Setting.current.call_months)
+= form_with url: exchange_records_path, method: :get, class: "filters", data: { controller: "auto-submit" } do |form|
+  .field
+    = form.label :system, t(".system")
+    %span.hint#system-hint= t("common.any_or_one")
+    = form.select :system, @systems.map { |system| [ system.name, system.id ] },
+      { include_blank: t("common.all"), selected: params[:system] },
+      aria: { describedby: "system-hint" }, data: { action: "change->auto-submit#submit" }
+  .field
+    = form.label :from, t(".from")
+    %span.hint#from-hint= t(".day_hint")
+    = form.date_field :from, value: @from, aria: { describedby: "from-hint" },
+      data: { action: "change->auto-submit#submit" }
+  .field
+    = form.label :to, t(".to")
+    %span.hint#to-hint= t(".day_hint")
+    = form.date_field :to, value: @to, aria: { describedby: "to-hint" }, data: { action: "change->auto-submit#submit" }
+  .field
+    = form.label :answer, t(".answer")
+    %span.hint#answer-hint= t(".answer_hint")
+    = form.select :answer, ExchangeRecord::ANSWERS.map { |answer| [ t(".answers.#{answer}"), answer ] },
+      { include_blank: t(".answers.any"), selected: params[:answer] },
+      aria: { describedby: "answer-hint" }, data: { action: "change->auto-submit#submit" }
+- if @count.zero?
+  %p.empty-list= filtered ? t(".none_matches") : t(".empty")
+- else
+  .list-summary
+    %p.count= t(".rows", first: ((@page - 1) * ExchangeRecordsController::PAGE) + 1,
+      last: ((@page - 1) * ExchangeRecordsController::PAGE) + @records.size, count: @count)
+    - if filtered
+      = link_to t("common.clear"), exchange_records_path, class: "clear"
+  %table.data-table
+    %thead
+      %tr
+        %th= t(".time")
+        %th= t(".system")
+        %th= t(".way")
+        %th= t(".what")
+        %th= t(".of_what")
+        %th= t(".answer")
+    %tbody
+      - @records.each do |record|
+        %tr
+          %td.numeric{ data: { label: t(".time") } }= l(record.at, format: :seconds)
+          %td{ data: { label: t(".system") } }= record.external_system.name
+          %td{ data: { label: t(".way") } }= t(".ways.#{record.direction}")
+          %td.code{ data: { label: t(".what") } }= record.kind
+          %td{ data: { label: t(".of_what") } }= record.reference || "-"
+          %td{ data: { label: t(".answer") } }
+            - if record.failed?
+              %span.status-label.status-inactive= t(".failed")
+            = record.status || t(".no_answer")
+  - if @pages > 1
+    %nav.pager{ aria: { label: t(".pages") } }
+      - if @page > 1
+        = link_to t(".newer"), exchange_records_path(request.query_parameters.merge(page: @page - 1)),
+          class: "button button-secondary"
+      - if @page < @pages
+        = link_to t(".older"), exchange_records_path(request.query_parameters.merge(page: @page + 1)),
+          class: "button button-secondary"

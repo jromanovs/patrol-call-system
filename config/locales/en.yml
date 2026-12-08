@@ -67,6 +67,7 @@ en:
         sensor_zone: "Sensor zone"
         status: "Status"
       external_system:
+        events_url: "Address for events"
         name: "Name"
       guarded_site:
         site_ref: "Number in the monitoring software"
@@ -136,6 +137,10 @@ en:
               in_future: "cannot be in the future"
         call_photo:
           not_a_photo: "Photo must be a JPEG, PNG or WebP image of at most 5 MB"
+        external_system:
+          attributes:
+            events_url:
+              address: "must begin with https:// and name a host, up to 500 characters"
         guarded_site:
           attributes:
             site_ref:
@@ -217,3 +222,5 @@ en:
     formats:
       # BR-10: DD.MM.YYYY HH:MM
       default: "%d.%m.%Y %H:%M"
+      # EVT-06: the time of a request of the exchange, to the second.
+      seconds: "%d.%m.%Y %H:%M:%S"

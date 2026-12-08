@@ -1,5 +1,5 @@
 -# EXT-01: the form of a system in the panel; a new one gets its key at once.
-- marks = ->(field) { field_marks(system, field, %i[ name ]) }
+- marks = ->(field) { field_marks(system, field, %i[ name events_url ]) }
 = form_with model: system, class: "thing-panel form" do |form|
   .panel-body
     = render "panel_head", title: system.persisted? ? t(".edit_title", name: system.name_in_database) : t(".new_title")
@@ -9,6 +9,12 @@
       %span.hint{ id: form.field_id(:name, :hint) }= t(".hints.name")
       = field_error(system, :name)
       = form.text_field :name, required: true, maxlength: 100, autocomplete: "off", **marks.call(:name)
+    -# EVT-01: where the events of its calls go.
+    .field
+      = form.label :events_url
+      %span.hint{ id: form.field_id(:events_url, :hint) }= t(".hints.events_url")
+      = field_error(system, :events_url)
+      = form.url_field :events_url, maxlength: 500, autocomplete: "off", **marks.call(:events_url)
   .panel-bar
     = form.submit t(system.persisted? ? ".save" : ".create"), class: "button"
     = link_to t(".cancel"), system.persisted? ? external_systems_path(system: system.id) : external_systems_path,

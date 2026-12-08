@@ -67,6 +67,7 @@ ru:
         sensor_zone: "Зона датчика"
         status: "Статус"
       external_system:
+        events_url: "Адрес для событий"
         name: "Название"
       guarded_site:
         site_ref: "Номер в программе пульта"
@@ -136,6 +137,10 @@ ru:
               in_future: "не может быть в будущем"
         call_photo:
           not_a_photo: "Фотография должна быть изображением JPEG, PNG или WebP размером не более 5 МБ"
+        external_system:
+          attributes:
+            events_url:
+              address: "должен начинаться с https:// и называть узел, не длиннее 500 знаков"
         guarded_site:
           attributes:
             site_ref:
@@ -217,3 +222,5 @@ ru:
     formats:
       # BR-10: DD.MM.YYYY HH:MM
       default: "%d.%m.%Y %H:%M"
+      # EVT-06: the time of a request of the exchange, to the second.
+      seconds: "%d.%m.%Y %H:%M:%S"

@@ -6,6 +6,7 @@ lv:
       title: Ārējās sistēmas
       panel: Ārējā sistēma
       new: Jauna sistēma
+      record: "Apmaiņas žurnāls"
       auto_dispatch: Ārējās sistēmas izsaukums pats nosūta tuvāko brīvo grupu
       auto_dispatch_off: "Izslēgts: grupu nosūta dispečers."
       auto_dispatch_on: "Ieslēgts: sistēma nosūta tuvāko brīvo grupu; dispečers var izsaukumu atcelt."
@@ -38,15 +39,17 @@ lv:
       cancel: Atcelt
       hints:
         name: No 2 līdz 100 rakstzīmēm, piem., Pults programma
+        events_url: "https:// un adrese, kurā programma pieņem notikumus, līdz 500 rakstzīmēm. Tukšs: notikumi netiek sūtīti, programma tos nolasa"
     panel:
       registers: Reģistrē izsaukumus caur API
       inactive: "Neaktīva: tās atslēga tiek noraidīta"
-      new_key: "Jaunā %{name} atslēga. Nokopējiet to tagad: tā tiek parādīta tikai vienreiz"
+      new_key: "Jaunā %{name} atslēga un paraksta noslēpums. Nokopējiet tos tagad: tie tiek parādīti tikai vienreiz"
       copy: Kopēt atslēgu
+      copy_secret: "Kopēt noslēpumu"
       copied: Nokopēts
       not_copied: "Nav nokopēts: atslēga ir iezīmēta, nokopējiet to manuāli."
       use_key_html: "Programma sūta atslēgu katrā pieprasījumā uz %{url}: Authorization: Bearer un atslēga."
-      old_key: Iepriekš izsniegtā atslēga vairs nedarbojas.
+      old_key: "Iepriekš izsniegtā atslēga un paraksta noslēpums vairs nedarbojas."
       calls: Izsaukumi
       calls_since:
         zero: "%{count} 7 dienās, pēdējais %{last}"
@@ -60,6 +63,27 @@ lv:
       at_most: Ne vairāk kā 60 minūtē
       last_request: Pēdējais pieprasījums
       never: Nekad
+      events_go_to: "Notikumi tiek sūtīti uz"
+      nowhere: "Nekur: programma tos nolasa ar GET /api/v1/events"
+      events: "Notikumi"
+      no_events: "Vēl nav."
+      kept_events:
+        zero: "%{count} saglabāti, lai programma tos nolasītu."
+        one: "%{count} saglabāts, lai programma to nolasītu."
+        other: "%{count} saglabāti, lai programma tos nolasītu."
+      all_delivered: "Visi piegādāti, neviens negaida."
+      failed:
+        zero: "%{count} nepiegādāti, pēdējais: %{kind} izsaukumam %{call}, atmests %{time}."
+        one: "%{count} nepiegādāts: %{kind} izsaukumam %{call}, atmests %{time}."
+        other: "%{count} nepiegādāti, pēdējais: %{kind} izsaukumam %{call}, atmests %{time}."
+      waiting:
+        zero: "%{count} gaida."
+        one: "%{count} gaida."
+        other: "%{count} gaida."
+      waiting_until:
+        zero: "%{count} gaida, nākamais %{time}."
+        one: "%{count} gaida, nākamais %{time}."
+        other: "%{count} gaida, nākamais %{time}."
       issue: Izsniegt jaunu atslēgu
       make_inactive: Padarīt neaktīvu
       make_active: Padarīt aktīvu

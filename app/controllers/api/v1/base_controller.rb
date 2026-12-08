@@ -33,7 +33,22 @@ module Api
         render json: { error: "The request body is not valid JSON" }, status: :bad_request
       end
 
+      # EVT-06: every request with the key of an external system is recorded
+      # with its answer, also one refused or limited before the action.
+      def process_action(...)
+        super.tap { record_exchange if Current.external_system }
+      end
+
       private
+
+      def record_exchange
+        kind = "#{request.method} #{request.route_uri_pattern.to_s.delete_suffix('(.:format)').gsub(/:(\w+)/, '{\\1}')}"
+        Current.external_system.exchange_records.create!(direction: :received, kind:, status: response.status,
+                                                         reference: exchange_reference, at: Time.current)
+      end
+
+      # What a request was about, told by the controller that answered it.
+      def exchange_reference = nil
 
       def authenticate
         authenticate_with_http_token do |key, _options|
@@ -55,6 +70,7 @@ module Api
       def keep_system_to_its_calls
         return unless Current.external_system
         return if controller_name == "calls" && action_name.in?(%w[ create show ])
+        return if controller_name == "events"
 
         forbid
       end

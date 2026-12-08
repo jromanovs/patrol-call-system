@@ -6,6 +6,7 @@ en:
       title: External systems
       panel: External system
       new: New system
+      record: "Record of the exchange"
       auto_dispatch: A call from an external system sends the nearest free car by itself
       auto_dispatch_off: "Off: the dispatcher sends the car."
       auto_dispatch_on: "On: the system sends the nearest free car; the dispatcher may cancel the call."
@@ -36,15 +37,17 @@ en:
       cancel: Cancel
       hints:
         name: 2 to 100 characters, e.g. Monitoring software
+        events_url: "https:// and the address the software takes events at, up to 500 characters. Empty: no events are sent; the software reads them"
     panel:
       registers: Registers calls through the API
       inactive: "Inactive: its key is refused"
-      new_key: "New key of %{name}. Copy it now: it is shown once"
+      new_key: "New key and signing secret of %{name}. Copy them now: they are shown once"
       copy: Copy the key
+      copy_secret: "Copy the secret"
       copied: Copied
       not_copied: "Not copied: the key is selected, copy it by hand."
       use_key_html: "The program sends the key with every request to %{url}: Authorization: Bearer and the key."
-      old_key: The key issued before no longer works.
+      old_key: "The key and the signing secret issued before no longer work."
       calls: Calls
       calls_since:
         one: "%{count} in 7 days, the last at %{last}"
@@ -57,6 +60,23 @@ en:
       at_most: At most 60 a minute
       last_request: Last request
       never: Never
+      events_go_to: "Events go to"
+      nowhere: "Nowhere: the software reads them by GET /api/v1/events"
+      events: "Events"
+      no_events: "None yet."
+      kept_events:
+        one: "%{count} kept for the software to read."
+        other: "%{count} kept for the software to read."
+      all_delivered: "All delivered, none waits."
+      failed:
+        one: "%{count} failed: %{kind} of call %{call}, given up at %{time}."
+        other: "%{count} failed, the last: %{kind} of call %{call}, given up at %{time}."
+      waiting:
+        one: "%{count} waits."
+        other: "%{count} wait."
+      waiting_until:
+        one: "%{count} waits, the next at %{time}."
+        other: "%{count} wait, the next at %{time}."
       issue: Issue a new key
       make_inactive: Make inactive
       make_active: Make active

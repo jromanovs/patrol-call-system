@@ -1,0 +1,34 @@
+# EVT-06: the record of the exchange with the external systems.
+ru:
+  exchange_records:
+    index:
+      title: Журнал обмена
+      kept:
+        one: "Хранится столько же, сколько вызовы: %{count} месяц"
+        few: "Хранится столько же, сколько вызовы: %{count} месяца"
+        many: "Хранится столько же, сколько вызовы: %{count} месяцев"
+        other: "Хранится столько же, сколько вызовы: %{count} месяца"
+      system: Система
+      from: С
+      to: По
+      day_hint: День по рижскому времени
+      answer: Ответ
+      answer_hint: Любой или не 2xx
+      answers:
+        any: Любой
+        failed: Не доставлено или отказано
+      empty: Запросов пока нет.
+      none_matches: Ни один запрос не подходит.
+      rows: Строки %{first}–%{last} из %{count}
+      time: Время
+      way: Направление
+      what: Что
+      of_what: О чём
+      ways:
+        received: Получен
+        sent: Отправлен
+      failed: Не удалось
+      no_answer: Нет ответа
+      pages: Страницы журнала
+      newer: Новее
+      older: Старше

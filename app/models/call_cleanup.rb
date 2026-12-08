@@ -21,7 +21,6 @@ class CallCleanup
   def calls
     return Call.none unless before
 
-    day = [ before, Setting.current.calls_kept_from ].min
     Call.where(status: chosen_statuses, received_at: ...day.in_time_zone)
         .where({ type: CallFilter::KINDS[kind], outcome: outcome.presence_in(Call.outcomes.keys) }.compact)
   end
@@ -38,9 +37,7 @@ class CallCleanup
       ids = calls.order(:id).lock.pluck(:id)
       raise Changed, I18n.t("models.call_cleanup.matching_now", count: ids.size) unless self.class.fingerprint(ids) == previewed
 
-      StepPosition.where(call_id: ids).delete_all
-      Backup.where(call_id: ids).delete_all
-      CallPhoto.where(call_id: ids).find_each(&:destroy!)
+      delete_records_of(ids)
       Call.where(id: ids).delete_all
     end
   end
@@ -48,6 +45,18 @@ class CallCleanup
   private
 
   def chosen_statuses = Array(statuses) & FINISHED
+
+  def day = [ before, Setting.current.calls_kept_from ].min
+
+  # BR-18, BR-19: what goes with the calls; EVT-06: the exchange is kept as
+  # long as calls are.
+  def delete_records_of(ids)
+    StepPosition.where(call_id: ids).delete_all
+    Backup.where(call_id: ids).delete_all
+    CallPhoto.where(call_id: ids).find_each(&:destroy!)
+    ExchangeRecord.where(at: ...day.in_time_zone).delete_all
+    OutboundEvent.where(created_at: ...day.in_time_zone).delete_all
+  end
 
   def day_chosen
     if before.nil?
