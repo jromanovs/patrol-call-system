@@ -71,9 +71,9 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `StepPosition` — Where the crew's phone was at a step of a call. Own attributes: 8.
 - `CallPhoto` — A photo the crew took on site of a call. Own attributes: 3.
 - `CarPosition` — A position of a patrol car from its position source. Own attributes: 6.
-- `Setting` — What the administrator sets for the whole system. Own attributes: 2.
+- `Setting` — What the administrator sets for the whole system. Own attributes: 7.
 
-Together: 10 object types stored in 10 database tables, 13 classes and 93 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 10 object types stored in 10 database tables, 13 classes and 98 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -119,6 +119,9 @@ Examples are synthetic.
 
 - `position_months` — integer, required. For how many months car positions are kept: 3 to 1200, 24 unless changed (BR-20). Example: `24`.
 - `call_months` — integer, required. For how many months a call is kept before it can be deleted: 3 to 1200, 24 unless changed (BR-23). Example: `24`.
+- `warn_minutes` — integer, required. After how many minutes a call that waits for a car is marked as waiting long: 1 to 240, 1 unless changed (DSP-07). Example: `1`.
+- `overdue_minutes` — integer, required. After how many minutes a call that waits for a car is marked overdue: more than `warn_minutes` and at most 240, 3 unless changed (DSP-07). Example: `3`.
+- `closer` — enum `Closer`, required. Default `dispatcher`. Who closes a call: the dispatcher on the report of the crew, or the crew itself (CRW-13). Example: `dispatcher`.
 - `site_number_mask` — string, required. The format of the number of a site, 1 to 20 signs: `9` a figure, `A` a letter, and the hyphen, the dot, the slash and the space for themselves; `99999999` unless changed; no regular expression is taken (UPD-17). Example: `AAA-9999`.
 - `site_number_hint` — string, optional, up to 100 characters. The format in the administrator's own words, shown at the number in the form of a site; without it the mask is told. Example: `Eight figures, e.g. 00000042`.
 
@@ -242,6 +245,7 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - **`AddressStatus`** — existing, deleted, erroneous (register values `EKS`, `DEL`, `ERR`)
 - **`Role`** — dispatcher, supervisor, administrator, crew
 - **`Theme`** — system, light, dark (the first follows the device)
+- **`Closer`** — dispatcher, crew
 
 ### 2.8 Relationships
 
@@ -330,6 +334,11 @@ erDiagram
     SETTING {
         int position_months
         int call_months
+        int warn_minutes
+        int overdue_minutes
+        enum closer
+        string site_number_mask
+        string site_number_hint "nullable"
     }
     USER {
         string email_address UK
