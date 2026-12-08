@@ -45,6 +45,15 @@ RSpec.describe "The exchange between two installations" do
     expect(given.details).to eq("name" => "Demo Shop 14", "site_type" => site.site_type, "access_notes" => "Back door from the yard")
   end
 
+  it "gives the number of the site to the partner's people only when it is ticked, and matches the site by it always",
+     :aggregate_failures do
+    share(%w[ access_notes ])
+    expect([ given.site_ref, given.details.key?("number") ]).to eq([ site.number, false ])
+
+    perform_enqueued_jobs(only: OutboundEventJob) { one.update!(shared_fields: %w[ access_notes site_number ]) }
+    expect(given.reload.details).to include("number" => site.number)
+  end
+
   it "follows a change of the site, and of a picture when pictures are given, without a call", :aggregate_failures do
     share(%w[ keyholder_phone site_files ])
     perform_enqueued_jobs(only: OutboundEventJob) do
