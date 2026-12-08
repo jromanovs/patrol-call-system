@@ -94,6 +94,7 @@ ru:
       groups:
         priority: Приоритет
         kind: Вид вызова
+        origin: Откуда
         district: Район
         outcome: Результат
       periods:
@@ -154,6 +155,10 @@ ru:
       handling: Обработка, мин
       arrival: До прибытия, мин
     line:
+      # EXT-07: a call no dispatcher entered says where it came from.
+      from_system: От программы пульта
+      from_partner: От партнёра
+      from_crew: "От экипажа %{car}"
       far_html: Прибыл в %{distance} от объекта
       late: Принят после напоминаний
       to_arrival: мин до прибытия
@@ -162,6 +167,7 @@ ru:
       kept_until: Хранится до %{day}
       confirm_delete: Удалить этот вызов? Это действие необратимо.
       received: Поступил
+      origin: Откуда
       site: Объект
       car: Машина
       to_first_car: "%{count} мин, до прибытия первой машины"
@@ -177,6 +183,8 @@ ru:
     panel_steps:
       received: "Поступил, зарегистрировал: %{name}"
       received_from: Поступил от Traccar Client машины %{car}
+      received_system: Поступил от программы пульта
+      received_partner: Поступил от партнёра
       sent_by: "%{car} отправлена, отправил: %{name}"
       sent: "%{car} отправлена"
       accepted: Принят экипажем %{car}

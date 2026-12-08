@@ -334,6 +334,13 @@
     margin-right: 0.25rem;
   }
 
+  // EXT-07: where the call came from, a quiet line under the call.
+  .call-from {
+    display: block;
+    color: $text-muted;
+    font-size: 0.875rem;
+  }
+
   // #248: the sign stands at the first line of words that wrap.
   .call-mark {
     display: inline-flex;

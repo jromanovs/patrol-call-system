@@ -1,5 +1,6 @@
 json.id call.id
 json.kind Api::V1::CallsController::KINDS.fetch(call.class)
+json.origin call.origin
 json.call(call, :priority, :status, :outcome, :alarm_type, :sensor_zone, :caller_name, :caller_phone, :description,
           :closing_note, :cancellation_reason)
 if call.guarded_site

@@ -84,6 +84,7 @@ lv:
       groups:
         priority: Prioritāte
         kind: Izsaukuma veids
+        origin: No kurienes
         district: Rajons
         outcome: Rezultāts
       periods:
@@ -143,6 +144,10 @@ lv:
       handling: Ilgums, min
       arrival: Līdz ierašanās, min
     line:
+      # EXT-07: a call no dispatcher entered says where it came from.
+      from_system: No pults programmas
+      from_partner: No partnera
+      from_crew: "No mobilās grupas %{car}"
       far_html: Ieradās %{distance} no objekta
       late: Pieņemts pēc atgādinājumiem
       to_arrival: min līdz ierašanās
@@ -151,6 +156,7 @@ lv:
       kept_until: Tiek glabāts līdz %{day}
       confirm_delete: Dzēst šo izsaukumu? Šo darbību nevar atsaukt.
       received: Saņemts
+      origin: No kurienes
       site: Objekts
       car: Automašīna
       to_first_car: "%{count} min, līdz pirmās grupas ierašanās brīdim"
@@ -166,6 +172,8 @@ lv:
     panel_steps:
       received: Saņemts, reģistrēja %{name}
       received_from: Saņemts no automašīnas %{car} Traccar Client
+      received_system: Saņemts no pults programmas
+      received_partner: Saņemts no partnera
       sent_by: "%{car} nosūtīja %{name}"
       sent: "%{car} nosūtīta"
       accepted: Pieņēma %{car} grupa

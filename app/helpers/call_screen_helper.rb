@@ -102,11 +102,21 @@ module CallScreenHelper
 
   def filters_cleared? = chosen.except("sort", "direction").empty?
 
+  # EXT-07: where a call came from, said only when no dispatcher entered it.
+  def call_from_words(call)
+    case call.origin
+    when "system" then t("calls.line.from_system")
+    when "partner" then t("calls.line.from_partner")
+    when "crew" then t("calls.line.from_crew", car: call.raised_by.call_sign)
+    end
+  end
+
   # The choices of a group of Filters by their names.
   def filter_choices(name)
     case name
     when :priority then enum_options(Call, :priority, CallFilter::URGENCY)
     when :kind then call_kinds
+    when :origin then enum_options(Call, :origin)
     when :district then enum_options(GuardedSite, :district)
     when :outcome then enum_options(Call, :outcome)
     end
@@ -176,7 +186,12 @@ module CallScreenHelper
   def received_words(call)
     return t("calls.panel_steps.received", name: call.registered_by.name) if call.registered_by
 
-    t("calls.panel_steps.received_from", car: call.raised_by.call_sign)
+    # BR-24: a call from an external system or a partner has nobody who registered it.
+    case call.origin
+    when "system" then t("calls.panel_steps.received_system")
+    when "partner" then t("calls.panel_steps.received_partner")
+    else t("calls.panel_steps.received_from", car: call.raised_by.call_sign)
+    end
   end
 
   def sent_words(call, car)

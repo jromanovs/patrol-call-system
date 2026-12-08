@@ -74,6 +74,7 @@ en:
       groups:
         priority: Priority
         kind: Kind of call
+        origin: Came from
         district: District
         outcome: Outcome
       periods:
@@ -132,6 +133,10 @@ en:
       handling: Handling, min
       arrival: To arrival, min
     line:
+      # EXT-07: a call no dispatcher entered says where it came from.
+      from_system: From monitoring software
+      from_partner: From a partner
+      from_crew: "From the crew of %{car}"
       far_html: Arrived %{distance} from the site
       late: Accepted after the reminders
       to_arrival: min to arrival
@@ -140,6 +145,7 @@ en:
       kept_until: Kept until %{day}
       confirm_delete: Delete this call? This cannot be undone.
       received: Received
+      origin: Came from
       site: Site
       car: Car
       to_first_car: "%{count} min, to the first car that arrived"
@@ -155,6 +161,8 @@ en:
     panel_steps:
       received: Received, registered by %{name}
       received_from: Received from Traccar Client of %{car}
+      received_system: Received from monitoring software
+      received_partner: Received from a partner
       sent_by: "%{car} sent by %{name}"
       sent: "%{car} sent"
       accepted: Accepted by the crew of %{car}

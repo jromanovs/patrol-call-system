@@ -40,6 +40,9 @@ class Call < ApplicationRecord
                    help_given: 5 }, validate: { allow_nil: true }
   # #178: the outcome the crew reports, of the same names, until the call is closed.
   enum :reported_outcome, outcomes, prefix: :reported, validate: { allow_nil: true }
+  # BR-24: where the call came from, set when it is registered and never changed.
+  enum :origin, { user: 0, system: 1, partner: 2, crew: 3 }, prefix: :from, validate: true
+  attr_readonly :origin
 
   transitions pending: %i[ dispatched cancelled ], dispatched: %i[ accepted on_scene cancelled ],
               accepted: %i[ on_scene cancelled ], on_scene: :closed
@@ -50,7 +53,10 @@ class Call < ApplicationRecord
   broadcasts_refreshes_to ->(_call) { :board }
 
   validates :type, presence: true
-  validates :guarded_site, :registered_by, presence: { message: :required }, if: :at_site?
+  validates :guarded_site, presence: { message: :required }, if: :at_site?
+  # BR-24: an external system or a partner registers a call, not a user.
+  validates :registered_by, presence: { message: :required }, if: -> { at_site? && from_user? }
+  validates :origin, exclusion: { in: %w[ crew ] }, if: :at_site?
   validates :received_at, presence: true
   # UPD-09, UPD-10: what a closing or a cancellation says is kept apart from
   # the description, and may be as long.
