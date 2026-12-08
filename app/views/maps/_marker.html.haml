@@ -24,7 +24,7 @@
         %span{ class: "status-label status-#{call.status.dasherize}" }= enum_name(Call, :status, call.status)
         %span.secondary= t("common.minutes", count: call.waiting_minutes)
       = render "board/arrival", call:
-      %p #{call.summary}, #{call.detail}
+      %p= call_words(call)
       = link_to t(".open_call"), call_path(call) unless Current.user&.crew?
     - else
       %p.secondary= t(".no_call")

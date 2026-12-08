@@ -48,7 +48,7 @@
       %h1#crew-call-title= @call.place
       - if site
         %p.crew-address= site.address.full_address
-        %p.secondary #{site.contract_number} · #{@call.summary}, #{@call.detail}
+        %p.secondary #{site.contract_number} · #{call_words(@call)}
         %dl.crew-details
           %div
             %dt= t(".keyholder")

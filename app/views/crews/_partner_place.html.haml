@@ -5,7 +5,7 @@
 %p= from_partner_words(call)
 - if call.place_detail
   %p.crew-address= call.place_detail
-%p.secondary= [ given["contract_number"], "#{call.summary}, #{call.detail}" ].compact_blank.join(" · ")
+%p.secondary= [ given["contract_number"], call_words(call) ].compact_blank.join(" · ")
 - if given["keyholder_phone"].present? || given["access_notes"].present?
   %dl.crew-details
     - if given["keyholder_phone"].present?
