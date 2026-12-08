@@ -53,7 +53,8 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
       expect(response.parsed_body.at_css("form.filters")).to be_nil
     end
 
-    it "adds a system and shows its key once, a key that works for the API", :aggregate_failures do
+    it "adds a system and shows its key and signing secret once, a key that works for the API (EXT-01, EVT-02)",
+       :aggregate_failures do
       expect { post external_systems_path, params: { external_system: { name: "Demo Monitor" } } }
         .to change(ExternalSystem, :count).by(1)
       system = ExternalSystem.sole
@@ -63,7 +64,8 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
       key = panel.at_css("#external-key").text.strip
       expect(ExternalSystem.find_by_api_key(key)).to eq(system)
       expect(response.headers["Cache-Control"]).to include("no-store")
-      expect(panel.at_css(".key-box").text.squish).to include("New key of Demo Monitor. Copy it now: it is shown once")
+      expect(panel.at_css(".key-box").text.squish)
+        .to include("New key and signing secret of Demo Monitor. Copy them now: they are shown once")
 
       get external_systems_path(system: system.id)
       expect(panel.at_css("#external-key")).to be_nil
@@ -141,12 +143,12 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
       expect(facts).to eq("Calls" => "1 in 7 days, the last at 08.12.2026 16:20", "Key" => "Issued 01.12.2026 09:00, shown once",
                           "Requests" => "At most 60 a minute", "Last request" => "Never",
                           "Events go to" => "Nowhere: the software reads them by GET /api/v1/events",
-                          "Events" => "None yet. Record of the exchange")
+                          "Events" => "1 kept for the software to read. Record of the exchange")
       expect(panel.css(".panel-bar .button").map { |button| button.text.squish })
         .to eq([ "Edit", "Issue a new key", "Make inactive" ])
     end
 
-    it "issues a new key that replaces the old one at once, and says so", :aggregate_failures do
+    it "issues a new key and secret that replace the old ones at once, and says so (EXT-01, EVT-02)", :aggregate_failures do
       system = create(:external_system)
       old = system.issue_api_key
 
@@ -155,7 +157,7 @@ RSpec.describe "External systems (EXT-01, EXT-06)" do
 
       expect(ExternalSystem.find_by_api_key(old)).to be_nil
       expect(ExternalSystem.find_by_api_key(panel.at_css("#external-key").text.strip)).to eq(system)
-      expect(panel.at_css(".key-box").text.squish).to include("The key issued before no longer works.")
+      expect(panel.at_css(".key-box").text.squish).to include("The key and the signing secret issued before no longer work.")
     end
 
     it "says nothing of a key before the first one" do
