@@ -5,6 +5,16 @@
 .call-outs-filters .field {
   flex: 1 1 9rem;
   min-width: 9rem;
+
+  // The partner's name is the longest choice.
+  &:first-child {
+    flex-basis: 16rem;
+  }
+}
+
+// The switch of the direction keeps its three choices on one line.
+.call-outs-filters fieldset.field {
+  flex: 0 0 auto;
 }
 
 .call-outs-summary {
