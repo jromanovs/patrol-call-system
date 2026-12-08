@@ -134,6 +134,7 @@ lv:
               out_of_range: "drīkst būt no 1 līdz 99"
         call:
           active: "Aktīvu izsaukumu nevar dzēst; vispirms atceliet vai slēdziet to"
+          no_partner_place: "Partnera izsaukums nosauc partnera objektu vai satur tā kopiju"
           contract_suspended: "Līgums %{contract} ir apturēts — izsaukumu nevar reģistrēt"
           finished: "Slēgtu vai atceltu izsaukumu nevar mainīt"
           kept: "Izsaukums tiek glabāts līdz %{day}, un to nevar dzēst"

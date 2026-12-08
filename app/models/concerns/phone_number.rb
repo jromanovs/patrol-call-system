@@ -8,9 +8,9 @@ module PhoneNumber
   SEPARATORS = /[\t\n\v\f\r \u00A0()-]/
 
   class_methods do
-    def phone_number(attribute)
+    def phone_number(attribute, **options)
       normalizes attribute, with: ->(phone) { phone.strip.gsub(SEPARATORS, "") }
-      validates attribute, format: { with: /\A\+\d{8,15}\z/, message: :phone }
+      validates attribute, format: { with: /\A\+\d{8,15}\z/, message: :phone }, **options
     end
   end
 end

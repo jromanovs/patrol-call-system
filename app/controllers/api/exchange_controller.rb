@@ -19,11 +19,13 @@ module Api
 
     def create
       return (@again = true) && head(:ok) if taken_before?
-      return answer(:unprocessable_content, "Unknown type of message") unless take(JSON.parse(request.raw_post))
+
+      status = take(JSON.parse(request.raw_post))
+      return answer(status, "The message cannot be taken") unless status == :ok
 
       @partner.taken_with(@which)
       head :ok
-    rescue JSON::ParserError, ActiveRecord::RecordInvalid
+    rescue JSON::ParserError, ActiveRecord::RecordInvalid, CallStep::Refused
       answer(:unprocessable_content, "The message cannot be taken")
     end
 
@@ -52,14 +54,25 @@ module Api
 
     def taken_before? = @partner.exchange_records.exists?(message_id: request.headers["webhook-id"])
 
-    # PRT-04, PRT-07, PRT-09: what each kind of message changes.
+    # PRT-04, PRT-07, PRT-09, HND-09: what each kind of message changes, and
+    # the answer to it.
     def take(message)
       @type = message["type"]
       data = message["data"].to_h
       case @type
+      when "partner.rules", "site.shared", "site.withdrawn" then take_site_or_rules(data) && :ok
+      when "handover.offered" then HandoverMessage.receive(@partner, data)
+      when "handover.withdrawn" then HandoverMessage.withdrawn(@partner, data)
+      when *Handover::STEPS then HandoverMessage.step(@partner, @type, data)
+      else :unprocessable_content
+      end
+    end
+
+    def take_site_or_rules(data)
+      case @type
       when "partner.rules" then @partner.update!(their_rules: data.slice(*Partner::RULES))
       when "site.shared" then PartnerSite.receive(@partner, data)
-      when "site.withdrawn" then @partner.partner_sites.find_by(site_ref: data["site_ref"].to_s)&.update!(active: false) || true
+      else @partner.partner_sites.find_by(site_ref: data["site_ref"].to_s)&.update!(active: false) || true
       end
     end
 

@@ -44,7 +44,7 @@ class OutboundEvent < ApplicationRecord
     now = Time.current
     status = post(now)
     recipient.exchange_records.create!(direction: :sent, kind:, status:, reference:, at: Time.current)
-    settle(status&.between?(200, 299), now)
+    settle(status, now)
     OutboundEventJob.set(wait_until: next_attempt_at).perform_later(self) if next_attempt_at
   end
 
@@ -59,12 +59,18 @@ class OutboundEvent < ApplicationRecord
     Webhook.post(partner.message_url, Webhook.headers(partner.outbound_secret, "evt_#{id}", now, text, key: partner.outbound_key), text)
   end
 
-  # EVT-03: taken, sent again after its wait, or given up after the last.
-  def settle(taken, now)
-    wait = WAITS[attempts] unless taken
+  # EVT-03: taken, sent again after its wait, or given up after the last; a
+  # message a partner refused is not sent again (HND-04). A handover never
+  # taken has failed (HND-13).
+  def settle(status, now)
+    taken = status&.between?(200, 299)
+    wait = WAITS[attempts] unless taken || refused?(status)
     update!(attempts: attempts + 1, delivered_at: (now if taken), next_attempt_at: wait && now + wait,
             failed_at: (now unless taken || wait))
+    partner.handovers.sent.find_by(number: body["number"])&.fail! if failed_at && kind == "handover.offered"
   end
+
+  def refused?(status) = partner.present? && status.to_i.between?(400, 499) && [ 408, 429 ].exclude?(status)
 
   def sendable?
     return false if delivered_at || failed_at

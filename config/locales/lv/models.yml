@@ -33,6 +33,9 @@ lv:
       it_requires:
         requires_arrival_position: "Tas prasa atrašanās vietu ierodoties; mūsu noteikumi vietas neatgriež"
         requires_photo: "Tas prasa fotoattēlu; mūsu noteikumi fotoattēlus neatgriež"
+    handover:
+      on_site: "Ekipāža ir objektā: izbraukumu nevar atsaukt"
+      no_reason: "Norādiet, kāpēc izsaukums tiek atteikts"
     guarded_site:
       kept_by_calls:
         zero: Objektu nevar dzēst, jo tam ir %{count} izsaukumu; tā vietā apturiet līgumu

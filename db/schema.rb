@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_092050) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -121,11 +121,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
     t.integer "origin", default: 0, null: false
     t.bigint "external_system_id"
     t.string "external_id", limit: 100
+    t.bigint "partner_site_id"
+    t.jsonb "site_copy"
     t.index ["acknowledged_by_id"], name: "index_calls_on_acknowledged_by_id"
     t.index ["closed_by_id"], name: "index_calls_on_closed_by_id"
     t.index ["dispatched_by_id"], name: "index_calls_on_dispatched_by_id"
     t.index ["external_system_id", "external_id"], name: "index_calls_on_external_system_id_and_external_id", unique: true
     t.index ["guarded_site_id"], name: "index_calls_on_guarded_site_id"
+    t.index ["partner_site_id"], name: "index_calls_on_partner_site_id"
     t.index ["patrol_car_id"], name: "index_calls_on_active_patrol_car", unique: true, where: "((status = ANY (ARRAY[1, 2, 5])) AND (reported_at IS NULL))"
     t.index ["patrol_car_id"], name: "index_calls_on_patrol_car_id"
     t.index ["raised_by_id"], name: "index_calls_on_active_raised_by", unique: true, where: "(status = ANY (ARRAY[0, 1, 2, 5]))"
@@ -135,7 +138,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
     t.check_constraint "(type::text = 'SosCall'::text) = (origin = 3)", name: "calls_origin"
     t.check_constraint "origin = 1 AND external_system_id IS NOT NULL AND external_id IS NOT NULL OR origin <> 1 AND external_system_id IS NULL AND external_id IS NULL", name: "calls_external"
     t.check_constraint "type::text <> 'SosCall'::text OR raised_by_id IS NOT NULL AND signals IS NOT NULL AND signalled_at IS NOT NULL AND (latitude IS NULL) = (longitude IS NULL)", name: "calls_sos_place"
-    t.check_constraint "type::text = 'SosCall'::text OR guarded_site_id IS NOT NULL AND (registered_by_id IS NOT NULL OR origin <> 0)", name: "calls_site"
+    t.check_constraint "type::text = 'SosCall'::text OR origin = 2 AND guarded_site_id IS NULL AND (partner_site_id IS NOT NULL OR site_copy IS NOT NULL) OR guarded_site_id IS NOT NULL AND (registered_by_id IS NOT NULL OR origin <> 0)", name: "calls_site"
   end
 
   create_table "car_positions", force: :cascade do |t|
@@ -200,6 +203,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
     t.index "lower((number)::text)", name: "index_guarded_sites_on_lower_number", unique: true
     t.index "lower((site_ref)::text)", name: "index_guarded_sites_on_lower_site_ref", unique: true
     t.index ["address_id"], name: "index_guarded_sites_on_address_id"
+  end
+
+  create_table "handovers", force: :cascade do |t|
+    t.string "number", null: false
+    t.bigint "call_id", null: false
+    t.bigint "partner_id", null: false
+    t.integer "direction", null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "parent_id"
+    t.datetime "offered_at", null: false
+    t.datetime "accepted_at"
+    t.datetime "dispatched_at"
+    t.datetime "crew_accepted_at"
+    t.datetime "arrived_at"
+    t.datetime "completed_at"
+    t.datetime "ended_at"
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["call_id"], name: "index_handovers_on_call_id"
+    t.index ["number", "direction"], name: "index_handovers_on_number_and_direction", unique: true
+    t.index ["parent_id"], name: "index_handovers_on_parent_id"
+    t.index ["partner_id"], name: "index_handovers_on_partner_id"
   end
 
   create_table "outbound_events", force: :cascade do |t|
@@ -416,6 +442,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
   add_foreign_key "call_photos", "users"
   add_foreign_key "calls", "external_systems"
   add_foreign_key "calls", "guarded_sites"
+  add_foreign_key "calls", "partner_sites"
   add_foreign_key "calls", "patrol_cars"
   add_foreign_key "calls", "patrol_cars", column: "raised_by_id"
   add_foreign_key "calls", "users", column: "acknowledged_by_id"
@@ -427,6 +454,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_083223) do
   add_foreign_key "exchange_records", "external_systems"
   add_foreign_key "exchange_records", "partners"
   add_foreign_key "guarded_sites", "addresses"
+  add_foreign_key "handovers", "calls"
+  add_foreign_key "handovers", "handovers", column: "parent_id", on_delete: :nullify
+  add_foreign_key "handovers", "partners"
   add_foreign_key "outbound_events", "external_systems"
   add_foreign_key "outbound_events", "partners"
   add_foreign_key "partner_sites", "partners"
