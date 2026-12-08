@@ -88,11 +88,26 @@ RSpec.describe "The screen of calls" do
     first("tr.call-line a.call-link").click
     expect(page).to have_css("#call-panel h2")
 
-    lines = page.evaluate_script(<<~JS)
-      [ ".call-panel-place", ".call-panel-what" ].map((selector) => document.querySelector(selector))
-        .map((line) => line.offsetHeight / parseFloat(getComputedStyle(line).lineHeight))
-    JS
-    expect(lines).to eq([ 1, 1 ])
+    expect(spare_lines(".call-panel-place", ".call-panel-what")).to eq([ 0, 0 ])
     expect(find("#call-panel").find_link("Dispatch").evaluate_script("this.offsetHeight")).to be <= 44
+  end
+
+  # How many lines higher each part is than the lines its text takes: the
+  # number of lines depends on the fonts of the machine, a stretched part does not.
+  def spare_lines(*selectors)
+    page.evaluate_script(<<~JS)
+      #{selectors.to_json}.map((selector) => document.querySelector(selector)).map((part) => {
+        const height = parseFloat(getComputedStyle(part).lineHeight)
+        const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT)
+        const tops = []
+        while (texts.nextNode()) {
+          const range = document.createRange()
+          range.selectNodeContents(texts.currentNode)
+          tops.push(...[ ...range.getClientRects() ].filter((box) => box.width > 0).map((box) => box.top))
+        }
+        const lines = tops.toSorted((a, b) => a - b).filter((top, index, all) => index === 0 || top - all[index - 1] > height / 2)
+        return Math.round((part.offsetHeight / height - lines.length) * 100) / 100
+      })
+    JS
   end
 end
