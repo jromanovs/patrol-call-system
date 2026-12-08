@@ -70,7 +70,7 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `PatrolCar` — Patrol car with its crew. Own attributes: 10.
 - `Address` — Building or land address from the State Address Register. Own attributes: 7.
 - `User` — Person who signs in and works with the system. Own attributes: 11.
-- `Call` — **Abstract** base for any call to the centre. Own attributes: 18.
+- `Call` — **Abstract** base for any call to the centre. Own attributes: 20.
   - `AlarmCall` — Call raised by the site's alarm system, **inherits** `Call`. Own attributes: 2.
   - `ClientCall` — Call made by the client by phone, **inherits** `Call`. Own attributes: 2.
   - `SosCall` — Call raised by a crew that asks for help, **inherits** `Call`. Own attributes: 9.
@@ -82,10 +82,11 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 7.
 - `OutboundEvent` — A message the system sends to an external system or a partner. Own attributes: 8.
 - `ExchangeRecord` — One request of the exchange with an external system or a partner, received or sent. Own attributes: 8.
+- `Handover` — One call handed over to one partner, or taken from one. Own attributes: 14.
 - `Partner` — Another security company the installation exchanges calls with, in an installation of its own. Own attributes: 26.
 - `PartnerSite` — A site of a partner, kept apart from the installation's own sites. Own attributes: 8.
 
-Together: 17 object types stored in 17 database tables, 20 classes and 165 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 18 object types stored in 18 database tables, 21 classes and 181 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -240,6 +241,16 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 - `active` — boolean, required. Default `true`; `false` once the partner takes the site off its list.
 - `received_at` — datetime, required. When the partner last sent the site.
 
+`Handover` — one call handed over to one partner, or taken from one (HND-01, HND-03):
+
+- `number` — string, required. Unique. A random identifier both installations use for the handover.
+- `call` — reference → `Call`, required. `partner` — reference → `Partner`, required.
+- `direction` — enum `HandoverDirection`, required.
+- `status` — enum `HandoverStatus`, required. Default `offered`. See 2.10.
+- `parent` — reference → `Handover`, optional. The handover a call taken from a partner came with, when it is handed over further (HND-14).
+- `offered_at`, `accepted_at`, `dispatched_at`, `crew_accepted_at`, `arrived_at`, `completed_at`, `ended_at` — datetimes. The last is the time of a refusal, a withdrawal, a recall or a failure.
+- `reason` — text, optional. Up to 1000 characters. Why it was refused, withdrawn or recalled.
+
 `PushSubscription` — a technical record of one phone that receives the crew's notices (CRW-04), belonging to the crew's sign-in on that phone (`Session`): the address its push service gave it, the two keys that encrypt a notice for it, and the language of the crew screen that last sent it (USR-10). Deleted when the crew turns the notices off on that phone or signs out on it, or when the push service no longer knows the phone.
 
 ### 2.6 `Call` (abstract) and its subclasses
@@ -248,7 +259,7 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 
 Common attributes of `Call`:
 
-- `guarded_site` — reference → `GuardedSite`, required; an `SosCall` has none (BR-21). The site's contract must be `active` when the call is registered (BR-1).
+- `guarded_site` — reference → `GuardedSite`, required; an `SosCall` has none (BR-21), nor has a call taken from a partner (BR-1). The site's contract must be `active` when the call is registered (BR-1).
 - `patrol_car` — reference → `PatrolCar`, optional. Set when a car is dispatched.
 - `priority` — enum `Priority`, required. The default depends on the subclass (BR-2). The dispatcher may change it.
 - `status` — enum `CallStatus`, required. Default `pending`. Changes only through the operations in 2.10.
@@ -264,6 +275,7 @@ Common attributes of `Call`:
 - `registered_by` — reference → `User`; required for a call of the origin `user`, empty for one of the origin `system` or `partner` and for an `SosCall` sent by Traccar Client (BR-21). Filled automatically with the signed-in user when the call is registered.
 - `dispatched_by` — reference → `User`, optional. Filled automatically with the signed-in user at dispatch.
 - `origin` — enum `CallOrigin`, required. Where the call came from; set when it is registered and never changed (BR-24).
+- `partner_site` — reference → `PartnerSite`, optional; `site_copy` — JSON, optional. A call taken from a partner has one of the two in place of a site of ours: the site of the partner's list, or the data of the site as the handover gave it (HND-03). Its `latitude` and `longitude` are those of the partner's site, so that the nearest free car is offered as for any call.
 - `external_system` — reference → `ExternalSystem`; required for a call of the origin `system`, empty for any other. The system whose key registered the call (EXT-02).
 - `external_id` — string, 1–100 characters; required for a call of the origin `system`, empty for any other. The number of the alarm in that system, unique for one system (BR-25). Example: `A-2026-000417`.
 
@@ -334,6 +346,8 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - **`Theme`** — system, light, dark (the first follows the device)
 - **`Closer`** — dispatcher, crew
 - **`ExchangeDirection`** — received, sent
+- **`HandoverDirection`** — sent, received (we hand the call over, or we took it)
+- **`HandoverStatus`** — offered, accepted, rejected, withdrawn, recalled, on_scene, completed, failed
 - **`Cooperation`** — site_list, on_occurrence (the partner gets a list of our sites, or any site call by call)
 - **`SharedField`** — zone, site_name, site_number, access_notes, keyholder_phone, site_files, description_and_caller, client_name, contract_number, company_and_dispatcher
 - **`ReturnedField`** — call_sign, crew_note, step_positions, track, photos, crew_names, forwarded_to
@@ -364,6 +378,9 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `Partner` — `SiteShare` — `GuardedSite` (`0..* — 0..*`): The sites on the list given to a partner (PRT-07).
 - `Partner` — `PartnerSite` (`1 — 0..*`): The sites a partner gave us (PRT-07).
 - `Partner` — `OutboundEvent`, `ExchangeRecord` (`1 — 0..*`): What is sent to a partner and the record of the exchange with it.
+- `Call` — `Handover` — `Partner` (`0..* — 0..*`): A call is handed over to one or several partners, or was taken from one (HND-01, HND-03).
+- `Handover` — `Handover` as the parent (`0..1 — 0..*`): A call taken from a partner and handed over further keeps where it came from (HND-14).
+- `PartnerSite` — `Call` (`0..1 — 0..*`): A call taken from a partner by site list names the partner's site.
 - `ExternalSystem` — `Call` (`0..1 — 0..*`): A call of the origin `system` records the external system that registered it (EXT-02).
 - `ExternalSystem` — `OutboundEvent` (`1 — 0..*`): A system has the events sent to it, or kept for it to read (EVT-01, EVT-05).
 - `ExternalSystem` — `ExchangeRecord` (`1 — 0..*`): A system has the record of its exchange (EVT-06).
@@ -500,6 +517,17 @@ erDiagram
         boolean active
         datetime received_at
     }
+    HANDOVER {
+        string number UK
+        bigint call_id FK
+        bigint partner_id FK
+        enum direction
+        enum status
+        bigint parent_id FK "nullable"
+        datetime offered_at
+        datetime ended_at "nullable"
+        text reason "nullable"
+    }
     PARTNER {
         string name UK
         string registration_number UK
@@ -585,7 +613,7 @@ erDiagram
 
 ### 2.9 Business rules
 
-- **BR-1** — A call can be registered only for a site whose contract is `active`
+- **BR-1** — A call can be registered only for a site whose contract is `active`. A call taken from a partner has no site of ours: it names a site of the partner's list or carries a copy of the site's data
 - **BR-2** — Default priority. For an `AlarmCall`: panic or fire → critical, intrusion → high, tamper → normal, power_failure → low. For a `ClientCall`: normal. An `SosCall` is critical
 - **BR-3** — Only a car with status `available` can be dispatched
 - **BR-4** — A car has at most one active call at a time. A call is active while its status is `pending`, `dispatched`, `accepted` or `on_scene`. A car that is a further car of a call (BR-22) is busy with that call the same way
@@ -598,7 +626,7 @@ erDiagram
 - **BR-11** — Only an address with status `existing` can be chosen for a site
 - **BR-12** — A register update never removes an address that a site uses. If the register marks it `deleted` or `erroneous`, the site keeps it and the site page shows a warning
 - **BR-13** — Every page and every API request needs a signed-in, active user. Only the sign-in page, the app manifest, the Home Screen icon, the service worker that shows the crew's notices and the address that receives Traccar Client (API-11) are open to everyone; the manifest, the icon and the service worker hold no data, and the receiver gives none. A page knows the user by the browser session, an API request by the user's personal API key (USR-04). A request may also carry the key of an active external system: that key registers calls, reads the calls it registered and reads its events, nothing else (EXT-02 … EXT-05, EVT-05). A session ends at sign-out, when the user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08); only the session that changed the user's own password stays. An API key stops working when a new one is issued (USR-04), when its user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08)
-- **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09), manage external systems and partners (EXT-01, EXT-06, PRT-01 … PRT-09) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
+- **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel, hand over to a partner, withdraw a handover, accept or refuse a call a partner hands over) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09), manage external systems and partners (EXT-01, EXT-06, PRT-01 … PRT-09) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
 - **BR-15** — There is no self-registration. Sign-in with Google succeeds only for an existing active user whose e-mail address equals the verified Google address; the first such sign-in stores `google_uid`, and afterwards only that Google account signs the user in. A change of the user's e-mail address clears `google_uid` in the same save: the Google account of the new address is stored at its first sign-in, and the one of the old address is refused
 - **BR-16** — The password form needs a solved ALTCHA check; the server verifies the solution before it checks the password. More than 10 sign-in attempts from one address within 3 minutes are refused, and so are more than 10 attempts of a user to change their password and more than 10 presses of _Take from Gravatar_; all are counted in the cache all server processes share
 - **BR-17** — A user who registered or dispatched a call, acknowledged a crew's SOS or sent a further car cannot be deleted while those calls exist. The administrator makes the user inactive instead
@@ -606,11 +634,14 @@ erDiagram
 - **BR-19** — A photo of a call is a record of the service, like a position (BR-18). The crew of the call's car takes it while the car is on site, also from the closing dialog (CRW-10); it is kept with its call and deleted with it, also by the clean-up (DEL-07). Every signed-in user but the crew sees the photos on the call page; the crew sees those of its car's active call on its screen. The system sends a photo only to such a user, never at an open address (BR-13). A crew user whose photos calls keep cannot be deleted; the administrator makes the user inactive instead
 - **BR-20** — A car's position comes only from the source the administrator chose for that car: none (the car is not tracked), Traccar Client with the car's own identifier, or the crew's phone through the crew screen; a position from any other source is not kept, and each kept one records its source. An identifier is long and random, shown once when issued and kept only as its digest; a new one replaces the old at once. The application's log shows it masked among the parameters of a position; sent in a query, it stays in the logged address (API-11). Positions are records of the service: kept for the period the administrator sets, 24 months unless changed and never less than 3, counted from the day a position came whatever the phone's clock said, and deleted once a night when older than it (TRK-05); a car is not deleted while its positions are kept (BR-9); the main map shows each car at its last position of the last 30 days
 - **BR-21** — A crew that asks for help raises a call of its own kind, a crew's SOS: it has no site, only the car that raised it and the place its signal came from. It is raised by _Send SOS_ of Traccar Client with the car's identifier, whatever the car's position source, and only with a place on the earth; or by the SOS button of the crew screen, which is guarded against a press by mistake and sends also when the phone gives no position. The crew sees on its screen, without any sound, what became of its SOS, and cannot cancel it. A car has one active SOS at a time: a further signal gives that call its new place and time, counts the signals, and makes it to be acknowledged again. The call is critical at any time, and comes first on the board: its form tells the priority and offers no other. Dispatchers are told of it on every page until one of them acknowledges it or sends a car; who did and when is kept. The car that asks is never sent to its own call
-- **BR-22** — A call that has its car can take further cars, of any kind of call. The call's own car leads: only its crew or the dispatcher closes the call. A further car has its own steps — sent, accepted, arrived — and does not close the call; it is free again when the dispatcher releases it, or when the call is closed or cancelled. The car that asked for help by an SOS is never sent to its own call
+- **BR-22** — A call that has its car can take further cars, of any kind of call. A handover is not a further car: a call can be handed over whether it has a car or not. The call's own car leads: only its crew or the dispatcher closes the call. A further car has its own steps — sent, accepted, arrived — and does not close the call; it is free again when the dispatcher releases it, or when the call is closed or cancelled. The car that asked for help by an SOS is never sent to its own call
 - **BR-23** — A finished call is kept for the period the administrator sets, 24 months unless changed and never less than 3, counted in calendar months from the day it was received, in Riga time (DEL-09). While it is kept it cannot be deleted — not from its page, not by criteria, not through the API — and its page tells a user who may delete calls until which day it is kept. A refusal touches nothing of the call. Nothing deletes a call by itself: the period only allows a deletion by hand
 - **BR-24** — Every call has an origin: a dispatcher (`user`), an external system (`system`), a partner (`partner`) or a crew's SOS (`crew`), set when the call is registered and never changed. The call page, the list of calls, its filter and the API show it
 - **BR-25** — A second request of an external system with the `external_id` of a call it registered registers nothing: the answer gives that call
 - **BR-27** — What is given to a partner with a call or a site of its list, and what is returned about a call taken from it, is set for each partner (PRT-03, PRT-04). Always given: the address and coordinates, and the number of the site at the giver as the reference the other installation matches the site by; its people see that number only when `site_number` is on. Everything else only when the rule of that partner says so; a new partner has every rule off. The position of a car outside a call is never given
+- **BR-26** — The choice is the dispatcher's. For any active call, the installation's own or one taken from a partner, the dispatcher may send an own car, hand the call over to one or several partners, or both. A call taken from a partner may be handed over further; each handover knows the one it was made from. The system refuses no handover for a reason of contract
+- **BR-28** — A handover is withdrawn only before the contractor's crew is on site: before the contractor sent a car it becomes `withdrawn`, after that `recalled`. Once the arrival is told the handover cannot be withdrawn. Cancelling a call withdraws its handovers that can still be withdrawn
+- **BR-31** — A call without an own car follows its handovers: it is `dispatched` when a contractor first tells a car sent, `accepted` when a crew accepts, `on_scene` when a crew arrives. When no handover that can still be carried out remains and the call has no car, it waits again (`pending`)
 - **BR-32** — Sites of a partner are kept apart from the installation's own sites and are never offered for a call of the origin `user` or `system`. With the cooperation `site_list` they are kept while the partner is active and deleted `sites_kept_months` after it is made inactive
 - **BR-33** — More than 60 requests within a minute with one key of an external system or a partner are answered `429`
 
@@ -629,6 +660,23 @@ stateDiagram-v2
     accepted --> cancelled : cancel
     closed --> [*]
     cancelled --> [*]
+```
+
+`dispatched`, `accepted` and `on_scene` are also reached through a handover (BR-31), and a call without a car whose handovers all ended returns to `pending`.
+
+Life of a handover:
+
+```mermaid
+stateDiagram-v2
+    [*] --> offered : hand over
+    offered --> accepted : contractor accepts or sends a car
+    offered --> rejected : contractor refuses
+    offered --> withdrawn : principal withdraws
+    offered --> failed : not delivered
+    accepted --> withdrawn : principal withdraws, no car sent
+    accepted --> recalled : principal withdraws, car sent
+    accepted --> on_scene : crew arrives
+    on_scene --> completed : contractor closes
 ```
 
 **Acceptance time** is `accepted_at − dispatched_at`: how long the crew took to accept the call.
@@ -1053,6 +1101,39 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 - **EVT-04** The same message twice
   - Input data: A message of a partner with a `webhook-id` taken before
   - Expected result: `200`; nothing is done a second time
+
+### 3.13 Handover
+
+- **HND-01** Hand a call over
+  - Input data: An active call and a partner, chosen from _Hand over to a partner_ on the board or in the panel of the call. The list offers the active partners whose exchange works and to whom the site may be given: it is on the partner's list, or the partner takes any site by occurrence and its city is among the partner's cities or they are none; each says why it is offered
+  - Expected result: A handover `offered` is saved and sent as `handover.offered` with what BR-27 gives. The call page and the board show it with the partner's name. The call keeps its status (BR-31)
+- **HND-02** Hand over to several partners, with or without an own car
+  - Input data: A call that has a car, has none, or already has a handover
+  - Expected result: Each handover is saved with its own status (BR-26); a partner that holds a live handover of the call is not offered again
+- **HND-03** A call arrives from a partner
+  - Input data: `handover.offered` of a partner whose `accepts_calls` is on
+  - Expected result: A call of the origin `partner`, `pending`, with the handover `received` `offered`; it appears on every open board, saying which partner it is from and the number of its site there. By site list it names the `PartnerSite`; by occurrence it carries the copy of the site
+- **HND-04** A call from a partner _(neg)_
+  - Input data: `accepts_calls` off; by site list, a site the partner never gave; a handover number taken before
+  - Expected result: `403`; `422`; `200` and nothing more. A message to a partner answered `4xx` other than `408` and `429` is not sent again: the handover becomes `failed` at once
+- **HND-05** Accept or refuse
+  - Input data: The contractor's dispatcher presses _Accept_, or _Refuse_ with a reason, on the board or in the panel of the call
+  - Expected result: `accepted`, or `rejected` and the call cancelled with that reason; the principal is told by `handover.accepted` or `handover.rejected`. Dispatching a car to the call accepts it as well, and tells `handover.dispatched`; the crew's acceptance, arrival and closing tell `handover.crew_accepted`, `handover.arrived` and `handover.completed`
+- **HND-07** Withdraw a handover
+  - Input data: The principal's dispatcher presses _Withdraw_ with a reason
+  - Expected result: `withdrawn` before the contractor sent a car, `recalled` after (BR-28); the partner is told by `handover.withdrawn`, and its call is cancelled with the reason and its car is free
+- **HND-08** Withdraw after the arrival _(neg)_
+  - Input data: _Withdraw_ for a handover `on_scene` or `completed`
+  - Expected result: Refused: "The crew is on site: the call-out cannot be withdrawn"
+- **HND-09** The messages of a handover
+  - Input data: Messages of PRT-05 between the two installations
+  - Expected result: The principal sends `handover.offered` and `handover.withdrawn`; the contractor sends `handover.accepted`, `handover.rejected`, `handover.dispatched`, `handover.crew_accepted`, `handover.arrived` and `handover.completed`, each naming the handover by its number. A message about a handover the receiver does not hold, or in an order its statuses do not allow, gets `422`
+- **HND-13** A handover that cannot be delivered
+  - Input data: The partner's installation does not take `handover.offered` for the whole schedule of EVT-03, or refuses it (HND-04)
+  - Expected result: `failed`; the dispatcher sees it at the call, which waits again if it has no car (BR-31)
+- **HND-14** Hand over further
+  - Input data: A call taken from a partner, and another partner
+  - Expected result: A handover with the one it came with as its parent
 
 ---
 
