@@ -28,3 +28,13 @@ FactoryBot.define do
     received_at { Time.current }
   end
 end
+
+FactoryBot.define do
+  # HND-01: a call handed over to a partner.
+  factory :handover do
+    call factory: :alarm_call
+    partner
+    direction { :sent }
+    offered_at { Time.current }
+  end
+end
