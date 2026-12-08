@@ -149,6 +149,7 @@ ru:
               in_future: "не может быть в будущем"
         call_photo:
           not_a_photo: "Фотография должна быть изображением JPEG, PNG или WebP размером не более 5 МБ"
+          one_source: "Фотография приходит от пользователя экипажа или с передачей"
         partner:
           attributes:
             registration_number:

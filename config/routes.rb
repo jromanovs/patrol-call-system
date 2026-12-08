@@ -44,6 +44,7 @@ Rails.application.routes.draw do
     # answer to one a partner handed over.
     resources :handovers, only: %i[ new create ] do
       resource :withdrawal, only: %i[ new create ], controller: "handover_withdrawals"
+      resource :result, only: :update, controller: "handover_results"
     end
     resource :handover_acceptance, only: :create
     resource :handover_refusal, only: %i[ new create ]
@@ -124,7 +125,8 @@ Rails.application.routes.draw do
   resource :language, path: "profile/language", only: :update
 
   # PRT-05: the address where the installation of a partner sends its messages.
-  post "exchange/v1/messages" => "api/exchange#create", as: :exchange_messages
+  post "exchange/v1/messages" => "api/exchange#create"
+  get "exchange/v1/handovers/:number" => "api/exchange#show", as: :exchange_handover, as: :exchange_messages
 
   # 4.2: the API, with the personal API key of the user (BR-13).
   namespace :api do

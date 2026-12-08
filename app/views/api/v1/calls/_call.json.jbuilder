@@ -39,6 +39,17 @@ json.signals call.signals
 json.signalled_at call.signalled_at&.iso8601
 json.acknowledged_at call.acknowledged_at&.iso8601
 json.acknowledged_by call.acknowledged_by&.name
+# HND-01, BR-29: the handovers of the call, each with the times of its steps
+# and the result of each side.
+json.handovers call.handovers.sort_by(&:offered_at) do |handover|
+  json.call(handover, :number)
+  json.partner handover.partner.name
+  json.call(handover, :direction, :status)
+  %i[ offered_at accepted_at dispatched_at crew_accepted_at arrived_at completed_at ended_at ].each do |step|
+    json.set! step, handover.public_send(step)&.iso8601
+  end
+  json.call(handover, :result, :partner_result)
+end
 # BR-22: the further cars sent to the call, each with the times of its steps.
 json.backups call.backups.sort_by(&:sent_at) do |backup|
   json.car { json.call(backup.patrol_car, :id, :call_sign) }

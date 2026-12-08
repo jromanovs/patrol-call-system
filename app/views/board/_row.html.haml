@@ -34,6 +34,11 @@
           %span.call-row-alarm
             = outline_icon("exclamation-triangle", 18)
             = t(".reminders_stopped")
+        -# HND-12: a period of a partner that has passed, in the row as it is folded.
+        - call.handovers.sent.live.includes(:partner).filter_map(&:overdue).each do |overdue|
+          %span.call-row-warning
+            = outline_icon("exclamation-triangle", 18)
+            = overdue
         - if sos && call.acknowledged_at.nil?
           %span.sos-waits= t("board.facts.not_acknowledged")
         = outline_icon("chevron-down", 20, class: "chevron")

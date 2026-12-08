@@ -9,7 +9,7 @@ class HandoversController < CallStepsController
     partner = Partner.offered_for(@call).map(&:first).find { |each| each.id.to_s == params[:partner_id].to_s }
     return back_from_step(alert: t(".not_offered")) unless partner
 
-    Handover.offer(@call, partner)
+    Handover.offer(@call, partner, by: Current.user)
     back_from_step(notice: t(".handed", partner: partner.name))
   end
 end

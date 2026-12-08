@@ -55,6 +55,7 @@ lv:
       close: Slēgt
       cancel: Atcelt
       send_another: Nosūtīt vēl vienu grupu
+      own_car: "Sava grupa"
       release: Atbrīvot
     # #179: the screen of calls, its list and its summary.
     index:
@@ -184,6 +185,17 @@ lv:
       closed_by: "Slēdza %{name}: %{outcome}"
       closed: "Slēgts: %{outcome}"
       cancelled_by: Atcēla %{name}
+      handed_over: "Nodots partnerim %{partner}"
+      handed_over_by: "Nodots partnerim %{partner}, nodeva %{name}"
+      partner_accepted: "Pieņēma %{partner}"
+      partner_sent: "%{partner} nosūtīja %{car}"
+      partner_sent_car: "%{partner} nosūtīja grupu"
+      arrived_from: "Ieradās %{metres} m no objekta"
+      partner_closed: "Slēdza %{partner}"
+      partner_rejected: "Atteica %{partner}"
+      partner_withdrawn: "Nodošana partnerim %{partner} atsaukta"
+      partner_recalled: "Partnera %{partner} grupa atsaukta"
+      partner_failed: "Nav piegādāts partnerim %{partner}"
       cancelled: Atcelts
     summary:
       calls: Izsaukumi

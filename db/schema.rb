@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_092050) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_101519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -76,9 +76,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_092050) do
     t.bigint "call_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
+    t.bigint "handover_id"
     t.index ["call_id"], name: "index_call_photos_on_call_id"
+    t.index ["handover_id"], name: "index_call_photos_on_handover_id"
     t.index ["user_id"], name: "index_call_photos_on_user_id"
+    t.check_constraint "(user_id IS NULL) <> (handover_id IS NULL)", name: "call_photos_one_source"
   end
 
   create_table "calls", force: :cascade do |t|
@@ -222,10 +225,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_092050) do
     t.text "reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "sent_by_id"
+    t.string "call_sign"
+    t.string "crew_names"
+    t.string "forwarded_to"
+    t.integer "contractor_outcome"
+    t.integer "result"
+    t.integer "partner_result"
+    t.text "contractor_note"
+    t.jsonb "arrival_position"
+    t.jsonb "closing_position"
+    t.jsonb "track"
     t.index ["call_id"], name: "index_handovers_on_call_id"
     t.index ["number", "direction"], name: "index_handovers_on_number_and_direction", unique: true
     t.index ["parent_id"], name: "index_handovers_on_parent_id"
     t.index ["partner_id"], name: "index_handovers_on_partner_id"
+    t.index ["sent_by_id"], name: "index_handovers_on_sent_by_id"
   end
 
   create_table "outbound_events", force: :cascade do |t|
@@ -439,6 +454,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_092050) do
   add_foreign_key "backups", "patrol_cars"
   add_foreign_key "backups", "users", column: "sent_by_id"
   add_foreign_key "call_photos", "calls"
+  add_foreign_key "call_photos", "handovers"
   add_foreign_key "call_photos", "users"
   add_foreign_key "calls", "external_systems"
   add_foreign_key "calls", "guarded_sites"
@@ -457,6 +473,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_092050) do
   add_foreign_key "handovers", "calls"
   add_foreign_key "handovers", "handovers", column: "parent_id", on_delete: :nullify
   add_foreign_key "handovers", "partners"
+  add_foreign_key "handovers", "users", column: "sent_by_id"
   add_foreign_key "outbound_events", "external_systems"
   add_foreign_key "outbound_events", "partners"
   add_foreign_key "partner_sites", "partners"

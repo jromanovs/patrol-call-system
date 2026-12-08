@@ -16,6 +16,10 @@ en:
       submit: "Withdraw"
     create:
       withdrawn: "Handover to %{partner} withdrawn"
+  handover_results:
+    update:
+      marked: "Result of the call-out of %{partner} saved"
+      not_marked: "Choose the result of the call-out"
   handover_acceptances:
     create:
       accepted: "Call of %{partner} accepted"
@@ -37,3 +41,6 @@ en:
       refuse: "Refuse"
       from: "From %{partner}"
       from_with_site: "From %{partner}, its site %{site}"
+      for_us: "For us"
+      save: "Save"
+      partner_says: "Partner says: %{result}"

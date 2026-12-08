@@ -40,6 +40,14 @@ lv:
     handover:
       on_site: "Ekipāža ir objektā: izbraukumu nevar atsaukt"
       no_reason: "Norādiet, kāpēc izsaukums tiek atteikts"
+      overdue:
+        accept: "Nav pieņemts %{minutes} min laikā"
+        arrive: "Nav ieradies %{minutes} min laikā"
+        complete: "Nav pabeigts %{minutes} min laikā"
+      missing:
+        arrival_position: "ierašanās vietu"
+        photo: "fotoattēlu"
+        sentence: "%{partner} prasa %{missing}"
     guarded_site:
       kept_by_calls:
         zero: Objektu nevar dzēst, jo tam ir %{count} izsaukumu; tā vietā apturiet līgumu

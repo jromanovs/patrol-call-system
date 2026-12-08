@@ -16,6 +16,10 @@ lv:
       submit: "Atsaukt"
     create:
       withdrawn: "Nodošana partnerim %{partner} atsaukta"
+  handover_results:
+    update:
+      marked: "Partnera %{partner} izbraukuma rezultāts saglabāts"
+      not_marked: "Izvēlieties izbraukuma rezultātu"
   handover_acceptances:
     create:
       accepted: "Partnera %{partner} izsaukums pieņemts"
@@ -37,3 +41,6 @@ lv:
       refuse: "Atteikt"
       from: "No %{partner}"
       from_with_site: "No %{partner}, tā objekts %{site}"
+      for_us: "Mums"
+      save: "Saglabāt"
+      partner_says: "Partneris saka: %{result}"

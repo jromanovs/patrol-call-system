@@ -47,6 +47,7 @@ en:
       close: Close
       cancel: Cancel
       send_another: Send another car
+      own_car: "Own car"
       release: Release
     # #179: the screen of calls, its list and its summary.
     index:
@@ -173,6 +174,17 @@ en:
       closed_by: "Closed by %{name}: %{outcome}"
       closed: "Closed: %{outcome}"
       cancelled_by: Cancelled by %{name}
+      handed_over: "Handed over to %{partner}"
+      handed_over_by: "Handed over to %{partner} by %{name}"
+      partner_accepted: "Accepted by %{partner}"
+      partner_sent: "%{partner} sent %{car}"
+      partner_sent_car: "%{partner} sent a car"
+      arrived_from: "Arrived, %{metres} m from the site"
+      partner_closed: "Closed by %{partner}"
+      partner_rejected: "Refused by %{partner}"
+      partner_withdrawn: "Handover to %{partner} withdrawn"
+      partner_recalled: "Car of %{partner} recalled"
+      partner_failed: "Not delivered to %{partner}"
       cancelled: Cancelled
     summary:
       calls: Calls
