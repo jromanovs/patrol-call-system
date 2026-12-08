@@ -109,7 +109,7 @@ RSpec.describe "Guarded sites" do
   end
 
   describe "the site page (DSP-02)" do
-    it "shows every attribute, the coordinates and the last calls in the panel (#182)", :aggregate_failures do
+    it "shows every attribute, the coordinates, the pictures and the last calls in the panel (#182, FIL-01)", :aggregate_failures do
       create_list(:alarm_call, 2, guarded_site: north, alarm_type: :fire, sensor_zone: 7)
       get guarded_site_path(north)
 
@@ -118,7 +118,7 @@ RSpec.describe "Guarded sites" do
       expect(panel.at_css(".panel-place").text.squish).to eq("C-00101, Jēkaba iela 11, Rīga, LV-1050")
       expect(details).to include("Client" => "Example Trade Ltd", "Type" => "Warehouse, North",
                                  "Contract" => "Active since 01.03.2026", "Position" => "56.951200, 24.104642")
-      expect(panel.at_css("h3").text).to eq("2 calls")
+      expect(panel.css("h3").map(&:text)).to eq([ "Pictures: 0", "2 calls" ])
       expect(panel.css(".panel-calls li").size).to eq(2)
     end
 
