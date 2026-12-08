@@ -9,7 +9,7 @@ RSpec.describe "The ticks of a partner" do
   def beside?(selector)
     page.evaluate_script(<<~JS)
       [ ...document.querySelectorAll(#{selector.to_json}) ].every((label) => {
-        const box = label.querySelector("input").getBoundingClientRect()
+        const box = label.querySelector("input[type=checkbox]").getBoundingClientRect()
         const words = label.querySelector(".field-text").getBoundingClientRect()
         return words.left >= box.right && words.top < box.bottom
       })
