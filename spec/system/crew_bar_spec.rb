@@ -58,6 +58,23 @@ RSpec.describe "The bar of the crew screen" do
     expect(sos.call).to eq(beside)
   end
 
+  # #288: the longest steps, in every language, whole inside their buttons
+  # on the narrowest phones (CRW-01, WCAG 1.4.10).
+  it "shows the whole name of each step on narrow phones in every language" do
+    CallStep.new(call.reload, create(:user)).arrive
+    cut = %w[ en lv ru ].product(%w[ dispatcher crew ], [ 320, 360 ]).filter_map do |locale, closer, width|
+      User.find_by!(patrol_car: car).update!(locale:)
+      Setting.current.update!(closer:)
+      emulate_screen(width, 640)
+      visit crew_path
+      step = page.find(".crew-bar [data-step]")
+      outside = "arguments[0].getBoundingClientRect().right > window.innerWidth || arguments[0].scrollWidth > arguments[0].clientWidth"
+      [ locale, step["data-step"], width ] if page.evaluate_script(outside, step)
+    end
+
+    expect(cut).to eq([])
+  end
+
   it "takes one step for two presses in a row on the main button" do
     visit crew_path
     page.find(".crew-bar [data-step='accept']").click
