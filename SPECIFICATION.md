@@ -63,6 +63,7 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 ### 2.1 Classes
 
 - `GuardedSite` — Premises under a monitoring contract. Own attributes: 11.
+  - `SiteFile` — A picture of a site: a photo of the entrance or an approach scheme. Own attributes: 3.
 - `PatrolCar` — Patrol car with its crew. Own attributes: 10.
 - `Address` — Building or land address from the State Address Register. Own attributes: 7.
 - `User` — Person who signs in and works with the system. Own attributes: 11.
@@ -79,7 +80,7 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `OutboundEvent` — A message the system sends to an external system. Own attributes: 7.
 - `ExchangeRecord` — One request of the exchange with an external system, received or sent. Own attributes: 6.
 
-Together: 13 object types stored in 13 database tables, 16 classes and 122 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 14 object types stored in 14 database tables, 17 classes and 125 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -98,6 +99,12 @@ Examples are synthetic.
 - `contract_status` — enum `ContractStatus`, required. Default `active`. Example: `active`.
 - `contract_start_date` — date, required. Must be a real calendar date. Example: `01.03.2026`.
 - `access_notes` — text, optional. Up to 500 characters. Example: `Key box at the gate`.
+
+`SiteFile` — a picture of a site, a photo of the entrance or an approach scheme (FIL-01):
+
+- `guarded_site` — reference → `GuardedSite`, required.
+- `file` — file, required. A JPEG, PNG or WebP image of at most 5 MB, told by its first bytes, kept by Active Storage as a photo of a call is (BR-19).
+- `caption` — string, optional. Up to 100 characters. Example: `Entrance from the yard`.
 
 ### 2.3 `PatrolCar` — patrol car
 
@@ -308,6 +315,7 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `PatrolCar` — `SosCall` as the car that asks (`1 — 0..*`): A crew's SOS records the car that raised it; a car has at most one active SOS at a time (BR-21).
 - `User` — `SosCall` as the acknowledging user (`0..1 — 0..*`): An acknowledged SOS records who acknowledged it.
 - `Call` ◁— `AlarmCall`, `ClientCall`, `SosCall` (inheritance): The subclasses share the common attributes and add their own.
+- `GuardedSite` — `SiteFile` (`1 — 0..*`): A site keeps its pictures; they go with a site that is deleted (FIL-01).
 - `ExternalSystem` — `Call` (`0..1 — 0..*`): A call of the origin `system` records the external system that registered it (EXT-02).
 - `ExternalSystem` — `OutboundEvent` (`1 — 0..*`): A system has the events sent to it, or kept for it to read (EVT-01, EVT-05).
 - `ExternalSystem` — `ExchangeRecord` (`1 — 0..*`): A system has the record of its exchange (EVT-06).
@@ -333,6 +341,7 @@ erDiagram
     CALL ||--o{ CALL_PHOTO : "is shown by"
     USER ||--o{ CALL_PHOTO : "takes"
     EXTERNAL_SYSTEM |o--o{ CALL : "registers"
+    GUARDED_SITE ||--o{ SITE_FILE : "is pictured by"
     EXTERNAL_SYSTEM ||--o{ OUTBOUND_EVENT : "is told by"
     EXTERNAL_SYSTEM ||--o{ EXCHANGE_RECORD : "exchanges"
     ADDRESS {
@@ -396,6 +405,11 @@ erDiagram
         datetime last_used_at "nullable"
         string events_url "nullable"
         string secret_seed "nullable"
+    }
+    SITE_FILE {
+        bigint guarded_site_id FK
+        file file
+        string caption "nullable"
     }
     OUTBOUND_EVENT {
         bigint external_system_id FK
@@ -913,6 +927,15 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
   - Input data: Any request with the key of an external system, answered, refused or limited, and any event sent; _Record of the exchange_ on the page of external systems and in the panel of a system
   - Expected result: An `ExchangeRecord` with the time, the system, received or sent, what, of what and the answer. The administrator sees the list, newest first, 50 rows a page, with a filter by system, period and answer (any or failed); a failure is told by a label, not by colour alone. The records are kept as long as calls are: the clean-up of old calls deletes those made before its day (DEL-07)
 
+### 3.11 Site files
+
+- **FIL-01** Add and delete a picture of a site
+  - Input data: In the panel of a site, _Pictures_: a JPEG, PNG or WebP image of at most 5 MB and an optional caption, _Add a picture_; _Delete_ under a picture
+  - Expected result: The picture is kept and shown, with its caption, in the panel of the site, in the panel of a call for the site and on the crew screen of a call for the site, opening in full. Only a signed-in user of the staff, or the crew of a car with an active call for the site, gets its file (BR-13). A deleted picture goes with its file
+- **FIL-02** A picture _(neg)_
+  - Input data: A PDF, a file of another kind under the name of an image, an image over 5 MB, no file, a caption over 100 characters
+  - Expected result: Refused with the message of a photo of a call (CRW-10), or of the caption; nothing is kept
+
 ---
 
 ## 4. Web interface, API and data storage
@@ -1066,7 +1089,7 @@ Base path `/api/v1`, JSON in and out, in English whatever the language of the us
 ### 4.4 Data storage
 
 - **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5), and the external systems with the digests of their keys, their events and the record of their exchange (2.5).
-- **Photos**: Active Storage keeps their files on the server's disk, in a volume of their own that outlives a new version of the application. The system sends each only to a signed-in user allowed to see its call (BR-13, BR-19). A user's picture is kept the same way and sent to every signed-in user.
+- **Photos** of calls and **pictures** of sites: Active Storage keeps their files on the server's disk, in a volume of their own that outlives a new version of the application. The system sends each only to a signed-in user allowed to see its call (BR-13, BR-19). A user's picture is kept the same way and sent to every signed-in user.
 - **Notices** pass through the push service of the phone's browser (Apple, Google, Mozilla or Microsoft), encrypted for the phone, so the service cannot read them. The server signs them with its own key pair, kept in the encrypted production credentials.
 - **Own copy of OpenStreetMap data**: the PMTiles file is built from the Geofabrik extract when the system is set up and is updated from it. It is not stored in the repository.
 
