@@ -59,7 +59,7 @@ lv:
         direction: "Virziens"
         received: "Saņemts"
         arrived: "Ieradās"
-        minutes: "Min"
+        minutes: "Minūtes"
         result: "Iznākums"
       only_there: "Tikai pie %{partner}"
       not_answered: "%{partner} neatbildēja; nekas netika salīdzināts."
