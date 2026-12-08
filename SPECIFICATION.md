@@ -4,10 +4,11 @@
 
 ### 1.1 Overview
 
-A private security company runs a monitoring centre that operates around the clock. Its clients include households, shops, offices and warehouses. Each client has an alarm system connected to the centre under a monitoring contract. Calls reach the centre in two ways:
+A private security company runs a monitoring centre that operates around the clock. Its clients include households, shops, offices and warehouses. Each client has an alarm system connected to the centre under a monitoring contract. Calls reach the centre in three ways:
 
 - the **alarm system** at the site sends a signal: intrusion sensor, fire detector, panic button, tampering or power failure;
-- a **client phones** the centre, for example to ask for a check of the premises.
+- a **client phones** the centre, for example to ask for a check of the premises;
+- the **alarm monitoring software** of the centre registers the call itself through the API (EXT-01 … EXT-06).
 
 The dispatcher registers the call and sends a free **patrol car** to the site. The crew reports its arrival, checks the premises and reports the result. The dispatcher then closes the call with an outcome, which ranges from a false alarm to a confirmed intrusion.
 
@@ -26,14 +27,16 @@ Management needs to know how fast crews reach the sites and which sites keep pro
 
 - **Dispatcher (monitoring centre operator)** — Registers calls, dispatches cars, records arrival and outcome, maintains the lists of sites and cars
 - **Shift supervisor** — Reviews statistics and deletes outdated call records
-- **Administrator** — Manages users, chooses each car's position source, issues the cars' identifiers for Traccar Client and sets how long car positions and calls are kept (TRK-01, TRK-02, TRK-05, DEL-09), and loads updates of the address register with a command (ADD-09)
+- **Administrator** — Manages users, chooses each car's position source, issues the cars' identifiers for Traccar Client and sets how long car positions and calls are kept (TRK-01, TRK-02, TRK-05, DEL-09), keeps the external systems and their keys and sets whether a call from one sends the nearest free car by itself (EXT-01, EXT-06), and loads updates of the address register with a command (ADD-09)
 - **Patrol crew** — Sees the call of its own car on a phone, gets a notice when the car is sent and reminders until it accepts the call, records the arrival and the closing itself with the position of its phone, takes photos on site, and opens the route to the site (CRW-01 … CRW-10); its phone can be the source of the car's position (TRK-04)
 
 Every user signs in (3.8). The administrator creates the accounts and gives each a role (BR-14); there is no self-registration.
 
+An **external system**, such as the alarm monitoring software, is not a user: it has a record and a key of its own and signs in nowhere (EXT-01).
+
 ### 1.4 Out of scope
 
-- Automatic reception of signals from alarm panels. The dispatcher enters every call manually.
+- Reception of signals from alarm panels: that is the work of the alarm monitoring software. The software registers the call through the API (EXT-02), or the dispatcher enters it.
 - Route planning inside the system: the route opens in the phone's own navigation (CRW-08). Between the steps of a call a car is tracked by the source the administrator chose for it, the free Traccar Client app or the crew's phone (TRK-01 … TRK-04).
 - Billing and contract fees.
 - SMS and e-mail notifications. The only notice is the one on the crew's phone (CRW-04).
@@ -59,11 +62,11 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 
 ### 2.1 Classes
 
-- `GuardedSite` — Premises under a monitoring contract. Own attributes: 10.
+- `GuardedSite` — Premises under a monitoring contract. Own attributes: 11.
 - `PatrolCar` — Patrol car with its crew. Own attributes: 10.
 - `Address` — Building or land address from the State Address Register. Own attributes: 7.
 - `User` — Person who signs in and works with the system. Own attributes: 11.
-- `Call` — **Abstract** base for any call to the centre. Own attributes: 16.
+- `Call` — **Abstract** base for any call to the centre. Own attributes: 18.
   - `AlarmCall` — Call raised by the site's alarm system, **inherits** `Call`. Own attributes: 2.
   - `ClientCall` — Call made by the client by phone, **inherits** `Call`. Own attributes: 2.
   - `SosCall` — Call raised by a crew that asks for help, **inherits** `Call`. Own attributes: 9.
@@ -71,9 +74,10 @@ Web application built with Ruby on Rails, Hotwire and PostgreSQL. The map is dra
 - `StepPosition` — Where the crew's phone was at a step of a call. Own attributes: 8.
 - `CallPhoto` — A photo the crew took on site of a call. Own attributes: 3.
 - `CarPosition` — A position of a patrol car from its position source. Own attributes: 6.
-- `Setting` — What the administrator sets for the whole system. Own attributes: 7.
+- `Setting` — What the administrator sets for the whole system. Own attributes: 8.
+- `ExternalSystem` — A program that works with the system by a key of its own, such as the alarm monitoring software. Own attributes: 5.
 
-Together: 10 object types stored in 10 database tables, 13 classes and 98 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
+Together: 11 object types stored in 11 database tables, 14 classes and 107 attributes, not counting `id`, `created_at` and `updated_at`. The technical tables `sessions` of the sign-in, `push_subscriptions` of the notices, and the three tables of Active Storage that keep the photos' files are not subject-area objects. `AlarmCall`, `ClientCall` and `SosCall` share the `calls` table: Rails single-table inheritance stores the class name in a `type` column.
 
 ### 2.2 `GuardedSite` — guarded premises
 
@@ -81,6 +85,7 @@ Examples are synthetic.
 
 - `number` — string, required, up to 20 signs. Unique regardless of letter case. A new or changed number follows the format of the settings (`site_number_mask`); a number given before stays as it is. It stands before the name wherever the site is named (#167). Example: `00000042`.
 - `contract_number` — string, required. Unique regardless of letter case. Format `C-` followed by 5 digits. Example: `C-00042`.
+- `site_ref` — string, optional. 1–20 characters. Unique regardless of letter case. The number under which the alarm monitoring software knows the site (EXT-02); empty when the software sends no calls for it. Example: `88-0417`.
 - `name` — string, required. 2–100 characters. Example: `Warehouse No. 3`.
 - `client_name` — string, required. 2–100 characters. Example: `Example Trade Ltd`.
 - `address` — reference → `Address`, required. Chosen from the register by search (FLT-07). Only an address with status `existing` can be chosen (BR-11).
@@ -122,6 +127,7 @@ Examples are synthetic.
 - `warn_minutes` — integer, required. After how many minutes a call that waits for a car is marked as waiting long: 1 to 240, 1 unless changed (DSP-07). Example: `1`.
 - `overdue_minutes` — integer, required. After how many minutes a call that waits for a car is marked overdue: more than `warn_minutes` and at most 240, 3 unless changed (DSP-07). Example: `3`.
 - `closer` — enum `Closer`, required. Default `dispatcher`. Who closes a call: the dispatcher on the report of the crew, or the crew itself (CRW-13). Example: `dispatcher`.
+- `auto_dispatch` — boolean, required. Default `false`. Whether a call from an external system sends the nearest free car by itself (EXT-06). Example: `false`.
 - `site_number_mask` — string, required. The format of the number of a site, 1 to 20 signs: `9` a figure, `A` a letter, and the hyphen, the dot, the slash and the space for themselves; `99999999` unless changed; no regular expression is taken (UPD-17). Example: `AAA-9999`.
 - `site_number_hint` — string, optional, up to 100 characters. The format in the administrator's own words, shown at the number in the form of a site; without it the mask is told. Example: `Eight figures, e.g. 00000042`.
 
@@ -155,6 +161,14 @@ The administrator creates the accounts (BR-15). Examples are synthetic.
 
 `Session` — a technical record of one signed-in browser, created at sign-in and deleted at sign-out, when the user is made inactive, and when the user's password changes (BR-13).
 
+`ExternalSystem` — a program that works with the system by a key of its own, such as the alarm monitoring software (EXT-01). Examples are synthetic.
+
+- `name` — string, required. 2–100 characters. Unique regardless of letter case. Example: `Monitoring software`.
+- `api_key_digest` — string, optional. Unique. The SHA-256 digest of the system's key. The key is long and random and shown once when issued; the key itself is not kept, and a new one replaces the old at once.
+- `api_key_issued_at` — datetime, optional. When the key was issued.
+- `active` — boolean, required. Default `true`. The key of an inactive system is refused (BR-13). Example: `true`.
+- `last_used_at` — datetime, optional. Filled at every request with the key.
+
 `PushSubscription` — a technical record of one phone that receives the crew's notices (CRW-04), belonging to the crew's sign-in on that phone (`Session`): the address its push service gave it, the two keys that encrypt a notice for it, and the language of the crew screen that last sent it (USR-10). Deleted when the crew turns the notices off on that phone or signs out on it, or when the push service no longer knows the phone.
 
 ### 2.6 `Call` (abstract) and its subclasses
@@ -179,6 +193,8 @@ Common attributes of `Call`:
 - `registered_by` — reference → `User`; required for a call of the origin `user`, empty for one of the origin `system` or `partner` and for an `SosCall` sent by Traccar Client (BR-21). Filled automatically with the signed-in user when the call is registered.
 - `dispatched_by` — reference → `User`, optional. Filled automatically with the signed-in user at dispatch.
 - `origin` — enum `CallOrigin`, required. Where the call came from; set when it is registered and never changed (BR-24).
+- `external_system` — reference → `ExternalSystem`; required for a call of the origin `system`, empty for any other. The system whose key registered the call (EXT-02).
+- `external_id` — string, 1–100 characters; required for a call of the origin `system`, empty for any other. The number of the alarm in that system, unique for one system (BR-25). Example: `A-2026-000417`.
 
 `AlarmCall` — call raised by the site's alarm system:
 
@@ -268,6 +284,7 @@ An object of the base class `Call` is never saved. Every call is an `AlarmCall`,
 - `PatrolCar` — `SosCall` as the car that asks (`1 — 0..*`): A crew's SOS records the car that raised it; a car has at most one active SOS at a time (BR-21).
 - `User` — `SosCall` as the acknowledging user (`0..1 — 0..*`): An acknowledged SOS records who acknowledged it.
 - `Call` ◁— `AlarmCall`, `ClientCall`, `SosCall` (inheritance): The subclasses share the common attributes and add their own.
+- `ExternalSystem` — `Call` (`0..1 — 0..*`): A call of the origin `system` records the external system that registered it (EXT-02).
 - `GuardedSite.district` ~ `PatrolCar.district` (logical, no foreign key): When dispatching, free cars from the site's district are listed first.
 
 ```mermaid
@@ -289,6 +306,7 @@ erDiagram
     USER ||--o{ STEP_POSITION : "records"
     CALL ||--o{ CALL_PHOTO : "is shown by"
     USER ||--o{ CALL_PHOTO : "takes"
+    EXTERNAL_SYSTEM |o--o{ CALL : "registers"
     ADDRESS {
         int code UK
         string full_address
@@ -301,6 +319,7 @@ erDiagram
     GUARDED_SITE {
         string number UK
         string contract_number UK
+        string site_ref UK "nullable"
         string name
         string client_name
         bigint address_id FK
@@ -339,6 +358,14 @@ erDiagram
         enum closer
         string site_number_mask
         string site_number_hint "nullable"
+        boolean auto_dispatch
+    }
+    EXTERNAL_SYSTEM {
+        string name UK
+        string api_key_digest UK "nullable"
+        datetime api_key_issued_at "nullable"
+        boolean active
+        datetime last_used_at "nullable"
     }
     USER {
         string email_address UK
@@ -359,6 +386,8 @@ erDiagram
         bigint registered_by_id FK "nullable"
         bigint dispatched_by_id FK "nullable"
         enum origin
+        bigint external_system_id FK "nullable"
+        string external_id "nullable"
         enum priority
         enum status
         datetime received_at
@@ -420,12 +449,12 @@ erDiagram
 - **BR-6** — A car can be put `out_of_service` only when it has no active call
 - **BR-7** — Closed and cancelled calls are read-only. They cannot be edited, and can be deleted once the period they are kept for has passed (BR-23)
 - **BR-8** — Active calls are never deleted. They must be closed or cancelled first
-- **BR-9** — A site or car that has calls cannot be deleted. The contract can be suspended or the car put out of service instead. A car with crew users cannot be deleted until they are moved to another car, and a car whose positions are kept not until their period has passed (BR-20)
+- **BR-9** — A site or car that has calls cannot be deleted. The contract can be suspended or the car put out of service instead. A car with crew users cannot be deleted until they are moved to another car, and a car whose positions are kept not until their period has passed (BR-20). An external system that has calls cannot be deleted; the administrator makes it inactive instead
 - **BR-10** — Times are stored in UTC and displayed in Riga local time as `DD.MM.YYYY HH:MM`
 - **BR-11** — Only an address with status `existing` can be chosen for a site
 - **BR-12** — A register update never removes an address that a site uses. If the register marks it `deleted` or `erroneous`, the site keeps it and the site page shows a warning
-- **BR-13** — Every page and every API request needs a signed-in, active user. Only the sign-in page, the app manifest, the Home Screen icon, the service worker that shows the crew's notices and the address that receives Traccar Client (API-11) are open to everyone; the manifest, the icon and the service worker hold no data, and the receiver gives none. A page knows the user by the browser session, an API request by the user's personal API key (USR-04). A session ends at sign-out, when the user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08); only the session that changed the user's own password stays. An API key stops working when a new one is issued (USR-04), when its user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08)
-- **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
+- **BR-13** — Every page and every API request needs a signed-in, active user. Only the sign-in page, the app manifest, the Home Screen icon, the service worker that shows the crew's notices and the address that receives Traccar Client (API-11) are open to everyone; the manifest, the icon and the service worker hold no data, and the receiver gives none. A page knows the user by the browser session, an API request by the user's personal API key (USR-04). A request may also carry the key of an active external system: that key registers calls and reads the calls it registered, nothing else (EXT-02 … EXT-05). A session ends at sign-out, when the user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08); only the session that changed the user's own password stays. An API key stops working when a new one is issued (USR-04), when its user is made inactive (USR-02), and when the user's password changes, whoever changes it (USR-06, USR-08)
+- **BR-14** — Rights by role. A **dispatcher** works with calls (register, edit, dispatch, acceptance by radio, arrival, close, cancel) and maintains sites and cars. A **supervisor** can also delete calls (DEL-05 … DEL-08). An **administrator** can also manage users (USR-01 … USR-03, USR-08) and car tracking (TRK-01, TRK-02, TRK-05), set how long calls are kept (DEL-09), manage external systems (EXT-01, EXT-06) and load the address register (ADD-09). Every signed-in user but the crew can see all lists, pages, the map and the statistics. A **crew** user sees only the crew screen of its car, its own profile (USR-05) and the users' pictures (USR-07), and accepts that car's call and records its arrival and closing (CRW-01 … CRW-03), and turns on the notices of that car on its phone (CRW-04, CRW-05); nothing else, on the pages or through the API. Only a crew user turns notices on
 - **BR-15** — There is no self-registration. Sign-in with Google succeeds only for an existing active user whose e-mail address equals the verified Google address; the first such sign-in stores `google_uid`, and afterwards only that Google account signs the user in. A change of the user's e-mail address clears `google_uid` in the same save: the Google account of the new address is stored at its first sign-in, and the one of the old address is refused
 - **BR-16** — The password form needs a solved ALTCHA check; the server verifies the solution before it checks the password. More than 10 sign-in attempts from one address within 3 minutes are refused, and so are more than 10 attempts of a user to change their password and more than 10 presses of _Take from Gravatar_; all are counted in the cache all server processes share
 - **BR-17** — A user who registered or dispatched a call, acknowledged a crew's SOS or sent a further car cannot be deleted while those calls exist. The administrator makes the user inactive instead
@@ -436,6 +465,8 @@ erDiagram
 - **BR-22** — A call that has its car can take further cars, of any kind of call. The call's own car leads: only its crew or the dispatcher closes the call. A further car has its own steps — sent, accepted, arrived — and does not close the call; it is free again when the dispatcher releases it, or when the call is closed or cancelled. The car that asked for help by an SOS is never sent to its own call
 - **BR-23** — A finished call is kept for the period the administrator sets, 24 months unless changed and never less than 3, counted in calendar months from the day it was received, in Riga time (DEL-09). While it is kept it cannot be deleted — not from its page, not by criteria, not through the API — and its page tells a user who may delete calls until which day it is kept. A refusal touches nothing of the call. Nothing deletes a call by itself: the period only allows a deletion by hand
 - **BR-24** — Every call has an origin: a dispatcher (`user`), an external system (`system`), a partner (`partner`) or a crew's SOS (`crew`), set when the call is registered and never changed. The call page, the list of calls, its filter and the API show it
+- **BR-25** — A second request of an external system with the `external_id` of a call it registered registers nothing: the answer gives that call
+- **BR-33** — More than 60 requests within a minute with one key of an external system are answered `429`
 
 ### 2.10 Life of a call
 
@@ -795,9 +826,27 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 
 ### 3.9 External systems
 
+- **EXT-01** Add, change and make inactive an external system; issue its key
+  - Input data: `name`, on _External systems_ in the account menu of the administrator
+  - Expected result: The list shows each system with its calls of the last 7 days and the time of its last request; it is searched by name and narrowed to the active or the inactive ones. The panel of a system says when its key was issued and that it may send at most 60 requests a minute (BR-33). The system is saved; its key is shown once, right after it is issued, with _Copy the key_. _Issue a new key_ replaces the key at once: the old one is refused from that moment. The key of an inactive system is refused with `401`. A system without calls can be deleted; one with calls is made inactive instead (BR-9)
+- **EXT-02** `POST /api/v1/calls` with the key of an external system
+  - Input data: The attributes of API-03 and `external_id` (required), `site_ref` (in place of `guarded_site_id`), `received_at` (optional, when the software received the alarm)
+  - Expected result: `201` and the call, `pending`, of the origin `system`, with the system and no user who registered it, on every open board as after ADD-05 (API-08)
+- **EXT-03** The same alarm sent again
+  - Input data: An `external_id` this system already registered
+  - Expected result: `200` and the call registered before; nothing is created or changed (BR-25)
+- **EXT-04** A call from an external system _(neg)_
+  - Input data: No `external_id`; a `site_ref` no site has; a site whose contract is suspended; a `received_at` in the future
+  - Expected result: `422` with an error for each wrong field, as API-03. No call is created
+- **EXT-05** What the key of an external system may not do
+  - Input data: Any other request of API-01 … API-09
+  - Expected result: `403` "Not allowed for an external system", except `GET /api/v1/calls/{id}` of a call it registered
+- **EXT-06** Sending the nearest free car by itself
+  - Input data: _A call from an external system sends the nearest free car by itself_ on the page of external systems, off for a new installation
+  - Expected result: Off: the call waits and the board offers the nearest free car as for any call (DSP-03). On: the system dispatches that car at once, as UPD-06 does; the panel of the call says it was sent by the setting, and the dispatcher may cancel the call. No free car: the call waits for the dispatcher
 - **EXT-07** The origin of a call is shown
   - Input data: A call of each origin
-  - Expected result: The panel of the call says _Came from_ Dispatcher, Monitoring software, Partner or Crew. The list of calls says under the call "From monitoring software" or "From a partner"; it says nothing more of a call a dispatcher entered, nor of a crew's SOS, which names its crew already. _Filters_ has the group _Came from_ with the four (FLT-01). The API gives `origin` (API-02)
+  - Expected result: The panel of the call says _Came from_ Dispatcher, Monitoring software, Partner or Crew, and for a call of an external system its name and the number of the alarm in it. The list of calls says under the call "From monitoring software" or "From a partner"; it says nothing more of a call a dispatcher entered, nor of a crew's SOS, which names its crew already. _Filters_ has the group _Came from_ with the four (FLT-01). The API gives `origin`, `external_system` and `external_id` (API-02)
 
 ---
 
@@ -869,16 +918,16 @@ Technique: Turbo Streams over a WebSocket for DYN-01, DYN-02, DYN-10, DYN-12, DY
 
 ### 4.2 REST API
 
-Base path `/api/v1`, JSON in and out, in English whatever the language of the user (USR-10); the receiver of Traccar Client (API-11) alone lies outside it and answers without a body. The API applies the same checks and business rules as the pages (2.2–2.9). A site is returned together with its address and coordinates. Every request carries the personal API key of an active user as `Authorization: Bearer <key>` (BR-13, USR-04); without a valid key the answer is `401`, and an action the role may not take gets `403` "Not allowed for your role" (BR-14). An error comes as `{"error": "…"}`, wrong data as `{"errors": {"field": ["message", …]}}`. The fields of a record come at the top level of a JSON body; a body sent as JSON (`Content-Type: application/json`) that cannot be read gets `400` `{"error": "The request body is not valid JSON"}`.
+Base path `/api/v1`, JSON in and out, in English whatever the language of the user (USR-10); the receiver of Traccar Client (API-11) alone lies outside it and answers without a body. The API applies the same checks and business rules as the pages (2.2–2.9). A site is returned together with its address and coordinates. Every request carries the personal API key of an active user, or the key of an active external system (EXT-02), as `Authorization: Bearer <key>` (BR-13, USR-04); without a valid key the answer is `401`, and an action the role may not take gets `403` "Not allowed for your role" (BR-14). An error comes as `{"error": "…"}`, wrong data as `{"errors": {"field": ["message", …]}}`. The fields of a record come at the top level of a JSON body; a body sent as JSON (`Content-Type: application/json`) that cannot be read gets `400` `{"error": "The request body is not valid JSON"}`.
 
 - **API-01** `GET /api/v1/sites`, `/api/v1/patrol_cars`, `/api/v1/calls`
   - Input data: The filter and sort parameters of FLT-01, FLT-04 … FLT-06 and SRT-01 … SRT-03
   - Expected result: `200` and a JSON list together with the number of records found. A search text shorter than 2 characters is left out, as on the pages; a period whose start is after its end gives `422` with the message of FLT-02
 - **API-02** `GET /api/v1/{resource}/{id}`
   - Input data: id
-  - Expected result: `200` and the object. `404` `{"error": "Not found"}` when it does not exist. A call names its `kind`: `alarm`, `client` or `sos`, and gives `closing_note` and `cancellation_reason` apart from `description`, each `null` until that step says one. A crew's SOS has no `site` and may have no `registered_by`; it gives `raised_by` (the car), `place` (latitude, longitude, accuracy and `placed_at`, the time the place was taken; `null` when the call has no place), `signals`, `signalled_at`, `acknowledged_at` and `acknowledged_by`, which are `null` for any other call. A call gives `origin`: `user`, `system`, `partner` or `crew` (BR-24). A call gives `backups`: its further cars, each with the car and the times `sent_at`, `accepted_at`, `arrived_at` and `released_at`. Further cars are not sent through the API
+  - Expected result: `200` and the object. `404` `{"error": "Not found"}` when it does not exist. A call names its `kind`: `alarm`, `client` or `sos`, and gives `closing_note` and `cancellation_reason` apart from `description`, each `null` until that step says one. A crew's SOS has no `site` and may have no `registered_by`; it gives `raised_by` (the car), `place` (latitude, longitude, accuracy and `placed_at`, the time the place was taken; `null` when the call has no place), `signals`, `signalled_at`, `acknowledged_at` and `acknowledged_by`, which are `null` for any other call. A call gives `origin`: `user`, `system`, `partner` or `crew` (BR-24), and `external_system` (its name) and `external_id`, `null` for a call of any other origin. A call gives `backups`: its further cars, each with the car and the times `sent_at`, `accepted_at`, `arrived_at` and `released_at`. Further cars are not sent through the API
 - **API-03** `POST /api/v1/sites`, `/api/v1/patrol_cars`, `/api/v1/calls`
-  - Input data: The attributes of ADD-01, ADD-03, ADD-05 or ADD-07; for a call also `kind`, `alarm` (the default, as on the form) or `client`. The user of the key registers the call; its status, car, steps and outcome are never taken from the body
+  - Input data: The attributes of ADD-01, ADD-03, ADD-05 or ADD-07; for a call also `kind`, `alarm` (the default, as on the form) or `client`. The user or the external system of the key registers the call (EXT-02); its status, car, steps and outcome are never taken from the body
   - Expected result: `201` and the created object. `422` with an error for each wrong field and the same messages as the forms (ADD-02, ADD-08). A crew's SOS is not registered through the API
 - **API-04** `PATCH /api/v1/{resource}/{id}`
   - Input data: Changed attributes
@@ -948,7 +997,7 @@ Base path `/api/v1`, JSON in and out, in English whatever the language of the us
 
 ### 4.4 Data storage
 
-- **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5).
+- **PostgreSQL** holds addresses, sites, cars, calls and users (2.8), the positions of the crew's phones at their steps (2.6, BR-18), the records of the crew's photos (2.6, BR-19), the cars' positions for the period the administrator sets, and that period and the one calls are kept for (2.3, BR-20, BR-23), and the phones that receive the crew's notices (2.5), and the external systems with the digests of their keys (2.5).
 - **Photos**: Active Storage keeps their files on the server's disk, in a volume of their own that outlives a new version of the application. The system sends each only to a signed-in user allowed to see its call (BR-13, BR-19). A user's picture is kept the same way and sent to every signed-in user.
 - **Notices** pass through the push service of the phone's browser (Apple, Google, Mozilla or Microsoft), encrypted for the phone, so the service cannot read them. The server signs them with its own key pair, kept in the encrypted production credentials.
 - **Own copy of OpenStreetMap data**: the PMTiles file is built from the Geofabrik extract when the system is set up and is updated from it. It is not stored in the repository.
