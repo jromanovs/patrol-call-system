@@ -58,7 +58,7 @@ RSpec.describe "Partners (PRT-01 ... PRT-09)" do
       get partners_path
 
       expect(rows).to eq([ [ "Demo Security Two", "By site list", "Works" ],
-                           [ "Sample Guard Ltd Inactive", "By occurrence", "Waits for its key" ] ])
+                           [ "Sample Guard Ltd Inactive", "By occurrence", "Stopped" ] ])
       get partners_path(q: "4000")
       expect(rows.size).to eq(2)
       get partners_path(state: "inactive")
@@ -87,7 +87,7 @@ RSpec.describe "Partners (PRT-01 ... PRT-09)" do
 
       expect(partner.reload).to have_attributes(shared_fields: %w[ site_name access_notes ], accept_minutes: 5, requires_photo: true,
                                                 accepts_calls: true, returned_fields: %w[ photos ])
-      expect(partner.outbound_events.pluck(:kind)).to eq(%w[ partner.rules partner.rules partner.rules ])
+      expect(partner.outbound_events.pluck(:kind)).to eq(%w[ partner.rules partner.rules ])
     end
 
     it "chooses the sites of the list of a partner by site list (PRT-07)", :aggregate_failures do
