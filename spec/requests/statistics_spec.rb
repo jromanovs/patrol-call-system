@@ -128,8 +128,10 @@ RSpec.describe "Statistics" do
   it "keeps the filter in the switch of the views, and has no list and no pager", :aggregate_failures do
     body = summary(status: "closed")
 
+    # EXP-01: the call-outs of partners are the third view, with filters of their own.
     expect(body.css("nav.views a").to_h { |link| [ link.text, link["href"] ] })
-      .to eq("List" => calls_path(status: "closed"), "Summary" => calls_path(status: "closed", view: "summary"))
+      .to eq("List" => calls_path(status: "closed"), "Summary" => calls_path(status: "closed", view: "summary"),
+             "Partners" => call_outs_path)
     expect(body.at_css("nav.views a[aria-current=page]").text).to eq("Summary")
     expect(body.at_css("table.calls-table, nav.pager")).to be_nil
   end
