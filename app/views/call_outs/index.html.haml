@@ -12,7 +12,7 @@
       = link_to t("calls.index.list"), calls_path
       = link_to t("calls.index.summary"), calls_path(view: "summary")
       = link_to t("calls.index.partners"), call_outs_path, aria: { current: "page" }
-  .filters
+  .filters.call-outs-filters
     .field
       = form.label :partner_id, t(".partner")
       = form.select :partner_id, @partners.map { |partner| [ partner.name, partner.id ] },
@@ -37,13 +37,15 @@
       = form.select :result, CallOutList::RESULTS.map { |value| [ t("call_outs.results.#{value}"), value ] },
         { include_blank: t(".any_result"), selected: @list.result }, data: { action: change }
 .call-outs-summary
-  %p.call-outs-totals= call_out_totals(@totals)
+  - if @handovers.any?
+    %p.call-outs-totals= call_out_totals(@totals)
   .actions
     - if @list.partner
       = link_to t(".compare"), call_outs_path(query.merge(compare: 1)), class: "button button-secondary"
     - else
       %span.hint= t(".choose_partner")
-    = link_to t(".download"), call_outs_path(query.merge(format: :csv)), class: "button button-secondary"
+    - if @handovers.any?
+      = link_to t(".download"), call_outs_path(query.merge(format: :csv)), class: "button button-secondary"
 - if @comparison
   %p.comparison{ role: "status" }= comparison_words(@comparison, @compared)
 - if @handovers.empty?
@@ -60,15 +62,15 @@
           - row = CallOutRow.new(handover)
           - difference = @compared&.differences&.dig(handover.number)
           %tr{ class: ("differs" if difference) }
-            %td.code= row.number
-            %td= row.site
-            %td= handover.partner.name
-            %td= row.direction
-            %td.numeric= l(handover.call.received_at, format: "%d.%m %H:%M")
-            %td.numeric= handover.arrived_at ? l(handover.arrived_at, format: "%H:%M") : "-"
-            %td.numeric= row.minutes || "-"
-            %td
-              = row.result
+            %td.code{ data: call_out_cell("number") }= row.number
+            %td{ data: call_out_cell("site") }= row.site
+            %td{ data: call_out_cell("partner") }= handover.partner.name
+            %td{ data: call_out_cell("direction") }= row.direction
+            %td.numeric{ data: call_out_cell("received") }= l(handover.call.received_at, format: "%d.%m %H:%M")
+            %td.numeric{ data: call_out_cell("arrived") }= clock(handover.arrived_at)
+            %td.numeric{ data: call_out_cell("minutes") }= row.minutes || "-"
+            %td{ data: call_out_cell("result") }
+              %span= row.result
               - if difference
                 %strong.difference= difference
 - if @compared&.only_there.present?
