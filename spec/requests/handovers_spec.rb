@@ -82,6 +82,17 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
       expect(page.css(".call-row .row-actions button").map { |action| action.text.squish }).not_to include("Accepted", "Arrived")
     end
 
+    it "names the partner as its car, and stops no reminder of a crew of ours after their minutes", :aggregate_failures do
+      call.update_columns(dispatched_at: (Call::REMINDERS + 2).minutes.ago)
+      get calls_path(call: call.id)
+      car = page.css("#call-panel dl.details > div").find { |row| row.at_css("dt").text.squish == "Car" }
+
+      expect(car.at_css("dd").text.squish).to eq("Demo Security Two")
+      expect(call.reload.arrival).to eq("sent")
+      get root_path
+      expect(page.css(".call-row-alarm")).to be_empty
+    end
+
     it "is closed by the dispatcher once the partner's crew arrived" do
       handover.update!(status: :on_scene, arrived_at: 1.minute.ago)
       call.update_columns(status: Call.statuses[:on_scene], arrived_at: handover.arrived_at)
