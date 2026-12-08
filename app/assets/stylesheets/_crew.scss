@@ -31,23 +31,34 @@
   border-top: 2px solid $field-border;
   background-color: $surface;
 
+  // #288: a step gets the width beside SOS and no more, whatever its words.
   > form,
   > .button_to,
   > .button {
     display: flex;
     flex: 1;
+    min-width: 0;
   }
 
   .button {
     flex: 1;
     gap: 0.5rem;
+    min-width: 0;
     min-height: 4rem;
     font-size: 1.25rem;
   }
 }
 
+// #288: a long step, in Latvian or Russian above all, takes a second line on
+// a narrow phone rather than leave the window; its sign keeps its size.
 .button-step {
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+
+  svg {
+    flex-shrink: 0;
+  }
 }
 
 // #177: no connection, and a step kept until it returns.
@@ -145,9 +156,11 @@
     align-items: baseline;
     gap: 0.375rem;
 
+    // #288: the number and its unit stay together on a narrow phone.
     .primary {
       font-size: 1.25rem;
       font-weight: 700;
+      white-space: nowrap;
     }
   }
 }
