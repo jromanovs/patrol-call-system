@@ -86,13 +86,16 @@ RSpec.describe "Calls list" do
       expect(form.css("input[type=submit], button[type=submit]")).to be_empty
     end
 
-    it "offers the periods, the states and the four groups of Filters", :aggregate_failures do
+    it "offers the periods, the states and the five groups of Filters", :aggregate_failures do
       form = body.at_css("form.call-filter")
 
       expect(form.css("input[name=period]").map { |field| field["value"] }).to eq(%w[ today 7 30 chosen ])
       expect(form.at_css("input[name=period][checked]")["value"]).to eq("30")
       expect(form.css("input[name=status]").map { |field| field["value"] }).to eq([ "", "open", "closed", "cancelled" ])
-      expect(form.css(".filter-sheet fieldset legend").map(&:text)).to eq([ "Priority", "Kind of call", "District", "Outcome" ])
+      expect(form.css(".filter-sheet fieldset legend").map(&:text))
+        .to eq([ "Priority", "Kind of call", "Came from", "District", "Outcome" ])
+      expect(form.css(".filter-sheet input[name='origin[]'] + label").map(&:text))
+        .to eq([ "Dispatcher", "Monitoring software", "Partner", "Crew" ])
       expect(form.at_css("button[popovertarget=filter-sheet]").text.squish).to eq("Filters")
     end
 
@@ -112,6 +115,15 @@ RSpec.describe "Calls list" do
 
       expect(rows(body(priority: %w[ critical low ])).size).to eq(2)
       expect(rows(body(priority: "low")).size).to eq(1)
+    end
+
+    it "finds the calls by where they came from and tags the choice (FLT-01, BR-24)", :aggregate_failures do
+      received(now - 3.hours, registered_by: nil, origin: :system)
+      received(now - 4.hours)
+
+      page = body(origin: %w[ system ])
+      expect(rows(page).size).to eq(1)
+      expect(page.css(".chosen a.tag").map { |tag| tag.text.squish }).to eq([ "Came from: Monitoring software" ])
     end
 
     it "picks the open calls by the state Open, and still a status by its name (FLT-01)", :aggregate_failures do
@@ -209,6 +221,16 @@ RSpec.describe "Calls list" do
       expect(marks[far.id].at_css(".call-mark").text.squish).to eq("Arrived 240 m from the site")
     end
 
+    it "says under the call where it came from when no dispatcher entered it (EXT-07)", :aggregate_failures do
+      calls = { own: received(now - 10.minutes), system: received(now - 20.minutes, registered_by: nil, origin: :system),
+                partner: received(now - 30.minutes, registered_by: nil, origin: :partner),
+                crew: create(:sos_call, raised_by: car, received_at: now - 40.minutes) }
+
+      lines = rows(body).to_h { |row| [ row.at_css("a.call-link")["data-call"].to_i, row.at_css("td.call .call-from")&.text&.squish ] }
+      expect(calls.transform_values { |call| lines.fetch(call.id) })
+        .to eq(own: nil, system: "From monitoring software", partner: "From a partner", crew: "From the crew of P-12")
+    end
+
     it "opens the call in the panel by an address that names it and keeps the filter", :aggregate_failures do
       call = received(now - 30.minutes)
 
@@ -258,6 +280,15 @@ RSpec.describe "Calls list" do
       expect(page.at_css("#call-panel .call-panel-what").text.squish).to eq("Critical. Alarm: fire, Zone 7. Pending.")
       expect(page.at_css("#call-panel a.close-panel")["href"]).to eq(calls_path)
       expect(page.at_css("tr.call-line[aria-current=true] a.call-link")["data-call"]).to eq(call.id.to_s)
+    end
+
+    it "tells where the call came from, a dispatcher's call too (EXT-07)", :aggregate_failures do
+      expect(details).to include("Came from" => "Dispatcher")
+
+      sent = received(now - 1.hour, registered_by: nil, origin: :system)
+      get calls_path(call: sent.id)
+      expect(response.parsed_body.css("#call-panel dl.details div").to_h { |row| [ row.at_css("dt").text, row.at_css("dd").text.squish ] })
+        .to include("Came from" => "Monitoring software")
     end
 
     it "lists the steps with their times, who made each and how long after the call", :aggregate_failures do

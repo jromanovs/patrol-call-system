@@ -44,6 +44,15 @@ RSpec.describe CallFilter do
     expect(found(kind: "alarm", district: "centre")).to eq([ power ])
   end
 
+  it "narrows by origin, one or several (FLT-01, BR-24)", :aggregate_failures do
+    sent = create(:alarm_call, guarded_site: centre, registered_by: nil, origin: :system, received_at: riga(2026, 10, 3, 9, 0))
+    sos = create(:sos_call, received_at: riga(2026, 10, 3, 10, 0))
+
+    expect(found(origin: "system")).to eq([ sent ])
+    expect(found(origin: %w[ system crew ])).to eq([ sos, sent ])
+    expect(found(origin: "user")).to eq([ late, client, fire, power ])
+  end
+
   it "takes one day from 00:00 to 23:59 Riga time (FLT-02)" do
     expect(found(from: "2026-10-01", to: "2026-10-01")).to eq([ client, fire ])
   end

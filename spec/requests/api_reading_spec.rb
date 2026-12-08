@@ -95,7 +95,14 @@ RSpec.describe "API reading (API-01, API-02, API-09)" do
                                 "contract_number" => office.contract_number },
                     "car" => { "id" => car.id, "call_sign" => "P-12" },
                     "received_at" => "2026-10-01T09:00:00+03:00", "closed_at" => "2026-10-01T09:30:00+03:00",
-                    "response_minutes" => 17.0, "handling_minutes" => 30)
+                    "response_minutes" => 17.0, "handling_minutes" => 30, "origin" => "user")
+    end
+
+    it "gives where a call came from and filters by it (API-01, API-02, BR-24)", :aggregate_failures do
+      sent = create(:alarm_call, guarded_site: shop, registered_by: nil, origin: :system)
+
+      expect(api_get(api_v1_call_path(sent), user:)).to include("origin" => "system", "registered_by" => nil)
+      expect(api_get(api_v1_calls_path, user:, params: { origin: %w[ system ] })["calls"].pluck("id")).to eq([ sent.id ])
     end
 
     it "refuses a period whose start is after its end (FLT-02)", :aggregate_failures do
