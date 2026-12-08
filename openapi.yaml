@@ -354,6 +354,23 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/Invalid" }
         "429": { $ref: "#/components/responses/TooMany" }
+  /api/v1/handovers:
+    get:
+      summary: The call-outs of partners of a period, by pages in the order they were saved (EXP-03)
+      operationId: listHandovers
+      parameters:
+        - { name: partner_id, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string, format: date }, description: The first day; 30 days before the last unless given }
+        - { name: to, in: query, schema: { type: string, format: date }, description: The last day; today unless given }
+        - { name: direction, in: query, schema: { type: string, enum: [sent, received] } }
+        - { name: status, in: query, schema: { type: string, enum: [offered, accepted, rejected, withdrawn, recalled, on_scene, completed, failed] } }
+        - { name: result, in: query, schema: { type: string, enum: [carried_out, recalled, not_made, in_progress] } }
+        - { name: after, in: query, schema: { type: integer }, description: The id of the last handover of the previous page }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 }, description: 100 unless given }
+      responses:
+        "200": { description: A page of handovers, content: { application/json: { schema: { $ref: "#/components/schemas/HandoverList" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 components:
   securitySchemes:
     key:
@@ -664,6 +681,31 @@ components:
                 accepted_at: { $ref: "#/components/schemas/Time" }
                 arrived_at: { $ref: "#/components/schemas/Time" }
                 closed_at: { $ref: "#/components/schemas/Time" }
+    HandoverList:
+      type: object
+      properties:
+        handovers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              number: { type: string }
+              call_id: { type: integer }
+              partner: { type: string }
+              direction: { type: string, enum: [sent, received] }
+              status: { type: string, enum: [offered, accepted, rejected, withdrawn, recalled, on_scene, completed, failed] }
+              offered_at: { $ref: "#/components/schemas/Time" }
+              accepted_at: { $ref: "#/components/schemas/Time" }
+              dispatched_at: { $ref: "#/components/schemas/Time" }
+              arrived_at: { $ref: "#/components/schemas/Time" }
+              completed_at: { $ref: "#/components/schemas/Time" }
+              ended_at: { $ref: "#/components/schemas/Time" }
+              outcome: { type: [string, "null"] }
+              reason: { type: [string, "null"] }
+              result: { type: [string, "null"], enum: [carried_out, recalled, not_made, null], description: The result marked, or else the one the status suggests (BR-29) }
+              partner_result: { type: [string, "null"], enum: [carried_out, recalled, not_made, null] }
+        next: { type: [integer, "null"], description: The after of the next page; null on the last }
     EventList:
       type: object
       properties:

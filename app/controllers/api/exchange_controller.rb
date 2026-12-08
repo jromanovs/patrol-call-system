@@ -38,6 +38,10 @@ module Api
       render json: handover.slice(:number, :status, :reason, *HandoverSync::TIMES)
     end
 
+    # EXP-04: the handovers with this partner of a period, as this
+    # installation holds them, for the partner that compares its list.
+    def index = render(json: { handovers: CallOutList.new(params.permit(:from, :to)).listing(@partner) })
+
     # EVT-06: also a request refused before the action.
     def process_action(...)
       super.tap { record if @partner }
@@ -87,7 +91,7 @@ module Api
 
     def record
       id = request.headers["webhook-id"]
-      kind = action_name == "show" ? "GET /exchange/v1/handovers" : "POST /exchange/v1/messages"
+      kind = action_name == "create" ? "POST /exchange/v1/messages" : "GET /exchange/v1/handovers"
       @partner.exchange_records.create!(direction: :received, kind:, status: response.status,
                                         reference: [ @type, id ].compact.join(", ").presence, at: Time.current,
                                         message_id: (id if response.status == 200 && !@again))
