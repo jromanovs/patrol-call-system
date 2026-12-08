@@ -107,6 +107,17 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
       expect(handover.reload.result).to eq("recalled")
     end
 
+    it "says in the panel of the call why its close is refused, where the panel takes the whole window (HND-11, #179)" do
+      principal = create(:partner, name: "Demo Security One", their_rules: { "requires_photo" => true })
+      taken = create(:alarm_call, guarded_site: site, status: :on_scene, patrol_car: create(:patrol_car), dispatched_at: 9.minutes.ago,
+                                  arrived_at: 2.minutes.ago)
+      create(:handover, call: taken, partner: principal, direction: :received, status: :on_scene)
+      post call_closing_path(taken), params: { outcome: "false_alarm" }, headers: { "HTTP_REFERER" => calls_path(call: taken.id) }
+      follow_redirect!
+
+      expect(page.at_css("#call-panel .panel-flash").text.squish).to eq("Demo Security One requires a photo")
+    end
+
     it "gives the handovers of a call in the API (API-02)" do
       handover = create(:handover, call:, partner:, offered_at: Time.zone.parse("2026-12-08 11:20"), result: :carried_out)
       body = api_get(api_v1_call_path(call), user: dispatcher)
