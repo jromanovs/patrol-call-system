@@ -78,6 +78,18 @@ RSpec.describe "The crew (CRW-01 … CRW-03, DYN-15)" do
       expect([ marker[:id], marker["data-number"], marker["data-kind"] ]).to eq([ "map_alarm_call_#{taken.id}", "00014177", nil ])
     end
 
+    # #287: a site the partner gave no name is named by its address, once.
+    it "names a partner's site without a name by its address once", :aggregate_failures do
+      taken = taken_from_partner
+      taken.update_columns(site_copy: { "address_text" => "Tērbatas iela 14, Rīga, LV-1011" })
+      CallStep.new(taken, dispatcher).dispatch(car)
+      get crew_path
+
+      screen = page.at_css(".crew-call").text.squish
+      expect(screen.scan("Tērbatas iela 14, Rīga, LV-1011").size).to eq(1)
+      expect(page.at_css(".map-small [data-map-target=site]")["data-number"]).to eq("Tērbatas iela 14")
+    end
+
     it "says when the reminders have stopped (CRW-06)", :aggregate_failures do
       travel_to(6.minutes.ago) { dispatched }
       get crew_path
