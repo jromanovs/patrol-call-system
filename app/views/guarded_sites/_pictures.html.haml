@@ -7,14 +7,16 @@
   - if pictures.any?
     .photo-grid
       - pictures.each_with_index do |picture, index|
+        -# #285: the site is ours, or one a partner gave.
+        - path = polymorphic_path([ site, :picture ], id: picture)
         %figure
-          = link_to guarded_site_picture_path(site, picture), target: "_blank", rel: "noopener" do
-            = image_tag guarded_site_picture_path(site, picture), loading: "lazy",
+          = link_to path, target: "_blank", rel: "noopener" do
+            = image_tag path, loading: "lazy",
               alt: picture.caption.presence || t("guarded_sites.pictures.alt", number: index + 1)
           - if picture.caption.present?
             %figcaption= picture.caption
           - if editable
-            = button_to t("common.delete"), guarded_site_picture_path(site, picture), method: :delete,
+            = button_to t("common.delete"), path, method: :delete,
               class: "button button-secondary button-small"
   - if editable
     = form_with model: SiteFile.new, url: guarded_site_pictures_path(site), class: "picture-add",

@@ -20,6 +20,10 @@ module HandedOver
 
   def partner_place = partner_given["name"].presence || partner_given["address_text"]
 
+  # FIL-01, #285: the site whose pictures the call shows, ours or the one a
+  # partner gave; a copy of a site that came with a call has none.
+  def pictured_site = guarded_site || partner_site
+
   # #287: the address beside the name; a site without a name is named by
   # its address, which then stands once.
   def place_detail = (partner_given["address_text"] if partner_given["name"].present?)
