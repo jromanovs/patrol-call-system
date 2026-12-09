@@ -240,6 +240,28 @@ RSpec.describe "A handover between two installations" do
     end
   end
 
+  # #299: a call the contractor completed has no car of ours to name in its
+  # row on the board: the row names the partner, as its state does (BR-31).
+  # The dispatcher signs in before the messages, which run requests inside
+  # jobs.
+  describe "the board of the principal after the contractor's outcome (BR-31)" do
+    before do
+      sign_in_as(dispatcher)
+      hand_over
+      exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
+      exchanged { CallStep.new(taken_call, dispatcher).arrive }
+      exchanged { taken.tell("handover.completed", { "number" => taken.number, "outcome" => "false_alarm" }) }
+    end
+
+    it "names the partner that reported the outcome in the row of the call" do
+      get root_path
+
+      time = I18n.l(call.reload.reported_at, format: "%H:%M")
+      expect(response.parsed_body.at_css("##{ActionView::RecordIdentifier.dom_id(call)} .call-report").text.squish)
+        .to eq("Demo Security Two reported #{time}: False alarm")
+    end
+  end
+
   describe "what the principal requires (HND-11)" do
     before do
       exchanged { one.update!(requires_arrival_position: true, requires_photo: true) }
