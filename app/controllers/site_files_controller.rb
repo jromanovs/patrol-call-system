@@ -34,7 +34,8 @@ class SiteFilesController < ApplicationController
 
   private
 
+  # #285: a site of ours, or a site a partner gave, whose pictures are only shown.
   def set_site
-    @site = GuardedSite.find(params.expect(:guarded_site_id))
+    @site = params[:partner_site_id] ? PartnerSite.find(params.expect(:partner_site_id)) : GuardedSite.find(params.expect(:guarded_site_id))
   end
 end

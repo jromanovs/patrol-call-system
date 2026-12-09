@@ -57,6 +57,10 @@ Rails.application.routes.draw do
     # FIL-01: the pictures of a site.
     resources :pictures, only: %i[ create show destroy ], controller: "site_files"
   end
+  # #285: the pictures a partner gave with a site of its list, only shown.
+  resources :partner_sites, path: "partner-sites", only: [] do
+    resources :pictures, only: :show, controller: "site_files"
+  end
   resources :addresses, only: :index
   resources :patrol_cars, path: "cars"
   resource :map, only: :show do
