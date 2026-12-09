@@ -40,7 +40,7 @@ lv:
       accept: "Pieņemt"
       refuse: "Atteikt"
       from: "No %{partner}"
-      from_with_site: "No %{partner}, tā objekts %{site}"
+      partner_with_site: "%{partner}, tā objekts %{site}"
       for_us: "Mums"
       save: "Saglabāt"
       partner_says: "Partneris saka: %{result}"

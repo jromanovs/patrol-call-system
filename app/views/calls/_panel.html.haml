@@ -59,7 +59,7 @@
       -# HND-03: a call taken from a partner: from whom, and its site there.
       %div
         %dt= t(".from_partner")
-        %dd= from_partner_words(call)
+        %dd= partner_words(call)
     %div
       %dt= t(".car")
       %dd= call.patrol_car ? link_to(call.patrol_car.call_sign, call.patrol_car) : call.serving || dash
