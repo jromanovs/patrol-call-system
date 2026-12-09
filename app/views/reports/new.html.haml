@@ -17,6 +17,7 @@
         = t("reports.new.note")
         %span.optional= t("common.optional")
       %span.hint#report-note-hint= t("reports.new.note_hint")
-      = form.text_area :note, value: @call.reported_note, rows: 2, aria: { describedby: "report-note-hint" }
+      = form.text_area :note, value: @call.reported_note, rows: 2, maxlength: 1000,
+        aria: { describedby: "report-note-hint" }
     %div
       = form.submit t("reports.new.submit"), class: "button"

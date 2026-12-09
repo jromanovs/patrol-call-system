@@ -9,6 +9,6 @@
         = t("cancellations.new.reason")
         %span.optional= t("common.optional")
       %span.hint#reason-hint= t("cancellations.new.reason_hint")
-      = form.text_area :reason, rows: 2, aria: { describedby: "reason-hint" }
+      = form.text_area :reason, rows: 2, maxlength: 1000, aria: { describedby: "reason-hint" }
     %div
       = form.submit t("cancellations.new.submit"), class: "button"

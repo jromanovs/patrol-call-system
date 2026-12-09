@@ -22,7 +22,7 @@
         = t("closings.new.note")
         %span.optional= t("common.optional")
       %span.hint#note-hint= t("closings.new.note_hint")
-      = form.text_area :note, rows: 2, aria: { describedby: "note-hint" }
+      = form.text_area :note, rows: 2, maxlength: 1000, aria: { describedby: "note-hint" }
     -# CRW-10: a frame of its own, so that adding photos leaves the outcome and the note as they are.
     - if Current.user.crew?
       = turbo_frame_tag "closing-photos" do

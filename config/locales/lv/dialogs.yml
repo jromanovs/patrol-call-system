@@ -9,7 +9,7 @@ lv:
       title: Rezultāta ziņojums
       outcome: Rezultāts
       note: Piezīme
-      note_hint: piem., sensora kļūme 7. zonā
+      note_hint: Līdz 1000 rakstzīmēm, piem., sensora kļūme 7. zonā
       submit: Nosūtīt ziņojumu
     create:
       reported: "Ziņojums nosūtīts; izsaukumu slēdz dispečers"
@@ -34,7 +34,7 @@ lv:
       outcome_hint: Ko mobilā grupa konstatēja; obligāts
       choose_outcome: Izvēlieties rezultātu
       note: Piezīme
-      note_hint: Tiek pievienota aprakstam, piem., Sensora bojājums 7. zonā
+      note_hint: Tiek pievienota aprakstam, līdz 1000 rakstzīmēm, piem., Sensora bojājums 7. zonā
       submit: Slēgt izsaukumu
     create:
       closed: Izsaukums slēgts
@@ -42,7 +42,7 @@ lv:
     new:
       title: Izsaukuma atcelšana
       reason: Iemesls
-      reason_hint: Tiek pievienots aprakstam, piem., Klients atzvanīja
+      reason_hint: Tiek pievienots aprakstam, līdz 1000 rakstzīmēm, piem., Klients atzvanīja
       submit: Atcelt izsaukumu
     create:
       cancelled: Izsaukums atcelts

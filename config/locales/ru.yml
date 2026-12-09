@@ -62,6 +62,7 @@ ru:
         guarded_site: "Объект"
         outcome: "Результат"
         reported_outcome: "Результат в отчёте"
+        reported_note: "Примечание в отчёте"
         priority: "Приоритет"
         received_at: "Время поступления"
         sensor_zone: "Зона датчика"

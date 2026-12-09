@@ -62,6 +62,7 @@ en:
         guarded_site: "Site"
         outcome: "Outcome"
         reported_outcome: "Reported outcome"
+        reported_note: "Reported note"
         priority: "Priority"
         received_at: "Time received"
         sensor_zone: "Sensor zone"

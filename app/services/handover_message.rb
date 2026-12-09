@@ -81,9 +81,11 @@ module HandoverMessage
       "handover.rejected" => { status: :rejected, ended_at: now, reason: data["reason"].to_s.presence } }.fetch(type)
   end
 
+  # #291: another installation may keep a longer note than this one does; its
+  # message is taken with the note cut to the limit of a report, not refused.
   def completed_changes(handover, data)
     outcome = data["outcome"].to_s.presence_in(Call.outcomes.keys)
-    { status: :completed, contractor_outcome: outcome, contractor_note: data["note"].to_s.presence,
+    { status: :completed, contractor_outcome: outcome, contractor_note: data["note"].to_s.truncate(1000, omission: "…").presence,
       closing_position: position_of(handover, data["closing_position"]), track: (data["track"] if data["track"].is_a?(Array)) }
   end
 
