@@ -87,7 +87,7 @@
   = render "calls/backups", call: call, backups: backups if backups.any?
   - photos = call.photos.includes(:user).order(:id)
   = render "calls/photos", call: call, photos: photos if photos.any?
-  - site = call.pictured_site
-  - if site&.site_files&.any?
-    = render "guarded_sites/pictures", site: site, editable: false,
+  - pictured = call.pictured_site
+  - if pictured&.site_files&.any?
+    = render "guarded_sites/pictures", site: pictured, editable: false,
       heading: t("guarded_sites.pictures.of_site")
