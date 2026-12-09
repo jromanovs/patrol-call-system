@@ -226,11 +226,15 @@ module CallScreenHelper
   def calls_past_keeping = Call.where.not(status: Call::ACTIVE).where(received_at: ...Setting.current.calls_kept_from.beginning_of_day).count
 
   # HND-03: the partner a call was taken from, and the number of its site there.
-  def from_partner_words(call)
+  def partner_words(call)
     partner = call.handover_taken&.partner&.name
     number = call.partner_site_number
-    number ? t("calls.handovers.from_with_site", partner:, site: number) : t("calls.handovers.from", partner:)
+    number ? t("calls.handovers.partner_with_site", partner:, site: number) : partner
   end
+
+  # #296: alone, on the board and the crew screen, the words say the preposition;
+  # in the panel the label of the row says it.
+  def from_partner_words(call) = t("calls.handovers.from", partner: partner_words(call))
 
   # HND-01, HND-03: to whom or from whom, where it stands and since when.
   def handover_words(handover)

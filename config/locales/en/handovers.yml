@@ -40,7 +40,7 @@ en:
       accept: "Accept"
       refuse: "Refuse"
       from: "From %{partner}"
-      from_with_site: "From %{partner}, its site %{site}"
+      partner_with_site: "%{partner}, its site %{site}"
       for_us: "For us"
       save: "Save"
       partner_says: "Partner says: %{result}"

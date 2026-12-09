@@ -40,7 +40,7 @@ ru:
       accept: "Принять"
       refuse: "Отклонить"
       from: "От %{partner}"
-      from_with_site: "От %{partner}, его объект %{site}"
+      partner_with_site: "%{partner}, его объект %{site}"
       for_us: "Для нас"
       save: "Сохранить"
       partner_says: "Партнёр: %{result}"
