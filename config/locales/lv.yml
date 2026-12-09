@@ -62,6 +62,7 @@ lv:
         guarded_site: "Objekts"
         outcome: "Rezultāts"
         reported_outcome: "Ziņotais rezultāts"
+        reported_note: "Ziņotā piezīme"
         priority: "Prioritāte"
         received_at: "Saņemšanas laiks"
         sensor_zone: "Sensora zona"

@@ -9,7 +9,7 @@ en:
       title: Report the result
       outcome: Outcome
       note: Note
-      note_hint: e.g. Sensor fault in zone 7
+      note_hint: Up to 1000 characters, e.g. Sensor fault in zone 7
       submit: Send the report
     create:
       reported: "Report sent; the dispatcher closes the call"
@@ -34,7 +34,7 @@ en:
       outcome_hint: What the crew found; required
       choose_outcome: Choose an outcome
       note: Note
-      note_hint: Added to the description, e.g. Sensor fault in zone 7
+      note_hint: Added to the description, up to 1000 characters, e.g. Sensor fault in zone 7
       submit: Close the call
     create:
       closed: Call closed
@@ -42,7 +42,7 @@ en:
     new:
       title: Cancel the call
       reason: Reason
-      reason_hint: Added to the description, e.g. Client called back
+      reason_hint: Added to the description, up to 1000 characters, e.g. Client called back
       submit: Cancel the call
     create:
       cancelled: Call cancelled

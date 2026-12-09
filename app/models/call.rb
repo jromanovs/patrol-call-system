@@ -82,7 +82,7 @@ class Call < ApplicationRecord
   validates :received_at, presence: true
   # UPD-09, UPD-10: what a closing or a cancellation says is kept apart from
   # the description, and may be as long.
-  validates :description, :closing_note, :cancellation_reason, length: { maximum: 1000 }
+  validates :description, :closing_note, :cancellation_reason, :reported_note, length: { maximum: 1000 }
   validate :received_at_not_in_future
   validate :outcome_of_its_kind
   validate :reported_outcome_of_its_kind
