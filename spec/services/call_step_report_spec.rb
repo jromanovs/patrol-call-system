@@ -58,6 +58,15 @@ RSpec.describe CallStep do
     expect([ call.reload.reported_outcome, car.reload.status ]).to eq([ nil, "on_scene" ])
   end
 
+  # #291: a note kept before the limit does not stop the steps of its call.
+  it "closes a call whose report kept a longer note before the limit" do
+    crew_step.report("false_alarm", "")
+    call.update_columns(reported_note: "n" * 1500)
+    described_class.new(call.reload, dispatcher).close("false_alarm", "")
+
+    expect(call.reload.status).to eq("closed")
+  end
+
   it "refuses the crew's closing while the dispatcher closes, and follows the setting when it changes", :aggregate_failures do
     expect { crew_step.close("false_alarm", "") }.to raise_error(CallStep::Refused, "The dispatcher closes this call: report the result")
 
