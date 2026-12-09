@@ -93,4 +93,49 @@ RSpec.describe "Pictures of a site (FIL-01, FIL-02)" do
       expect(SiteFile.count).to eq(1)
     end
   end
+
+  # #285: the pictures a partner gave with a site of its list (PRT-07).
+  context "with a call taken from a site of a partner's list" do
+    let(:partner_site) { create(:partner_site, details: { "name" => "Demo Shop 14" }) }
+    let(:taken) do
+      Call.create!(type: "AlarmCall", origin: :partner, alarm_type: :intrusion, partner_site:,
+                   latitude: partner_site.latitude, longitude: partner_site.longitude)
+          .tap { |call| create(:handover, call:, partner: partner_site.partner, direction: :received) }
+    end
+
+    before { create(:site_file, guarded_site: nil, partner_site:, caption: "Approach scheme") }
+
+    def picture_path = partner_site_picture_path(partner_site, SiteFile.sole)
+
+    it "shows them in the panel of the call to the staff, and gives their files", :aggregate_failures do
+      sign_in_as(create(:user))
+      get calls_path(call: taken.id)
+
+      panel = response.parsed_body.at_css("#call-panel")
+      expect(captions(panel)).to eq([ "Approach scheme" ])
+      expect(panel.at_css(".site-pictures img")["src"]).to eq(picture_path)
+      get picture_path
+      expect([ response.status, response.media_type ]).to eq([ 200, "image/jpeg" ])
+    end
+
+    it "shows them on the screen of the crew of the car sent, and gives it their files", :aggregate_failures do
+      CallStep.new(taken, create(:user)).dispatch(car)
+      sign_in_as(crew)
+      get crew_path
+
+      expect(captions(response.parsed_body)).to eq([ "Approach scheme" ])
+      get picture_path
+      expect([ response.status, response.media_type ]).to eq([ 200, "image/jpeg" ])
+    end
+
+    it "gives no file to a crew without a call for the site, nor to anybody signed out", :aggregate_failures do
+      taken
+      get picture_path
+      expect(response).to redirect_to(new_session_path)
+
+      sign_in_as(crew)
+      get picture_path
+      expect(response).to redirect_to(crew_path)
+    end
+  end
 end
