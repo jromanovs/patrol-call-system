@@ -218,6 +218,18 @@ RSpec.describe "Handovers on the board and the call (HND-01 ... HND-08)" do
       expect(lead.css(".handover-answer a, .handover-answer button").map { |action| action.text.squish }).to eq(%w[ Accept Refuse ])
     end
 
+    # #296: the label of the row says the preposition, the partner follows it.
+    it "names the partner and its site after the label of its row in the panel, in each language" do
+      rows = %w[ en lv ru ].map do |locale|
+        dispatcher.update!(locale:)
+        get calls_path(call: taken.id)
+        page.css("#call-panel dl > div").find { |row| row.text.include?("Demo Security One") }.text.squish
+      end
+
+      expect(rows).to eq([ "Came from Demo Security One, its site 00014177", "Pienāca no Demo Security One, tā objekts 00014177",
+                           "Пришёл от Demo Security One, его объект 00014177" ])
+    end
+
     # #278: a mark of its own at the partner's coordinates, told apart from
     # the sites of ours, with the way of the nearest free car of ours.
     it "marks the call on the map at the partner's coordinates, with the way of the nearest free car", :aggregate_failures do
