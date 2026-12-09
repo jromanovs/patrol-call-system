@@ -1135,7 +1135,7 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
 
 - **FIL-01** Add and delete a picture of a site
   - Input data: In the panel of a site, _Pictures_: a JPEG, PNG or WebP image of at most 5 MB and an optional caption, _Add a picture_; _Delete_ under a picture
-  - Expected result: The picture is kept and shown, with its caption, in the panel of the site, in the panel of a call for the site and on the crew screen of a call for the site, opening in full. Only a signed-in user of the staff, or the crew of a car with an active call for the site, gets its file (BR-13). A deleted picture goes with its file
+  - Expected result: The picture is kept and shown, with its caption, in the panel of the site, in the panel of a call for the site and on the crew screen of a call for the site, opening in full. Only a signed-in user of the staff, or the crew of a car with an active call for the site, gets its file (BR-13). A deleted picture goes with its file. The pictures a partner gave with a site of its list are shown and given the same way for a call taken from that site; they are changed only by the partner (PRT-07)
 - **FIL-02** A picture _(neg)_
   - Input data: A PDF, a file of another kind under the name of an image, an image over 5 MB, no file, a caption over 100 characters
   - Expected result: Refused with the message of a photo of a call (CRW-10), or of the caption; nothing is kept
@@ -1162,7 +1162,7 @@ The view _Summary_ of the screen _Calls_ (#179) calculates for the calls of its 
   - Expected result: The new key and secret are shown once. The old ones stay valid until the partner's first message with the new ones, then stop
 - **PRT-07** The list of sites of the cooperation `site_list`
   - Input data: The principal puts sites on the partner's list, changes one of them or one of its pictures, or takes one off
-  - Expected result: The contractor's installation holds each as a `PartnerSite` with the fields the rules give, its pictures among them when `site_files` is on; a change arrives without a call; a site taken off becomes inactive there
+  - Expected result: The contractor's installation holds each as a `PartnerSite` with the fields the rules give, its pictures among them when `site_files` is on, shown for a call taken from the site as those of a site of its own (FIL-01); a change arrives without a call; a site taken off becomes inactive there
 - **PRT-08** A partner is made inactive
   - Input data: `active` off
   - Expected result: No message is sent to it or taken from it; once a night its sites are deleted `sites_kept_months` after it was made inactive
