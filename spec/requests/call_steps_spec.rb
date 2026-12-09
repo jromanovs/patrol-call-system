@@ -113,6 +113,19 @@ RSpec.describe "Call steps" do
       expect([ call.reload.status, north_car.reload.status ]).to eq(%w[closed available])
     end
 
+    # #291: the dialogs say the limit the call keeps to.
+    it "says the limit of the reason and of the closing note in their dialogs, and takes no longer text (UPD-09, UPD-10)" do
+      limits = [ new_call_cancellation_path(call), new_call_closing_path(call) ].map do |path|
+        post call_arrival_path(call) if path == new_call_closing_path(call)
+        get path
+        field = response.parsed_body.at_css("textarea")
+        [ field["maxlength"], response.parsed_body.at_css("##{field['aria-describedby']}").text ]
+      end
+
+      expect(limits).to eq([ [ "1000", "Added to the description, up to 1000 characters, e.g. Client called back" ],
+                             [ "1000", "Added to the description, up to 1000 characters, e.g. Sensor fault in zone 7" ] ])
+    end
+
     it "refuses closing without an outcome (UPD-09)" do
       post call_arrival_path(call)
       post call_closing_path(call), params: { outcome: "" }

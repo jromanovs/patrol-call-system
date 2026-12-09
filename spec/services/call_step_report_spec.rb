@@ -51,6 +51,13 @@ RSpec.describe CallStep do
     expect { described_class.new(other.reload, crew).report("false_alarm", "") }.to raise_error(CallStep::Refused)
   end
 
+  # #291: the note of a report is limited as the closing note is.
+  it "refuses a note longer than 1000 characters, as a closing note, and leaves the call unreported", :aggregate_failures do
+    expect { crew_step.report("false_alarm", "n" * 1001) }
+      .to raise_error(CallStep::Refused, "Reported note is too long (maximum is 1000 characters)")
+    expect([ call.reload.reported_outcome, car.reload.status ]).to eq([ nil, "on_scene" ])
+  end
+
   it "refuses the crew's closing while the dispatcher closes, and follows the setting when it changes", :aggregate_failures do
     expect { crew_step.close("false_alarm", "") }.to raise_error(CallStep::Refused, "The dispatcher closes this call: report the result")
 

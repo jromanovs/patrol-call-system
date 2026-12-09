@@ -42,6 +42,15 @@ RSpec.describe "The report of the crew and the closing by the dispatcher" do
       expect([ dialog.at_css("textarea[name=note]"), dialog.at_css("[type=submit]")["value"] ]).to match([ be_present, "Send the report" ])
     end
 
+    # #291: the note is limited as the closing note is, and the dialog says so.
+    it "says the limit of the note in the dialog of the report and takes no longer text", :aggregate_failures do
+      get new_call_report_path(call), headers: { "Turbo-Frame" => "modal" }
+      note = page.at_css("textarea[name=note]")
+
+      expect(note["maxlength"]).to eq("1000")
+      expect(page.at_css("##{note['aria-describedby']}").text).to eq("Up to 1000 characters, e.g. Sensor fault in zone 7")
+    end
+
     it "takes the report, keeps the call on site, frees the car and shows what was reported, to change it", :aggregate_failures do
       post call_report_path(call), params: { outcome: "false_alarm", note: "Sensor fault in zone 7" }
       expect(response).to redirect_to(crew_path)

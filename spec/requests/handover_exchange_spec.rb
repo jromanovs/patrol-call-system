@@ -215,6 +215,17 @@ RSpec.describe "A handover between two installations" do
       expect(call.reload).to have_attributes(reported_outcome: "intrusion_confirmed", status: "on_scene")
     end
 
+    # #291: another installation may send a longer note than this one keeps;
+    # the message is taken with the note cut, not refused.
+    it "takes a note of the contractor longer than 1000 characters cut to them, and offers its outcome", :aggregate_failures do
+      exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
+      exchanged { CallStep.new(taken_call, dispatcher).arrive }
+      exchanged { taken.tell("handover.completed", { "number" => taken.number, "outcome" => "false_alarm", "note" => "n" * 1500 }) }
+
+      expect([ sent.status, sent.contractor_note.length, sent.contractor_note.last ]).to eq([ "completed", 1000, "…" ])
+      expect([ call.reload.reported_outcome, call.reported_note ]).to eq([ "false_alarm", sent.contractor_note ])
+    end
+
     it "keeps a copy of a photo of the crew, of the same size and digest, only when the rules return photos", :aggregate_failures do
       exchanged { CallStep.new(taken_call, dispatcher).dispatch(car) }
       exchanged { create(:call_photo, call: taken_call) }
