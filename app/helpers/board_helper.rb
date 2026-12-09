@@ -56,12 +56,13 @@ module BoardHelper
   end
 
   # #178: who reported what and when, the note, and where the car is now when
-  # it serves another call.
+  # it serves another call. BR-31, #299: the outcome of a call without a car
+  # of ours is the partner's, which has no car of ours to send elsewhere.
   def report_words(call)
     car = call.patrol_car
-    sentences = [ t("board.row.reported", car: car.call_sign, time: l(call.reported_at, format: "%H:%M"),
+    sentences = [ t("board.row.reported", car: call.serving, time: l(call.reported_at, format: "%H:%M"),
                                           outcome: enum_name(Call, :outcome, call.reported_outcome)), call.reported_note ]
-    serves = car.active_call
+    serves = car&.active_call
     sentences << t("board.row.car_now", car: car.call_sign, place: serves.place) if serves && serves != call
     sentences.compact.map { |sentence| sentence.strip.delete_suffix(".") }.join(". ")
   end
