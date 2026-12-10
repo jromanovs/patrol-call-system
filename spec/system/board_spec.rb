@@ -317,4 +317,47 @@ RSpec.describe "The column of calls on the main screen" do
     expect(box("#sos-strips")["bottom"]).to be <= box("#calls-column")["top"]
     expect(cut).to be_empty
   end
+
+  # #298: the report of a crew with the longest note it may write keeps its
+  # row to three lines while the row is folded, so that the calls below stay
+  # in view; the row opened shows the note whole.
+  context "with a call the crew reported with the longest note" do
+    let(:note) { "#{('The doors and windows are shut, no damage found, the owner was told by phone. ' * 13)[0, 999]}." }
+
+    before do
+      call = sent("Demo Warehouse 9", priority: :high).reload
+      crew = create(:user, :crew, patrol_car: call.patrol_car)
+      CallStep.new(call, crew).arrive
+      CallStep.new(call.reload, crew).report("false_alarm", note)
+      visit root_path
+    end
+
+    # The lines the report of the row shows, and whether some of it is hidden.
+    def report_lines
+      page.evaluate_script(<<~JS)
+        (() => { const words = document.querySelector(".call-report > span")
+                 const lines = Math.round(words.getBoundingClientRect().height / parseFloat(getComputedStyle(words).lineHeight))
+                 return [ lines, words.scrollHeight > words.clientHeight + 1 ] })()
+      JS
+    end
+
+    it "shows three lines of it at every width while the row is folded" do
+      expect(page).to have_css(".call-report", text: note[0, 20])
+
+      shown = [ [ 320, 640 ], [ 393, 852 ], [ 768, 1024 ], [ 1280, 800 ] ].to_h do |width, height|
+        emulate_screen(width, height)
+        [ width, report_lines ]
+      end
+      expect(shown).to eq(320 => [ 3, true ], 393 => [ 3, true ], 768 => [ 3, true ], 1280 => [ 3, true ])
+    end
+
+    it "shows the whole note once the row is opened", :aggregate_failures do
+      emulate_screen(320, 640)
+      page.find(".call-row-button", text: "Demo Warehouse 9").click
+
+      expect(page).to have_css(".call-row-button[aria-expanded=true]")
+      expect(report_lines.first).to be > 3
+      expect(report_lines.last).to be(false)
+    end
+  end
 end
