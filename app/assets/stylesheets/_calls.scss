@@ -41,10 +41,11 @@
   gap: 0.5rem;
 }
 
+// 25rem: the Latvian hint of the search, the longest, whole in Inter (#302).
 .search-field {
   position: relative;
   flex: 1 1 16rem;
-  max-width: 24rem;
+  max-width: 25rem;
   margin: 0;
 
   .icon {
