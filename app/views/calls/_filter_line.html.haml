@@ -4,10 +4,10 @@
 - change = "change->auto-submit#submit"
 .filter-line
   .field.search-field
-    = label_tag :q, t(".search"), class: "visually-hidden"
+    = label_tag :q, t(".search")
     = outline_icon("magnifying-glass", 18)
-    = search_field_tag :q, filter.q, autocomplete: "off", placeholder: t(".search_placeholder"),
-      aria: { describedby: "q-hint" }, data: { action: "input->auto-submit#submit" }
+    = search_field_tag :q, filter.q, autocomplete: "off", aria: { describedby: "q-hint" },
+      data: { action: "input->auto-submit#submit" }
     %span.hint.visually-hidden#q-hint= t(".search_hint")
   %fieldset.chips
     %legend.visually-hidden= t(".period")
