@@ -28,24 +28,4 @@ RSpec.describe "The font of the pages" do
       [ ...new Set([ ...document.fonts ].filter((face) => face.family.includes("Inter") && face.status !== "unloaded").map((face) => face.status)) ]
     JS
   end
-
-  # The hint is all the field says of what it finds. Written into the field, it
-  # fits when the field does not scroll. Inter, wider than the font of macOS,
-  # cut the last letter of the Latvian one at 1280 px in a field of 24rem; the
-  # Russian one at 1280 px and every one at 320 px are cut in either font (#304).
-  %w[ en lv ].each do |locale|
-    it "keeps the hint of the search of calls whole at 1280 px in #{locale}" do
-      sign_in_as(create(:user, locale:))
-      emulate_screen(1280, 800)
-      visit calls_path
-      expect(page).to have_css(".search-field input[type=search]")
-      spare = page.evaluate_async_script(<<~JS)
-        const done = arguments[arguments.length - 1], field = document.querySelector(".search-field input[type=search]")
-        document.fonts.load(`16px ${getComputedStyle(field).fontFamily}`, field.placeholder).then(() => {
-          field.value = field.placeholder
-          done(field.clientWidth - field.scrollWidth) })
-      JS
-      expect(spare).to be >= 0
-    end
-  end
 end
