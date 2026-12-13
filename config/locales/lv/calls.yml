@@ -97,8 +97,7 @@ lv:
       states:
         open: Atvērti
     filter_line:
-      search: Meklēšana
-      search_placeholder: Numurs, objekts, zvanītājs vai automašīna
+      search: "Meklēšana: numurs, objekts, zvanītājs vai automašīna"
       search_hint: Objekts, līguma numurs, zvanītājs vai mobilās grupas SOS automašīna, vismaz 2 rakstzīmes
       period: Periods
       period_hint: Dienas līdz šodienai pēc Rīgas laika

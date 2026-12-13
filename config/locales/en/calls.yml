@@ -87,8 +87,7 @@ en:
       states:
         open: Open
     filter_line:
-      search: Search
-      search_placeholder: Number, site, caller or car
+      search: "Search: number, site, caller or car"
       search_hint: Site, contract number, caller or the car of a crew's SOS, 2 characters or more
       period: Period
       period_hint: Days up to today, Riga time
