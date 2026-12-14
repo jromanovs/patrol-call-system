@@ -25,13 +25,15 @@
   ],
   "packageRules": [
     {
-      "description": "Ruby of .ruby-version and of the Dockerfile in one pull request: spec/kamal/image_sources_spec.rb stops one without the other",
+      "description": "A major version of Ruby, of .ruby-version and of the Dockerfile, in one pull request of its own: spec/kamal/image_sources_spec.rb stops one without the other. A minor version comes in the weekly group, which takes both",
       "matchDepNames": ["ruby", "docker.io/library/ruby"],
+      "matchUpdateTypes": ["major"],
       "groupName": "Ruby"
     },
     {
-      "description": "Node.js of the checks and of the Dockerfile in one pull request: spec/kamal/image_sources_spec.rb holds the same major version",
+      "description": "A major version of Node.js, of the checks and of the Dockerfile, in one pull request of its own: spec/kamal/image_sources_spec.rb holds the same major version. A minor version comes in the weekly group, which takes both",
       "matchDepNames": ["node", "docker.io/library/node"],
+      "matchUpdateTypes": ["major"],
       "groupName": "Node.js"
     },
     {
