@@ -61,7 +61,7 @@ gem "solid_cache"
 gem "solid_queue"
 gem "solid_cable"
 # Errors of production kept in the primary database and listed at /errors.
-gem "solid_errors", "~> 0.9.1"
+gem "solid_errors", "~> 0.10.0"
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
