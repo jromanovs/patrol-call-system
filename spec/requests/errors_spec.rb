@@ -64,6 +64,27 @@ RSpec.describe "The page of errors" do
     expect(response).to redirect_to("/session/new")
   end
 
+  # The JSON API of solid_errors is built on ActionController::API, outside
+  # the sign-in of the application, and stays off while no key is set.
+  it "keeps the JSON API of the errors off, to the administrator too", :aggregate_failures do
+    Rails.error.report(RuntimeError.new("the filter failed"))
+
+    get "/errors/api/errors"
+    expect(response).to have_http_status(:not_found)
+
+    sign_in_as(create(:user, :administrator))
+    get "/errors/api/errors"
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "would ask the key of the JSON API of the errors once a key is set" do
+    allow(SolidErrors).to receive(:api_key).and_return("a key")
+
+    get "/errors/api/errors", headers: { "Authorization" => "Token token=another" }
+
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it "removes the occurrences of a resolved error older than 30 days" do
     expect(SolidErrors.destroy_after).to eq(30.days)
   end
