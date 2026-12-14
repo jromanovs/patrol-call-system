@@ -20,6 +20,17 @@ RSpec.describe "RenovateSchedule" do
       .to include([ "ruby", "docker.io/library/ruby" ], [ "openssl" ])
   end
 
+  # #161: the two sources of Node.js and of Ruby come in a pull request of
+  # their own for a major version only. A minor version comes in the weekly
+  # group, which takes both sources together; Node.js 26.15.0 came alone in
+  # #240 and was missed for a week.
+  it "groups Node.js and Ruby apart from the weekly group for a major version only" do
+    groups = settings["packageRules"].select { |rule| rule.key?("groupName") }
+
+    expect(groups.to_h { |rule| [ rule["groupName"], rule["matchUpdateTypes"] ] })
+      .to eq("Node.js" => [ "major" ], "Ruby" => [ "major" ])
+  end
+
   # #161: Renovate reads no version of an ARG that FROM uses with a suffix
   # (node:$NODE_VERSION-slim), and moved the checks alone to Node.js 26 and
   # Ruby 4. Rules of its own find them in the Dockerfile under the names of
