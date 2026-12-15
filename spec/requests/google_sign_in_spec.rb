@@ -64,4 +64,16 @@ RSpec.describe "Sign-in with Google" do
 
     expect(flash[:alert]).to eq("No account for this address. Ask the administrator.")
   end
+
+  # GHSA-hrv3-7rwv-g99h: before omniauth 2.4.3 every nested info key of an
+  # answer copied all the keys below it again, so that info keys nested 100
+  # deep built 5151 info hashes and the time grew as the square of the depth.
+  it "builds the info of an answer with nested info keys once a level" do
+    nested = 100.times.reduce({ "name" => "Dispatcher" }) { |info, _| { "info" => info } }
+    allow(OmniAuth::AuthHash::InfoHash).to receive(:new).and_call_original
+
+    OmniAuth::AuthHash.new("info" => nested)
+
+    expect(OmniAuth::AuthHash::InfoHash).to have_received(:new).at_most(101).times
+  end
 end
