@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   get "apple-touch-icon-precomposed" => "touch_icons#show", constraints: { format: "png" }
   # API-11: what Traccar Client sends, open to it (BR-13).
   match "traccar" => "traccar#create", via: %i[ get post ], as: :traccar
+  # AUTH-08: what the search engines may read, and the page they may list.
+  get "robots.txt" => "search_engines#robots", format: false
+  get "sitemap.xml" => "search_engines#sitemap", format: false, defaults: { format: :xml }, as: :sitemap
 
   # The errors of production, for the administrator only (ErrorPagesController).
   mount SolidErrors::Engine, at: "/errors"
