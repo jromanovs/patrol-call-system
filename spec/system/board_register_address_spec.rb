@@ -22,15 +22,23 @@ RSpec.describe "The call form opened by its address" do
   end
 
   # The layout shifts of the load as a browser counts them for the page:
-  # those within half a second of an input are left out.
-  def shift
+  # those within half a second of an input are left out. Each names the
+  # elements it moved, with their top and height before and after, so that a
+  # failure on a slower machine tells what moved.
+  def shifts
     page.evaluate_async_script(<<~JS)
       const done = arguments[0]
-      let sum = 0
+      const found = []
+      const name = (node) => node ? [ node.tagName, node.id, node.className ].filter(String).join(" ") : "gone"
+      const box = (rect) => [ Math.round(rect.y), Math.round(rect.height) ]
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) if (!entry.hadRecentInput) sum += entry.value
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue
+          const moved = entry.sources.map((source) => [ name(source.node), box(source.previousRect), box(source.currentRect) ])
+          found.push({ value: entry.value, at: Math.round(entry.startTime), moved })
+        }
       }).observe({ type: "layout-shift", buffered: true })
-      setTimeout(() => done(sum), 1000)
+      setTimeout(() => done(found), 1000)
     JS
   end
 
@@ -40,7 +48,8 @@ RSpec.describe "The call form opened by its address" do
       visit root_path(register: 1)
 
       expect(page).to have_css("#calls-column #register-form [role=combobox]")
-      expect(shift).to be <= 0.1
+      moves = shifts
+      expect(moves.sum { |move| move["value"] }).to be <= 0.1, "the board moved: #{moves.inspect}"
     end
   end
 
