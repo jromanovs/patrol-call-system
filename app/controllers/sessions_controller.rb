@@ -27,4 +27,10 @@ class SessionsController < ApplicationController
     terminate_session
     redirect_to new_session_path, status: :see_other
   end
+
+  private
+
+  # #317: the address of a language draws the page in it, whatever the
+  # browser asks for and the user chose.
+  def page_language = params[:locale].presence_in(Language.offered) || super
 end
