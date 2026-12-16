@@ -43,7 +43,7 @@
             %span= site.address.full_address
         %button.button.button-secondary.button-small{ type: "button", data: { action: "register#change" } }
           = t(".change")
-      = render "register_alarm", form: form, call: @call, alarm: alarm
+      = render "calls/register_alarm", form: form, call: @call, alarm: alarm
       %fieldset.register-client{ hidden: alarm, disabled: alarm, data: { register_target: "client" } }
         %legend.visually-hidden= t("calls.kinds.client")
         .field
@@ -89,4 +89,4 @@
             = form.datetime_field :received_at, value: @call.received_at&.strftime("%Y-%m-%dT%H:%M"),
               aria: { describedby: field_description(@call, :received_at),
                       invalid: ("true" if @call.errors.include?(:received_at)) }
-      = render "register_actions"
+      = render "calls/register_actions"

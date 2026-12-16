@@ -10,6 +10,9 @@ class BoardController < ApplicationController
     @positions = CarPosition.of_tracked.to_a
     # #166: the car the first call that waits is offered.
     @offer = OfferedCar.for(@waiting.first, @positions) if @waiting.any?
+    # #244, #316: the form of a new call asked for by the address comes with
+    # the board, so that the column is drawn once.
+    @call = AlarmCall.new if params[:register] && policy(AlarmCall.new).new?
     build = MapBuild.new
     @map = build.current
     return start_first_build(build) if @map.nil?
