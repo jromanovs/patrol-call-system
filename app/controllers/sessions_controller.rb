@@ -7,7 +7,10 @@ class SessionsController < ApplicationController
   rate_limit to: 10, within: 3.minutes, store: ATTEMPTS, only: :create,
              with: -> { redirect_to new_session_path, alert: t("common.try_later") }
 
+  # #317: an address of a language the system does not offer is no page.
   def new
+    language = request.path_parameters[:locale]
+    raise ActionController::RoutingError, request.path if language && Language.offered.exclude?(language)
   end
 
   def create
@@ -32,5 +35,5 @@ class SessionsController < ApplicationController
 
   # #317: the address of a language draws the page in it, whatever the
   # browser asks for and the user chose.
-  def page_language = params[:locale].presence_in(Language.offered) || super
+  def page_language = request.path_parameters[:locale].presence_in(Language.offered) || super
 end

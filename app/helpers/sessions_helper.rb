@@ -9,7 +9,7 @@ module SessionsHelper
 
   # The address of the page drawn: that of its language, or the default.
   def sign_in_address
-    language = params[:locale].presence_in(Language.offered)
+    language = request.path_parameters[:locale].presence_in(Language.offered)
     language ? language_session_url(locale: language) : new_session_url
   end
 end
