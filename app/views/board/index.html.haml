@@ -18,16 +18,20 @@
     %h1.visually-hidden#calls-title= t(".active_calls")
     -#
       #174: Register call opens its form in this frame, in place of the calls
-      that wait; #244: from another screen, the board opens with the form.
-    = turbo_frame_tag "register", src: (new_call_path if params[:register]) do
-      .column-lead{ class: ("waits" if first) }
-        .column-head
-          %h2= t(".waiting", count: @waiting.size)
-          = link_to new_call_path, class: "button button-secondary", data: { turbo_frame: "register" } do
-            = outline_icon("plus", 20)
-            = t(".register")
-        - if first
-          = render "board/lead", call: first, map: @map, offer: @offer, setting: @setting
+      that wait; #244, #316: from another screen, the board opens with the
+      form already in it.
+    - if @call
+      = render template: "calls/register"
+    - else
+      = turbo_frame_tag "register" do
+        .column-lead{ class: ("waits" if first) }
+          .column-head
+            %h2= t(".waiting", count: @waiting.size)
+            = link_to new_call_path, class: "button button-secondary", data: { turbo_frame: "register" } do
+              = outline_icon("plus", 20)
+              = t(".register")
+          - if first
+            = render "board/lead", call: first, map: @map, offer: @offer, setting: @setting
     .column-rows
       - if others.any?
         .calls-waiting
