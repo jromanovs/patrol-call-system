@@ -43,4 +43,12 @@ RSpec.describe "The call form opened by its address" do
       expect(shift).to be <= 0.1
     end
   end
+
+  it "brings the calls back to the column when the form is cancelled", :aggregate_failures do
+    visit root_path(register: 1)
+    within("#calls-column") { click_link "Cancel" }
+
+    expect(page).to have_current_path(root_path)
+    expect(page).to have_css("#calls-column .column-lead", text: "Register call").and have_css("#calls-column .call-row", text: "Demo Noliktava 1")
+  end
 end
