@@ -2,8 +2,11 @@
   #200: a line under the header while the browser holds the sound of an SOS
   back; the header itself has no room beside its menu. A press on it, or
   anywhere, turns the sound on (sound controller), and a screen reader is
-  told so.
-%button.sound-line{ type: "button", hidden: true, data: { sound_target: "sign" } }
+  told so. #316: a browser holds the sound back until a page loaded whole is
+  touched, so the line comes shown, and nothing under it moves when it would
+  show; it is kept over the visits after it, so that a sound turned on keeps
+  it away.
+%button.sound-line#sound-line{ type: "button", data: { sound_target: "sign", turbo_permanent: true } }
   = outline_icon("speaker-x-mark", 18)
   %span= t(".off")
 %p.visually-hidden{ role: "status", data: { sound_target: "status", on: t(".on") } }
