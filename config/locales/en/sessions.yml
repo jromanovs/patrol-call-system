@@ -3,6 +3,10 @@ en:
   sessions:
     new:
       title: Sign in
+      # AUTH-08: what a search engine shows of the system under the link to it.
+      description: >-
+        Patrol Call System: the dispatchers of a security company take the calls of guarded sites,
+        send patrol cars to them and follow the cars on the map.
       email_address: E-mail address
       email_address_hint: "Example: dispatcher@example.com"
       password: Password

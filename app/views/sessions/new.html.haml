@@ -1,4 +1,13 @@
 - content_for(:title, "#{t('.title')} — Patrol Call System")
+-# AUTH-08: what a search engine and a link preview show of the system.
+- content_for(:head) do
+  %meta{ name: "description", content: t(".description") }
+  %link{ rel: "canonical", href: new_session_url }
+  %meta{ property: "og:type", content: "website" }
+  %meta{ property: "og:title", content: content_for(:title) }
+  %meta{ property: "og:description", content: t(".description") }
+  %meta{ property: "og:url", content: new_session_url }
+  %meta{ property: "og:image", content: image_url("icon.png") }
 .sign-in.form-card
   %h1= t(".title")
 
