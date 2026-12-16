@@ -92,6 +92,24 @@ RSpec.describe "The sign of a held sound" do
     end
   end
 
+  # #316: the line comes with the page, so that nothing under it moves when
+  # it shows; the layout shifts are counted as a browser counts them.
+  it "comes with the page, so that the page does not move under it" do
+    sign_in_as(create(:user, locale: "en"))
+    visit calls_path
+    expect(page).to have_css(".sound-line")
+
+    shift = page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      let sum = 0
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (!entry.hadRecentInput) sum += entry.value
+      }).observe({ type: "layout-shift", buffered: true })
+      setTimeout(() => done(sum), 1000)
+    JS
+    expect(shift).to be <= 0.01
+  end
+
   it "stands under the header on a narrow window too, until the first tap" do
     sign_in_as(create(:user, locale: "en"))
     emulate_screen(393, 852)
