@@ -94,12 +94,8 @@ RSpec.describe "The sign of a held sound" do
 
   # #316: the line comes with the page, so that nothing under it moves when
   # it shows; the layout shifts are counted as a browser counts them.
-  it "comes with the page, so that the page does not move under it" do
-    sign_in_as(create(:user, locale: "en"))
-    visit calls_path
-    expect(page).to have_css(".sound-line")
-
-    shift = page.evaluate_async_script(<<~JS)
+  def shift
+    page.evaluate_async_script(<<~JS)
       const done = arguments[0]
       let sum = 0
       new PerformanceObserver((list) => {
@@ -107,6 +103,23 @@ RSpec.describe "The sign of a held sound" do
       }).observe({ type: "layout-shift", buffered: true })
       setTimeout(() => done(sum), 1000)
     JS
+  end
+
+  it "comes with the page, so that the page does not move under it" do
+    sign_in_as(create(:user, locale: "en"))
+    visit calls_path
+    expect(page).to have_css(".sound-line")
+
+    expect(shift).to be <= 0.01
+  end
+
+  # DYN-19: the hint under the strips of an SOS as well.
+  it "comes with the page while an SOS waits, with the hint of the strip, so that the page does not move" do
+    create(:sos_call, raised_by: create(:patrol_car))
+    sign_in_as(create(:user, locale: "en"))
+    visit calls_path
+    expect(page).to have_css(".sound-line").and have_css(".sos-hint")
+
     expect(shift).to be <= 0.01
   end
 

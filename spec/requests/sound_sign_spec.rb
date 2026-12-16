@@ -22,4 +22,16 @@ RSpec.describe "The sign of a held sound on a page" do
     get crew_path
     expect(page.css(".sound-line")).to be_empty
   end
+
+  # DYN-19, #316: the hint under the strips of an SOS comes shown with them,
+  # as the line does; without an SOS there is nothing to hint.
+  it "shows the hint of a held sound under the strips of an SOS with the page, and none without one", :aggregate_failures do
+    sign_in_as(create(:user))
+    get calls_path
+    expect(page.at_css("#sos-strips .sos-hint").key?("hidden")).to be(true)
+
+    create(:sos_call, raised_by: create(:patrol_car))
+    get calls_path
+    expect(page.at_css("#sos-strips .sos-hint").key?("hidden")).to be(false)
+  end
 end
