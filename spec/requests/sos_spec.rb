@@ -70,8 +70,10 @@ RSpec.describe "A crew's SOS (BR-21, UPD-13, DSP-06, DYN-19)" do
       strips = page.at_css("#sos-strips")
       expect(strips.to_h).to include("data-controller" => "sos", "data-sos-interval-value" => "5")
       hint = strips.at_css("[data-sos-target=hint]")
-      # #247: the words of the line under the header, which tells the same.
-      expect([ hint.text.squish, hint.key?("hidden") ]).to eq([ "Sound is off: press anywhere on the page", true ])
+      # #247: the words of the line under the header, which tells the same;
+      # #316: shown with the strip, as a browser holds the sound back until a
+      # page loaded whole is touched.
+      expect([ hint.text.squish, hint.key?("hidden") ]).to eq([ "Sound is off: press anywhere on the page", false ])
     end
 
     it "says that the sound is held back in the words of the line under the header, in Latvian and Russian (#247)" do
