@@ -19,9 +19,9 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[ new create destroy ]
   # #317: the sign-in page at an address of each language, which a search
-  # engine finds without naming a language (AUTH-08).
-  get ":locale/session/new" => "sessions#new", as: :language_session,
-                                               constraints: { locale: Regexp.union(I18n.available_locales.map(&:to_s)) }
+  # engine finds without naming a language (AUTH-08). The page tells which
+  # languages there are, as they are offered to the users (USR-10).
+  get ":locale/session/new" => "sessions#new", as: :language_session
   get "captcha" => "captcha#challenge", as: :captcha_challenge
   get "auth/google_oauth2/callback" => "google_sessions#create"
   get "auth/failure" => "google_sessions#failure"
