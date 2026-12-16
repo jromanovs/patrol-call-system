@@ -1,8 +1,11 @@
 -#
   DSP-06, DYN-19: the crew's SOS signals nobody has acknowledged, on every
   page of the staff. The sos controller sounds while there is one, and shows
-  the hint while the browser holds the sound back.
+  the hint while the browser holds the sound back. #316: a browser holds the
+  sound back until a page loaded whole is touched, so the hint comes shown
+  with an SOS, and nothing under it moves when it would show; strips sent
+  later lose it before they are drawn when the sound runs.
 #sos-strips{ data: { controller: "sos", sos_interval_value: 5 } }
   - calls.each do |call|
     = render "sos_calls/strip", call:
-  %p.sos-hint{ hidden: true, data: { sos_target: "hint" } }= t(".no_sound")
+  %p.sos-hint{ hidden: calls.none?, data: { sos_target: "hint" } }= t(".no_sound")
