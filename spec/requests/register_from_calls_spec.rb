@@ -12,8 +12,11 @@ RSpec.describe "Register call from the screen Calls" do
     get calls_path
     expect(response.parsed_body.at_css("main a.button", text: "Register call")["href"]).to eq(root_path(register: 1))
 
+    # #316: the form comes in the first answer, not by a second request of
+    # its frame after the column was drawn.
     get root_path(register: 1)
-    expect(response.parsed_body.at_css("turbo-frame#register")["src"]).to eq(new_call_path)
+    frame = response.parsed_body.at_css("turbo-frame#register")
+    expect([ frame["src"], frame.css("#register-form [role=combobox]").size, frame.css(".column-lead").size ]).to eq([ nil, 1, 0 ])
   end
 
   it "leads the address of the form, asked as a page, to the board with the form open" do

@@ -1,0 +1,46 @@
+require "rails_helper"
+
+# #316: the form of a new call opened by its address (a bookmark, a reload,
+# the way back) is in the column from the first paint, so that the board does
+# not move under the dispatcher: the layout shift of that load stays within
+# the 0.1 of a good page (web.dev, Web Vitals).
+RSpec.describe "The call form opened by its address" do
+  include_context "without the seeded records"
+
+  let(:dispatcher) { create(:user, locale: "en") }
+
+  before do
+    allow(MapBuild).to receive(:new)
+      .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
+    # A column with calls that wait and calls on their way, as in a shift.
+    6.times { |index| create(:alarm_call, guarded_site: create(:guarded_site, name: "Demo Veikals #{index + 1}")) }
+    2.times do |index|
+      create(:alarm_call, guarded_site: create(:guarded_site, name: "Demo Noliktava #{index + 1}"))
+        .tap { |call| CallStep.new(call, dispatcher).dispatch(create(:patrol_car, call_sign: "P-#{20 + index}")) }
+    end
+    sign_in_as(dispatcher)
+  end
+
+  # The layout shifts of the load as a browser counts them for the page:
+  # those within half a second of an input are left out.
+  def shift
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      let sum = 0
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (!entry.hadRecentInput) sum += entry.value
+      }).observe({ type: "layout-shift", buffered: true })
+      setTimeout(() => done(sum), 1000)
+    JS
+  end
+
+  [ [ 320, 700 ], [ 393, 852 ], [ 768, 1024 ], [ 1280, 800 ], [ 1440, 900 ] ].each do |width, height|
+    it "draws the form in the column from the first paint at #{width} px, without moving the board", :aggregate_failures do
+      emulate_screen(width, height)
+      visit root_path(register: 1)
+
+      expect(page).to have_css("#calls-column #register-form [role=combobox]")
+      expect(shift).to be <= 0.1
+    end
+  end
+end
