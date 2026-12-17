@@ -53,6 +53,26 @@ RSpec.describe "The call form opened by its address" do
     end
   end
 
+  # #320: a slow browser paints the page before it has read all of it, and
+  # the map comes after the column in the page: its row above the column is
+  # kept from the start, so that the column does not move when the map comes.
+  # On GitHub the column moved down by the height of the map, 0.2688.
+  it "keeps the place of the map above the column at 320 px before the map is read" do
+    emulate_screen(320, 700)
+    visit root_path(register: 1)
+    expect(page).to have_css("#calls-column #register-form [role=combobox]")
+
+    tops = page.evaluate_script(<<~JS)
+      (() => {
+        const top = () => Math.round(document.getElementById("calls-column").getBoundingClientRect().top)
+        const before = top()
+        document.querySelector(".board-map").remove()
+        return [ before, top() ]
+      })()
+    JS
+    expect(tops.uniq.size).to eq(1), "without the map the column moved from #{tops.first} to #{tops.last} px"
+  end
+
   it "brings the calls back to the column when the form is cancelled", :aggregate_failures do
     visit root_path(register: 1)
     within("#calls-column") { click_link "Cancel" }
