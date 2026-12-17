@@ -9,6 +9,9 @@ RSpec.configure do |config|
   config.before(:each, type: :system) do
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ] do |options|
       options.add_argument("--mute-audio")
+      # #324: since Chrome 159 a machine without a graphics card, as those of
+      # GitHub are, gives the map no WebGL unless Chrome draws it in software.
+      options.add_argument("--enable-unsafe-swiftshader")
     end
   end
 end
