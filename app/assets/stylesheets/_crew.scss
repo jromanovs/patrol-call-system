@@ -472,6 +472,52 @@
   dd {
     margin: 0;
   }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// #322: the devices signed in to the account, each after the icon of a phone
+// or of a computer, with Sign out at the end of the row.
+.devices .row {
+  grid-template-columns: 1fr auto;
+
+  @media (max-width: $narrow) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.device {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+
+  .icon {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: $text-muted;
+  }
+}
+
+.device-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.device-name {
+  font-weight: 700;
+}
+
+.this-device {
+  color: $notice;
+  font-weight: 600;
 }
 
 // USR-07: the dialog of the picture — the picture large, then the ways to

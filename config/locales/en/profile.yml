@@ -17,6 +17,35 @@ en:
       no_key: No valid key
       open_html: Open %{page}
       open_page: the API key page
+      devices: Your devices
+      this_device: This device
+      in_use: in use now
+      last_used: last used %{time}
+      sign_out_html: Sign out %{device}
+      of_device: of %{device}
+  profile_devices:
+    destroy:
+      signed_out: Signed out of %{device}
+      gone: The device is already signed out
+  # A device signed in to the account: its browser on its system.
+  devices:
+    name: "%{browser} on %{system}"
+    browsers:
+      chrome: Chrome
+      edge: Edge
+      firefox: Firefox
+      opera: Opera
+      safari: Safari
+      samsung: Samsung Internet
+      unknown: Unknown browser
+    systems:
+      android: Android
+      chromeos: ChromeOS
+      ios: iOS
+      linux: Linux
+      macos: macOS
+      windows: Windows
+      unknown: an unknown system
   passwords:
     edit:
       title: Change password

@@ -129,6 +129,8 @@ Rails.application.routes.draw do
     resource :picture, only: %i[ edit update destroy ], controller: "profile_pictures" do
       post :gravatar
     end
+    # #322: the sign-out of another device signed in to the account.
+    resources :devices, only: :destroy, controller: "profile_devices"
   end
   get "users/:id/picture" => "user_pictures#show", as: :user_picture
   resource :password, path: "profile/password", only: %i[ edit update ]

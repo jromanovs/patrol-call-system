@@ -17,6 +17,35 @@ ru:
       no_key: Действующего ключа нет
       open_html: Открыть %{page}
       open_page: страницу ключа API
+      devices: Ваши устройства
+      this_device: Это устройство
+      in_use: используется сейчас
+      last_used: последнее использование %{time}
+      sign_out_html: Выйти %{device}
+      of_device: на устройстве %{device}
+  profile_devices:
+    destroy:
+      signed_out: На устройстве %{device} выполнен выход
+      gone: На этом устройстве выход уже выполнен
+  # A device signed in to the account: its browser on its system.
+  devices:
+    name: "%{browser}, %{system}"
+    browsers:
+      chrome: Chrome
+      edge: Edge
+      firefox: Firefox
+      opera: Opera
+      safari: Safari
+      samsung: Samsung Internet
+      unknown: Неизвестный браузер
+    systems:
+      android: Android
+      chromeos: ChromeOS
+      ios: iOS
+      linux: Linux
+      macos: macOS
+      windows: Windows
+      unknown: неизвестная система
   passwords:
     edit:
       title: Изменение пароля

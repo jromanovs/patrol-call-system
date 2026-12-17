@@ -2,5 +2,9 @@
 class ProfilesController < ApplicationController
   skip_before_action :keep_crew_on_its_screen
 
-  def show; end
+  # #322: the devices signed in to the account, this one first, the others
+  # by their last use.
+  def show
+    @devices = [ Current.session, *Current.user.sessions.excluding(Current.session).order(updated_at: :desc, id: :desc) ]
+  end
 end
