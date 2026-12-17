@@ -99,8 +99,9 @@ RSpec.describe "The buttons of the theme, the language and the account in the he
     expect(Rails.root.join("app/helpers/icons_helper.rb").read).to include("Heroicons", "MIT licence", "Copyright (c) Tailwind Labs, Inc.")
     # #199: the clock of a call that waits too long is the seventeenth; #177: the
     # signs of the crew's three steps make twenty; #200: the held sound, one more;
-    # #179: the search, Filters, the removal of a filter and Delete old calls.
-    expect(Rails.root.join("SPECIFICATION.md").read).to match(/\*\*Heroicons\*\*.*MIT.*Twenty-five of its outline icons/)
-    expect(IconsHelper::OUTLINES.size).to eq(25)
+    # #179: the search, Filters, the removal of a filter and Delete old calls;
+    # #322: the phone in the list of the devices signed in to the account.
+    expect(Rails.root.join("SPECIFICATION.md").read).to match(/\*\*Heroicons\*\*.*MIT.*Twenty-six of its outline icons/)
+    expect(IconsHelper::OUTLINES.size).to eq(26)
   end
 end
