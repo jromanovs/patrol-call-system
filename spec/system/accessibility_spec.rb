@@ -65,6 +65,21 @@ RSpec.describe "Accessibility of the main screens" do
         end
       end
 
+      # #322: the row of another device, with its Sign out, and the telling
+      # after a sign-out.
+      it "keeps the profile with the devices signed in to the account clean" do
+        user = create(:user, :administrator, locale: "en", theme:)
+        user.sessions.create!(user_agent: "Mozilla/5.0 (Linux; Android 14) Chrome/131.0.0.0 Mobile Safari/537.36", ip_address: "46.109.33.7")
+        user.sessions.create!(ip_address: "212.3.192.40")
+        sign_in_as(user)
+        visit profile_path
+        click_on "Sign out of Chrome on Android"
+
+        expect(page).to have_css(".flash", text: "Signed out of Chrome on Android").and have_css("body[data-theme='#{theme}']")
+        expect(page).to have_button("Sign out of Unknown browser on an unknown system")
+        expect(page).to be_axe_clean.according_to(*rules)
+      end
+
       it "keeps the crew screen clean" do
         sign_in_as(create(:user, :crew, patrol_car: car, theme:))
         visit crew_path
