@@ -71,8 +71,12 @@ body.main-screen {
   display: flex;
   height: 100%;
 
+  // #320: the column comes before the map in the page, and a slow browser
+  // paints what it has read; the row of the map is kept above the column
+  // from the first paint, so that the column does not move when the map comes.
   @media #{$stacked} {
-    flex-direction: column-reverse;
+    display: grid;
+    grid-template-rows: clamp(8rem, 32dvh, 26rem) minmax(0, 1fr);
   }
 }
 
@@ -90,7 +94,7 @@ body.main-screen {
   container-type: size;
 
   @media #{$stacked} {
-    flex: 1;
+    grid-row: 2;
     width: 100%;
     max-width: none;
     border-right: 0;
@@ -103,8 +107,7 @@ body.main-screen {
   min-width: 0;
 
   @media #{$stacked} {
-    flex: none;
-    height: clamp(8rem, 32dvh, 26rem);
+    grid-row: 1;
   }
 }
 
