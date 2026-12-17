@@ -2,7 +2,7 @@
 
 Web application for the monitoring centre of a private security company: guarded sites, patrol cars, alarm and client calls, dispatching and statistics. What the system does is described in [SPECIFICATION.md](SPECIFICATION.md).
 
-The code is free and open source under the BSD 3-Clause License, see [LICENSE](LICENSE).
+The code is free and open source under the BSD 3-Clause License, see [LICENSE](LICENSE). Third-party components used by the application are covered by their own licences.
 
 ## Documents
 
