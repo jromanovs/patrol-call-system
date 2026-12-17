@@ -17,6 +17,35 @@ lv:
       no_key: Nav derīgas atslēgas
       open_html: Atvērt %{page}
       open_page: API atslēgas lapu
+      devices: Jūsu ierīces
+      this_device: Šī ierīce
+      in_use: lietota tagad
+      last_used: pēdējo reizi lietota %{time}
+      sign_out_html: Iziet %{device}
+      of_device: ierīcē %{device}
+  profile_devices:
+    destroy:
+      signed_out: Ierīcē %{device} jāieiet no jauna
+      gone: Šajā ierīcē jau ir iziets
+  # A device signed in to the account: its browser on its system.
+  devices:
+    name: "%{browser}, %{system}"
+    browsers:
+      chrome: Chrome
+      edge: Edge
+      firefox: Firefox
+      opera: Opera
+      safari: Safari
+      samsung: Samsung Internet
+      unknown: Nezināms pārlūks
+    systems:
+      android: Android
+      chromeos: ChromeOS
+      ios: iOS
+      linux: Linux
+      macos: macOS
+      windows: Windows
+      unknown: nezināma sistēma
   passwords:
     edit:
       title: Paroles maiņa

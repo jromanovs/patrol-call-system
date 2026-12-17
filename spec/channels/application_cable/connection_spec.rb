@@ -3,11 +3,14 @@ require "rails_helper"
 RSpec.describe ApplicationCable::Connection do
   let(:user) { create(:user) }
 
-  it "connects a signed-in user" do
-    cookies.signed[:session_id] = user.sessions.create!.id
+  # #322: the connection is known by the session of its browser, whose end
+  # closes it.
+  it "connects a signed-in user, known by the session" do
+    session = user.sessions.create!
+    cookies.signed[:session_id] = session.id
     connect "/cable"
 
-    expect(connection.current_user).to eq(user)
+    expect([ connection.current_session, connection.current_session.user ]).to eq([ session, user ])
   end
 
   # #322: a page open in the browser of an ended session receives nothing

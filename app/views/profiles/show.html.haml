@@ -27,3 +27,18 @@
         %dd
           = link_to api_key_path, class: "button button-secondary" do
             = t(".open_html", page: tag.span(t(".open_page"), class: "visually-hidden"))
+-# #322: the devices signed in to the account; any but this one is signed out here.
+%section.profile-rows{ aria: { labelledby: "profile-devices-title" } }
+  %h2#profile-devices-title= t(".devices")
+  %ul.setting-card.devices
+    - @devices.each do |device|
+      %li.row
+        .device
+          = outline_icon(device.phone? ? "device-phone-mobile" : "computer-desktop", 24)
+          .device-text
+            %span.device-name= device_name(device)
+            %span.note= device_note(device)
+        - unless device == Current.session
+          = button_to profile_device_path(device), method: :delete, class: "button button-secondary" do
+            - which = tag.span(t(".of_device", device: device_name(device)), class: "visually-hidden")
+            = t(".sign_out_html", device: which)
