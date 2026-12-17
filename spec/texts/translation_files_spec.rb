@@ -4,8 +4,12 @@ require "rails_helper"
 # which texts there are; the two languages have each of them, worded by the
 # terms agreed for the things of the system.
 RSpec.describe "TranslationFiles" do
-  # What is the same in every language: a name, a unit, a code.
-  def same = /\A(?:[^A-Za-z]|%\{\w+\}|<[^>]+>|SOS|API|Traccar(?: Client)?|Google|Gravatar|ALTCHA|Altcha|OpenMapTiles|OpenStreetMap|min|km|m|EN|LV|RU|OK)*\z/
+  # What is the same in every language: a name, a unit, a code. #322: the
+  # names of the browsers and of the systems of the devices signed in.
+  def same
+    /\A(?:[^A-Za-z]|%\{\w+\}|<[^>]+>|SOS|API|Traccar(?:\ Client)?|Google|Gravatar|ALTCHA|Altcha|OpenMapTiles|OpenStreetMap|
+       Chrome|Edge|Firefox|Opera|Safari|Samsung\ Internet|Android|ChromeOS|iOS|Linux|macOS|Windows|min|km|m|EN|LV|RU|OK)*\z/x
+  end
 
   def counted?(node) = node.is_a?(Hash) && node.any? && (node.keys - %w[ zero one two few many other ]).empty?
 
