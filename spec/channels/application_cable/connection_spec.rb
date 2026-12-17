@@ -10,6 +10,37 @@ RSpec.describe ApplicationCable::Connection do
     expect(connection.current_user).to eq(user)
   end
 
+  # #322: a page open in the browser of an ended session receives nothing
+  # more: its live connection is closed, and is refused when it tries again.
+  describe "the end of its session (BR-13)" do
+    let(:session) { user.sessions.create! }
+
+    before do
+      cookies.signed[:session_id] = session.id
+      connect "/cable"
+    end
+
+    def closed = have_broadcasted_to("action_cable/#{connection.connection_identifier}").with(type: "disconnect", reconnect: false)
+
+    it "closes the connection at the sign-out on its browser, as at the sign-out of it on another device" do
+      expect { session.destroy }.to closed
+    end
+
+    it "closes the connection when the user is made inactive" do
+      expect { user.update!(active: false) }.to closed
+    end
+
+    it "closes the connection when the password of the user changes" do
+      expect { user.update!(password: "another-long-password") }.to closed
+    end
+
+    it "leaves the connection of another session of the user open" do
+      other = user.sessions.create!
+
+      expect { other.destroy }.not_to closed
+    end
+  end
+
   it "refuses a visitor without a session" do
     expect { connect "/cable" }.to have_rejected_connection
   end

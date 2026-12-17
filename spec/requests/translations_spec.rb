@@ -197,6 +197,21 @@ RSpec.describe "Texts from the translation files" do
       expect(left_on(profile_path, edit_password_path, edit_profile_picture_path, api_key_path)).to be_empty
     end
 
+    # #322: the list of the devices, and what a sign-out of one tells, done
+    # and when the device is already signed out.
+    it "the devices signed in to the account, and the sign-out of one", :aggregate_failures do
+      phone = world.fetch(:administrator).sessions.create!(ip_address: "46.109.33.7",
+                                                           user_agent: "Mozilla/5.0 (Linux; Android 14) Chrome/131.0.0.0 Mobile Safari/537.36")
+      expect(left_on(profile_path)).to be_empty
+
+      2.times do
+        delete profile_device_path(phone), headers: asking
+        follow_redirect!(headers: asking)
+
+        expect(wrong_with).to be_empty
+      end
+    end
+
     it "what a form answers when it is refused", :aggregate_failures do
       expect(left_after_refusal(users_path, { user: { name: "", email_address: "", password: "short", role: "crew" } })).to be_empty
       expect(left_after_refusal(guarded_sites_path, { guarded_site: { name: "" } })).to be_empty
@@ -335,7 +350,8 @@ RSpec.describe "Texts from the translation files" do
   it "a text for every value where a key is built from one", :aggregate_failures do
     built = { "models.patrol_car.tracked" => PatrolCar.position_sources.keys, "trackings.sources" => PatrolCar.position_sources.keys,
               "maps.arrivals" => MapsHelper::ARRIVALS, "crews.show.further_car" => %w[ sent on-the-way on-site far ],
-              "services.call_step.not_possible" => Call::ACTIVE.map(&:to_s) }
+              "services.call_step.not_possible" => Call::ACTIVE.map(&:to_s),
+              "devices.browsers" => Session::BROWSERS.keys + %w[ unknown ], "devices.systems" => Session::SYSTEMS.keys + %w[ unknown ] }
 
     built.each { |key, values| expect(I18n.t(key, locale: :en, default: {}).keys.map(&:to_s)).to match_array(values), key }
   end
