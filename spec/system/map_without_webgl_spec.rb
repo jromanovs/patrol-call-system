@@ -1,0 +1,60 @@
+require "rails_helper"
+
+# #331: a browser that gives the page no WebGL gets no map from MapLibre, as
+# Chrome on a machine without a graphics card; the place of the map says why,
+# and the rest of the page works.
+RSpec.describe "The map in a browser without WebGL" do
+  include_context "without the seeded records"
+
+  before do
+    allow(MapBuild).to receive(:new)
+      .and_return(instance_double(MapBuild, current: "latvia-2026-10-02T142910Z.pmtiles", attempted_since?: true))
+  end
+
+  # The browser is kept for the next examples, so what it was told is taken back.
+  let(:told) { [] }
+
+  after { told.each { |identifier| page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier:) } }
+
+  # Every page the browser opens from now on draws no WebGL on a canvas.
+  def without_webgl
+    told << page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)["identifier"]
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+        return kind.startsWith("webgl") || kind === "experimental-webgl" ? null : getContext.call(this, kind, ...rest)
+      }
+    JS
+  end
+
+  def site = create(:guarded_site, name: "Demo Office 5")
+
+  it "says on the board why the map is not shown, and the waiting call is there" do
+    create(:alarm_call, guarded_site: site)
+    sign_in_as(create(:user, locale: "en"))
+    without_webgl
+    visit root_path
+
+    expect(page).to have_css(".map-unavailable", text: "The map cannot be shown in this browser")
+    expect(page).to have_css(".call-lead", text: "Demo Office 5")
+  end
+
+  it "says it in the small map of the crew's phone" do
+    car = create(:patrol_car, call_sign: "P-12")
+    CallStep.new(create(:alarm_call, guarded_site: site), create(:user)).dispatch(car)
+    emulate_screen(393, 852)
+    sign_in_as(create(:user, :crew, patrol_car: car, locale: "en"))
+    without_webgl
+    visit crew_path
+
+    expect(page).to have_css(".map-small .map-unavailable", text: "turn on graphics acceleration")
+  end
+
+  it "shows the map and not the words in a browser that draws WebGL" do
+    create(:alarm_call, guarded_site: site)
+    sign_in_as(create(:user, locale: "en"))
+    visit root_path
+
+    expect(page).to have_css(".map-canvas .maplibregl-canvas")
+    expect(page).to have_no_css(".map-unavailable", visible: :visible)
+  end
+end
