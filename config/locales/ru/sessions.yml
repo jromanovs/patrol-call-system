@@ -3,9 +3,6 @@ ru:
   sessions:
     new:
       title: Вход
-      description: >-
-        Patrol Call System: диспетчеры охранной компании принимают вызовы охраняемых объектов,
-        направляют к ним патрульные машины и следят за машинами на карте.
       email_address: Адрес электронной почты
       email_address_hint: "Пример: dispatcher@example.com"
       password: Пароль

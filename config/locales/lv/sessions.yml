@@ -3,9 +3,6 @@ lv:
   sessions:
     new:
       title: Ieiet
-      description: >-
-        Patrol Call System: apsardzes uzņēmuma dispečeri pieņem apsargāto objektu izsaukumus,
-        nosūta uz tiem patruļas automašīnas un seko tām kartē.
       email_address: E-pasta adrese
       email_address_hint: "Piemērs: dispatcher@example.com"
       password: Parole
