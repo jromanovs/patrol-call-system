@@ -2,6 +2,11 @@ class ApplicationController < ActionController::Base
   include Authentication
   include Pundit::Authorization
 
+  # AUTH-08: the system is for its own users only, so no page of it goes to
+  # the results of a search engine. Prepended, so that the way to the
+  # sign-in page and the refusal of an old browser say it too.
+  prepend_before_action { response.set_header("X-Robots-Tag", "noindex") }
+
   # BR-16: where the attempts of a user are counted — in the cache all server
   # processes share, as those of sign-in are. Where that cache keeps nothing,
   # as in the tests, the process keeps the count itself.

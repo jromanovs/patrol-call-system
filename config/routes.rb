@@ -10,18 +10,11 @@ Rails.application.routes.draw do
   get "apple-touch-icon-precomposed" => "touch_icons#show", constraints: { format: "png" }
   # API-11: what Traccar Client sends, open to it (BR-13).
   match "traccar" => "traccar#create", via: %i[ get post ], as: :traccar
-  # AUTH-08: what the search engines may read, and the page they may list.
-  get "robots.txt" => "search_engines#robots", format: false
-  get "sitemap.xml" => "search_engines#sitemap", format: false, defaults: { format: :xml }, as: :sitemap
 
   # The errors of production, for the administrator only (ErrorPagesController).
   mount SolidErrors::Engine, at: "/errors"
 
   resource :session, only: %i[ new create destroy ]
-  # #317: the sign-in page at an address of each language, which a search
-  # engine finds without naming a language (AUTH-08). The page tells which
-  # languages there are, as they are offered to the users (USR-10).
-  get ":locale/session/new" => "sessions#new", as: :language_session
   get "captcha" => "captcha#challenge", as: :captcha_challenge
   get "auth/google_oauth2/callback" => "google_sessions#create"
   get "auth/failure" => "google_sessions#failure"
