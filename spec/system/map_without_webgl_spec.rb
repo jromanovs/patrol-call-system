@@ -64,6 +64,44 @@ RSpec.describe "The map in a browser without WebGL" do
     expect(page).to have_css(".map-small .map-unavailable", text: "turn on graphics acceleration")
   end
 
+  # What of the words is cut by their place, or stands under a button of the
+  # page (the legend of the board, the way of the crew) at 320 px.
+  def covered
+    page.evaluate_script(<<~JS)
+      (() => {
+        const card = document.querySelector(".map-unavailable-card").getBoundingClientRect()
+        const place = document.querySelector(".map-unavailable").getBoundingClientRect()
+        const meets = (other) => card.left < other.right && other.left < card.right && card.top < other.bottom && other.top < card.bottom
+        const cut = card.top < place.top - 1 || card.bottom > place.bottom + 1 || card.left < place.left - 1 || card.right > place.right + 1
+        const under = [ ...document.querySelectorAll(".legend-button, .route") ].filter((button) => meets(button.getBoundingClientRect()))
+        return [ cut && "cut by its place", ...under.map((button) => `under ${button.className}`) ].filter(Boolean)
+      })()
+    JS
+  end
+
+  it "keeps the words whole and clear of the legend on a board of 320 px" do
+    create(:alarm_call, guarded_site: site)
+    emulate_screen(320, 852)
+    sign_in_as(create(:user, locale: "lv"))
+    without_webgl
+    visit root_path
+
+    expect(page).to have_css(".map-unavailable:not([hidden])")
+    expect(covered).to eq([])
+  end
+
+  it "keeps the words whole and clear of the way on the crew's phone of 320 px" do
+    car = create(:patrol_car, call_sign: "P-12")
+    CallStep.new(create(:alarm_call, guarded_site: site), create(:user)).dispatch(car)
+    emulate_screen(320, 852)
+    sign_in_as(create(:user, :crew, patrol_car: car, locale: "en"))
+    without_webgl
+    visit crew_path
+
+    expect(page).to have_css(".map-unavailable:not([hidden])")
+    expect(covered).to eq([])
+  end
+
   it "shows the map and not the words in a browser that draws WebGL" do
     create(:alarm_call, guarded_site: site)
     sign_in_as(create(:user, locale: "en"))
