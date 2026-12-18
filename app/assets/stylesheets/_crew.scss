@@ -108,7 +108,9 @@
     gap: 0.375rem;
   }
 
-  &:not(:has(.map-view)) .route {
+  // #331: so does a map that the browser cannot draw.
+  &:not(:has(.map-view)) .route,
+  &:has(.map-unavailable:not([hidden])) .route {
     position: static;
     width: 100%;
   }

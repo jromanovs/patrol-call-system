@@ -48,22 +48,32 @@
   min-height: 0;
 }
 
-// #331: where the browser draws no WebGL, the place of the map says why. A
-// map that fills the board is placed already.
-.map-view:not(.map-fill) {
-  position: relative;
-}
-
+// #331: where the browser draws no WebGL, the place of the map says why: over
+// the place of a map that fills the board, and in the flow of the page in
+// place of a smaller map, which would cut the words.
 .map-unavailable {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   padding: 1rem;
+  background-color: $divider-light;
 
   &[hidden] {
     display: none;
   }
+}
+
+.map-view:has(> .map-unavailable:not([hidden])) > .map-canvas {
+  display: none;
+}
+
+.map-view:not(.map-fill) > .map-unavailable {
+  position: static;
+  box-sizing: border-box;
+  min-height: 18.75rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
 }
 
 .map-unavailable-card {
