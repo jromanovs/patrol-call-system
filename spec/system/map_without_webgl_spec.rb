@@ -38,6 +38,21 @@ RSpec.describe "The map in a browser without WebGL" do
     expect(page).to have_css(".call-lead", text: "Demo Office 5")
   end
 
+  it "keeps saying it after a refresh of the board, which keeps the map too (DYN-12)" do
+    create(:alarm_call, guarded_site: site)
+    sign_in_as(create(:user, locale: "en"))
+    without_webgl
+    visit root_path
+    expect(page).to have_css(".map-unavailable", text: "The map cannot be shown in this browser")
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:morph", () => { document.documentElement.dataset.refreshed = "yes" }, { once: true })
+      Turbo.session.refresh(location.href)
+    JS
+
+    expect(page).to have_css("html[data-refreshed]")
+    expect(page).to have_css(".map-unavailable", text: "The map cannot be shown in this browser")
+  end
+
   it "says it in the small map of the crew's phone" do
     car = create(:patrol_car, call_sign: "P-12")
     CallStep.new(create(:alarm_call, guarded_site: site), create(:user)).dispatch(car)
