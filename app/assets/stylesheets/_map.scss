@@ -48,6 +48,52 @@
   min-height: 0;
 }
 
+// #331: where the browser draws no WebGL, the place of the map says why. A
+// map that fills the board is placed already.
+.map-view:not(.map-fill) {
+  position: relative;
+}
+
+.map-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.map-unavailable-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 27.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid $divider;
+  border-radius: 0.5rem;
+  background-color: $surface;
+  color: $text-muted;
+
+  p {
+    margin: 0;
+  }
+}
+
+.map-unavailable-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $text;
+  font-weight: 600;
+
+  .icon {
+    flex: none;
+  }
+}
+
 // #168: a site with an active call is a square of 24 px on its place, with
 // the sign of where the car of its call is; its number stands beside it on a
 // pale plate. The signs are icons of the set of the header (Heroicons

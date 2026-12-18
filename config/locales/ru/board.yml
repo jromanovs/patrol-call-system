@@ -102,6 +102,11 @@ ru:
       title: Карта
       marker: Отметка на карте
       close: Закрыть всплывающее окно
+      # #331: in place of the map where the browser draws no WebGL.
+      unavailable:
+        title: Карту нельзя показать в этом браузере
+        reason: Браузер не рисует WebGL, без которого карты нет. Остальная страница работает.
+        remedy: Чтобы увидеть карту, включите графическое ускорение в настройках браузера или сообщите администратору.
     # DSP-05: where the car of a call is, in the words of the legend; the
     # name of a mark on the map says the same inside a sentence.
     arrivals:

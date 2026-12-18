@@ -24,6 +24,17 @@
           map_attribution_text_value: t(".attribution"), map_title_text_value: t(".title"),
           map_marker_text_value: t(".marker"), map_close_text_value: t(".close") } }
   .map-canvas{ id: small ? "site-map-canvas" : "map-canvas", data: { map_target: "canvas", turbo_permanent: true } }
+  -# #331: a browser that draws no WebGL gets no map; the map controller
+    shows why in its place, and a refresh of the page keeps it shown, as it
+    keeps the map.
+  .map-unavailable{ id: small ? "site-map-unavailable" : "map-unavailable", hidden: true, role: "status",
+    data: { map_target: "unavailable", turbo_permanent: true } }
+    .map-unavailable-card
+      %p.map-unavailable-title
+        = outline_icon("exclamation-triangle", 20)
+        = t(".unavailable.title")
+      %p= t(".unavailable.reason")
+      %p= t(".unavailable.remedy")
   %ul.map-sites{ hidden: true }
     - markers.each do |marker|
       = render "maps/marker", marker:

@@ -22,7 +22,7 @@ const NOTHING = { type: "FeatureCollection", features: [] }
 // load only here, so other pages never download them. A refresh of the page
 // keeps the map and brings the markers up to date.
 export default class extends Controller {
-  static targets = [ "canvas", "site", "car", "way" ]
+  static targets = [ "canvas", "site", "car", "way", "unavailable" ]
   static values = {
     tiles: String, pmtiles: String, attribution: String, center: Array, zoom: Number, open: String,
     // #168: where the sites without a call are read, the pages of sites, and
@@ -68,22 +68,8 @@ export default class extends Controller {
       this.map?.setStyle(drawn(theme), { diff: false })
     }
     this.theme = themeOf(document, this.device.matches)
-    this.map = new maplibregl.Map({
-      container: this.canvasTarget,
-      style: drawn(this.theme),
-      center: this.centerValue,
-      zoom: this.zoomValue,
-      minZoom: 6,
-      maxZoom: 18,
-      maxBounds: [ [ 19.5, 55.0 ], [ 29.5, 58.6 ] ],
-      interactive: this.interactiveValue,
-      locale: {
-        "NavigationControl.ZoomIn": this.zoomInTextValue, "NavigationControl.ZoomOut": this.zoomOutTextValue,
-        "AttributionControl.ToggleAttribution": this.attributionTextValue, "Map.Title": this.titleTextValue,
-        "Marker.Title": this.markerTextValue, "Popup.Close": this.closeTextValue
-      },
-      attributionControl: { compact: false }
-    })
+    if (!this.create(maplibregl, drawn)) return
+
     if (this.interactiveValue) {
       this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right")
     }
@@ -102,6 +88,34 @@ export default class extends Controller {
     window.addEventListener("board:show", this.show)
     window.addEventListener("board:pick", this.pick)
     this.device.addEventListener("change", this.recolour)
+  }
+
+  // #331: a browser that draws no WebGL gets no map from the library, which
+  // says so by throwing; the place of the map then says why, and the rest of
+  // the page works.
+  create(maplibregl, drawn) {
+    try {
+      this.map = new maplibregl.Map({
+        container: this.canvasTarget,
+        style: drawn(this.theme),
+        center: this.centerValue,
+        zoom: this.zoomValue,
+        minZoom: 6,
+        maxZoom: 18,
+        maxBounds: [ [ 19.5, 55.0 ], [ 29.5, 58.6 ] ],
+        interactive: this.interactiveValue,
+        locale: {
+          "NavigationControl.ZoomIn": this.zoomInTextValue, "NavigationControl.ZoomOut": this.zoomOutTextValue,
+          "AttributionControl.ToggleAttribution": this.attributionTextValue, "Map.Title": this.titleTextValue,
+          "Marker.Title": this.markerTextValue, "Popup.Close": this.closeTextValue
+        },
+        attributionControl: { compact: false }
+      })
+    } catch {
+      this.unavailableTarget.hidden = false
+      return false
+    }
+    return true
   }
 
   disconnect() {

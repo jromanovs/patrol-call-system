@@ -101,6 +101,11 @@ en:
       title: Map
       marker: Map marker
       close: Close popup
+      # #331: in place of the map where the browser draws no WebGL.
+      unavailable:
+        title: The map cannot be shown in this browser
+        reason: This browser does not draw WebGL, which the map needs. The rest of the page works.
+        remedy: To see the map, turn on graphics acceleration in the settings of the browser, or tell the administrator.
     # DSP-05: where the car of a call is, in the words of the legend; the
     # name of a mark on the map says the same inside a sentence.
     arrivals:

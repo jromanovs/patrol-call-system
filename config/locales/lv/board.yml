@@ -101,6 +101,11 @@ lv:
       title: Karte
       marker: Kartes atzīme
       close: Aizvērt uznirstošo logu
+      # #331: in place of the map where the browser draws no WebGL.
+      unavailable:
+        title: Šajā pārlūkā karti nevar parādīt
+        reason: Pārlūks nezīmē WebGL, kas kartei ir vajadzīgs. Pārējā lapa darbojas.
+        remedy: Lai redzētu karti, pārlūka iestatījumos ieslēdziet grafikas paātrināšanu vai paziņojiet administratoram.
     # DSP-05: where the car of a call is, in the words of the legend; the
     # name of a mark on the map says the same inside a sentence.
     arrivals:
