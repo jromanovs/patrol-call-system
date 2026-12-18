@@ -179,6 +179,23 @@ body.main-screen {
   @include edge(padding-inline);
 }
 
+// #331: on a narrow board the row of the map follows the words that stand in
+// place of the map, below the legend button.
+.board:has(.map-unavailable:not([hidden])) {
+  @media #{$stacked} {
+    grid-template-rows: auto minmax(0, 1fr);
+
+    .map-fill,
+    .map-unavailable {
+      position: static;
+    }
+
+    .map-unavailable {
+      padding-top: 4.5rem;
+    }
+  }
+}
+
 // DSP-05: what the marks of the map mean, opened by a button on the map.
 .board-legend {
   position: absolute;
