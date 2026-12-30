@@ -7,8 +7,9 @@ RSpec.describe "Calls list" do
 
   let(:site) { create(:guarded_site, name: "Warehouse No. 3", district: :north) }
   let(:car) { create(:patrol_car, call_sign: "P-12") }
-  let(:now) { Time.zone.local(2026, 12, 5, 19, 0) }
   let(:dispatcher) { create(:user, name: "Night Dispatcher") }
+
+  def now = Time.zone.local(2026, 12, 5, 19, 0)
 
   before do
     travel_to(now)
@@ -32,8 +33,10 @@ RSpec.describe "Calls list" do
   end
 
   describe "pages of 25 rows with a heading for each day" do
+    # One call as the factory makes it, the others copied from it in one statement.
     before do
-      163.times { |index| received(now - (index * 4).hours - 1.minute) }
+      facts = received(now - 1.minute).reload.attributes.slice(*Call.column_names).except("id")
+      Call.insert_all!((1..162).map { |index| facts.merge("received_at" => now - (index * 4).hours - 1.minute) })
     end
 
     it "shows 25 rows, the count with its dates and a pager", :aggregate_failures do
@@ -56,11 +59,12 @@ RSpec.describe "Calls list" do
     end
 
     it "heads each day of the page with its name and its calls in the filter", :aggregate_failures do
-      headings = body.css("table.calls-table tbody th.day").map { |cell| cell.text.squish }
+      page = body
+      headings = page.css("table.calls-table tbody th.day").map { |cell| cell.text.squish }
 
       expect(headings.first).to eq("Saturday 05.12.2026, 5 calls")
       expect(headings.second).to eq("Friday 04.12.2026, 6 calls")
-      expect(body.at_css("table.calls-table tbody tr.call-line td.time").text.squish).to eq("18:59")
+      expect(page.at_css("table.calls-table tbody tr.call-line td.time").text.squish).to eq("18:59")
     end
 
     it "keeps the filter in the links of the pager" do
@@ -141,8 +145,9 @@ RSpec.describe "Calls list" do
 
       expect(body(period: "today").at_css("p.count").text.squish).to eq("1 call, 05.12.2026")
       expect(body(period: "7").at_css("p.count").text.squish).to eq("2 calls, 29.11.2026 to 05.12.2026")
-      expect(body(from: "2026-11-28", to: "2026-11-28").at_css("p.count").text.squish).to eq("1 call, 28.11.2026")
-      expect(body(from: "2026-11-28", to: "2026-11-28").at_css("input[name=period][checked]")["value"]).to eq("chosen")
+      page = body(from: "2026-11-28", to: "2026-11-28")
+      expect(page.at_css("p.count").text.squish).to eq("1 call, 28.11.2026")
+      expect(page.at_css("input[name=period][checked]")["value"]).to eq("chosen")
     end
 
     it "names a period whose start is after its end and leaves the period out (FLT-02)", :aggregate_failures do
@@ -200,10 +205,11 @@ RSpec.describe "Calls list" do
     it "puts a dash in an empty cell and counts the minutes of an open call in the browser (DYN-03)", :aggregate_failures do
       received(now - 25.minutes)
 
-      row = rows(body).first
+      page = body
+      row = rows(page).first
       expect(row.css("td.car, td.outcome, td.to-arrival").map(&:text).map(&:squish)).to eq(%w[ - - - ])
       expect(row.at_css("td.handling [data-waiting-target=minutes]").text.squish).to eq("25")
-      expect(body.at_css("table.calls-table")["data-controller"].split).to include("waiting")
+      expect(page.at_css("table.calls-table")["data-controller"].split).to include("waiting")
     end
 
     it "marks an SOS, an arrival far from the site and an acceptance after the last reminder", :aggregate_failures do
@@ -265,10 +271,8 @@ RSpec.describe "Calls list" do
   describe "the panel of a call (DSP-02)" do
     let(:call) { received(Time.zone.local(2026, 12, 5, 9, 0), alarm_type: :fire, sensor_zone: 7) }
 
-    def panel
-      get calls_path(call: call.id)
-      response.parsed_body.at_css("#call-panel")
-    end
+    # Read once, after the steps the example takes.
+    let(:panel) { body(call: call.id).at_css("#call-panel") }
 
     def steps = panel.css("ol.call-steps li").map { |item| item.css("time, .step-words, .step-after").map { |part| part.text.squish } }
 

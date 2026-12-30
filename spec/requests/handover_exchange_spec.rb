@@ -41,7 +41,8 @@ RSpec.describe "A handover between two installations" do
   def taken_call = taken.call.reload
 
   describe "handing over (HND-01, HND-03)" do
-    it "makes a call of the origin partner at the contractor, waiting, with a copy of the site by occurrence", :aggregate_failures do
+    it "makes one call of the origin partner at the contractor, waiting, with a copy of the site by occurrence, and takes the same " \
+       "handover once", :aggregate_failures do
       one.update!(shared_fields: %w[ site_name site_number ])
       hand_over
 
@@ -53,6 +54,9 @@ RSpec.describe "A handover between two installations" do
       expect(taken_call.site_copy).to include("address_text" => "Tērbatas iela 14, Rīga, LV-1011", "name" => "Demo Shop 14",
                                               "number" => site.number)
       expect(taken_call.sensor_zone).to be_nil
+
+      exchanged { sent.tell("handover.offered", HandoverMessage.offer(sent)) }
+      expect(Call.where(origin: :partner).count).to eq(1)
     end
 
     it "names the partner's site by site list", :aggregate_failures do
@@ -99,13 +103,6 @@ RSpec.describe "A handover between two installations" do
 
       expect([ one.handovers.sole.status, other.reload.status ]).to eq(%w[ failed pending ])
     end
-
-    it "takes the same handover once" do
-      hand_over
-      exchanged { sent.tell("handover.offered", HandoverMessage.offer(sent)) }
-
-      expect(Call.where(origin: :partner).count).to eq(1)
-    end
   end
 
   describe "the contractor's answers and steps (HND-05, BR-31)" do
@@ -150,14 +147,19 @@ RSpec.describe "A handover between two installations" do
     end
   end
 
-  describe "withdrawal (HND-07, HND-08, BR-28)" do
+  describe "withdrawal, and the result of each side (HND-07, HND-08, HND-15, BR-28, BR-29)" do
     before { hand_over }
 
-    it "withdraws before the contractor sent a car, and cancels its call", :aggregate_failures do
+    it "withdraws before the contractor sent a car, and cancels its call; the result is suggested from the status, saved for its " \
+       "side and shown to the partner", :aggregate_failures do
       exchanged { sent.withdraw!("Client called back") }
 
       expect([ sent.status, taken.status ]).to eq(%w[ withdrawn withdrawn ])
       expect(taken_call).to have_attributes(status: "cancelled", cancellation_reason: "Client called back")
+      expect([ sent.suggested_result, taken.suggested_result ]).to eq(%w[ not_made not_made ])
+
+      exchanged { sent.mark!("not_made") }
+      expect([ sent.result, sent.partner_result, taken.result, taken.partner_result ]).to eq([ "not_made", nil, nil, "not_made" ])
     end
 
     it "recalls after the contractor sent a car, and its car is free", :aggregate_failures do
@@ -270,30 +272,17 @@ RSpec.describe "A handover between two installations" do
       exchanged { CallStep.new(taken_call, dispatcher).arrive }
     end
 
-    it "refuses to close the contractor's call without the arrival position and a photo, and says what is missing" do
+    it "refuses to close the contractor's call without the arrival position and a photo, and says what is missing; " \
+       "closes it once both are there", :aggregate_failures do
       expect { CallStep.new(taken_call, dispatcher).close("false_alarm", "") }
         .to raise_error(CallStep::Refused, "Demo Security One requires the position of the arrival and a photo")
       expect(taken_call.status).to eq("on_scene")
-    end
 
-    it "closes it once both are there" do
       taken_call.step_positions.create!(step: :arrival, user: dispatcher, latitude: 56.9562, longitude: 24.1236)
       create(:call_photo, call: taken_call)
       exchanged { CallStep.new(taken_call, dispatcher).close("false_alarm", "") }
 
       expect(taken_call.status).to eq("closed")
-    end
-  end
-
-  describe "the result of each side (HND-15, BR-29)" do
-    before { hand_over }
-
-    it "is suggested from the status, saved for its side and shown to the partner", :aggregate_failures do
-      exchanged { sent.withdraw!("Client called back") }
-      expect([ sent.suggested_result, taken.suggested_result ]).to eq(%w[ not_made not_made ])
-
-      exchanged { sent.mark!("not_made") }
-      expect([ sent.result, sent.partner_result, taken.result, taken.partner_result ]).to eq([ "not_made", nil, nil, "not_made" ])
     end
   end
 

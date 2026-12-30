@@ -89,17 +89,18 @@ RSpec.describe "The map of the main screen (DSP-03, DSP-05, DYN-12)" do
     expect(page.at_css(".map-counts").text.squish).to eq("10001 sites · 1 with an active call")
   end
 
-  # 10 000 sites written at once: through the factory they would take minutes.
+  # Written by the database at once: through the factory they would take minutes.
   def many_sites(count)
-    now = Time.current
-    codes = Address.insert_all(Array.new(count) do |index|
-      { code: 800_000_000 + index, full_address: "Demo iela #{index}, Rīga", latitude: 56.9 + (index * 0.00001),
-        longitude: 24.1, register_updated_on: now.to_date, created_at: now, updated_at: now }
-    end, returning: :id).rows.flatten
-    GuardedSite.insert_all(codes.each_with_index.map do |address_id, index|
-      { address_id:, number: format("%08d", 50_000 + index), contract_number: format("C-%05d", 50_000 + index), name: "Demo Site #{index}", client_name: "Demo Client",
-        keyholder_phone: "+37100000001", site_type: 0, district: 0, contract_start_date: now.to_date, created_at: now, updated_at: now }
-    end)
+    ActiveRecord::Base.connection.execute(<<~SQL)
+      WITH added AS (
+        INSERT INTO addresses (code, full_address, latitude, longitude, register_updated_on, created_at, updated_at)
+        SELECT 800000000 + n, 'Demo iela ' || n || ', Rīga', 56.9 + n * 0.00001, 24.1, now(), now(), now() FROM generate_series(1, #{count}) n
+        RETURNING id, code - 800000000 AS n
+      )
+      INSERT INTO guarded_sites (address_id, number, contract_number, name, client_name, keyholder_phone, site_type, district,
+                                 contract_start_date, created_at, updated_at)
+      SELECT id, lpad((50000 + n)::text, 8, '0'), 'C-' || (50000 + n), 'Demo Site ' || n, 'Demo Client', '+37100000001', 0, 0, now(), now(), now() FROM added
+    SQL
   end
 
   it "marks a car whose crew marked Arrived far from the site, or without a position (CRW-09)" do
