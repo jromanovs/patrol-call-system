@@ -43,6 +43,16 @@ RSpec.describe FreshBrowser do
     expect(driver.quits).to eq(2)
   end
 
+  it "has a browser ready between two files, a new one once the last has served #{described_class::BETWEEN_FILES} examples", :aggregate_failures do
+    first = driver.ready
+    (described_class::BETWEEN_FILES - 1).times { driver.reset! }
+    expect(driver.ready).to be(first)
+
+    driver.reset!
+    expect(driver.ready).not_to be(first)
+    expect(driver.quits).to eq(1)
+  end
+
   # Rails sizes the window of the first browser alone, when it registers the
   # driver: [ 1440, 900 ] of spec/support/system.rb.
   it "gives a new browser the window of the first" do
