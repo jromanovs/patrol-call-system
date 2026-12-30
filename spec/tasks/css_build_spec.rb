@@ -59,12 +59,24 @@ RSpec.describe "css:build", type: :task do
 
   def meets(ratio, minimum) = ratio >= minimum.to_f
 
+  # npm writes the names of its scripts on the output of the tests; an error
+  # of Sass or PostCSS goes to the error output and is seen.
+  def self.quietly
+    output = $stdout.dup
+    $stdout.reopen(File::NULL)
+    yield
+  ensure
+    $stdout.reopen(output)
+    output.close
+  end
+
   # The stylesheet as the build writes it, built once for the file (#225).
+  # The packages it needs are there: bin/setup and the CI step before the
+  # tests install them, so the task runs without its prerequisite.
   def self.built
     @built ||= begin
       Rails.application.load_tasks if Rake::Task.tasks.empty?
-      Rake::Task["css:build"].reenable
-      Rake::Task["css:build"].invoke
+      quietly { Rake::Task["css:build"].execute }
       Rails.root.join("app/assets/builds/application.css").read
     end
   end
@@ -94,10 +106,10 @@ RSpec.describe "css:build", type: :task do
   # #225: the sources do not change within a run.
   it "builds the stylesheet once for the examples of the file" do
     Rails.application.load_tasks if Rake::Task.tasks.empty?
-    allow(Rake::Task["css:build"]).to receive(:invoke).and_call_original
+    allow(Rake::Task["css:build"]).to receive(:execute).and_call_original
     2.times { built }
 
-    expect(Rake::Task["css:build"]).to have_received(:invoke).at_most(:once)
+    expect(Rake::Task["css:build"]).to have_received(:execute).at_most(:once)
   end
 
   it "compiles Sass, adds browser prefixes and minifies the result", :aggregate_failures do
