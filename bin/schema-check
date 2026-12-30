@@ -1,4 +1,5 @@
-#!/bin/sh
+#!/usr/bin/env ruby
+
 # The four schema files are written by Rails, never by hand (#156).
 #
 # db/schema.rb is built twice and the two are compared:
@@ -8,7 +9,7 @@
 #              this branch run, and the result passed through a file once
 #              more, as the recorded one was.
 #
-# Both are dumped by the same generator. db/queue_schema.rb,
+# Both are dumped by the generator of Rails. db/queue_schema.rb,
 # db/cache_schema.rb and db/cable_schema.rb have no migrations: each is the
 # file that the install of its gem writes, of the version in Gemfile.lock.
 #
@@ -16,78 +17,123 @@
 #   SCHEMA_CHECK_BASE=<ref> bin/schema-check
 #   SCHEMA_CHECK_FILE=<file> bin/schema-check    # a copy, to see the check refuse
 #   SCHEMA_CHECK_SOLID=<folder> bin/schema-check # copies of the three Solid files
+#   SCHEMA_CHECK_DATABASE=<name> bin/schema-check # beside another check that runs
 #
 # The server: that of DATABASE_URL (CI), or the local PostgreSQL by its socket.
-set -eu
+# One Rails process does it all: a start of Rails for each load and each dump
+# took more of the time than the work.
+ENV["RAILS_ENV"] = "test"
+require_relative "../config/environment"
+require "open3"
+require "tmpdir"
 
-base=${SCHEMA_CHECK_BASE:-origin/main}
-recorded=${SCHEMA_CHECK_FILE:-db/schema.rb}
-solid=${SCHEMA_CHECK_SOLID:-db}
-url=${DATABASE_URL:-postgres:///postgres}
-server=${url%/*}
-work=$(mktemp -d)
-databases='patrol_schema_check_recorded patrol_schema_check_made patrol_schema_check_passed'
-failed=0
+# The database of the check, made empty and dropped with it. What is only
+# loaded and dumped is rolled back; the migrations run as they do elsewhere,
+# outside a transaction of the check, for one may need that.
+class SchemaCheckDatabase
+  NAME = ENV.fetch("SCHEMA_CHECK_DATABASE", "patrol_schema_check").freeze
 
-sql() { PGOPTIONS='-c client_min_messages=warning' psql "$server/postgres" -X -q -v ON_ERROR_STOP=1 -c "$1"; }
-# The generator itself, reading and writing files of the check instead of db/schema.rb
-load_into() { RAILS_ENV=test DATABASE_URL="$server/$1" SCHEMA="$2" bin/rails db:schema:load > /dev/null; }
-dump() { RAILS_ENV=test DATABASE_URL="$server/$1" SCHEMA="$2" bin/rails db:schema:dump; }
+  def self.open(url)
+    server = url[0...url.rindex("/")]
+    maintenance = PG.connect("#{server}/postgres")
+    maintenance.set_notice_processor { nil }
+    maintenance.exec("DROP DATABASE IF EXISTS #{NAME}")
+    maintenance.exec("CREATE DATABASE #{NAME}")
+    ActiveRecord::Base.establish_connection(url: "#{server}/#{NAME}", variables: { synchronous_commit: "off" })
+    ActiveRecord::Schema.verbose = ActiveRecord::Migration.verbose = false
+    yield new
+  ensure
+    ActiveRecord::Base.remove_connection
+    maintenance&.exec("DROP DATABASE IF EXISTS #{NAME}")
+  end
 
-# The databases and files of the check go with it, whatever ends it.
-trap 'for database in $databases; do sql "DROP DATABASE IF EXISTS $database" || true; done; rm -rf "$work"' EXIT
+  # The schema of the file, loaded into an empty database, as the generator
+  # of Rails writes it.
+  def passed(file)
+    written = nil
+    ActiveRecord::Base.transaction do
+      ActiveRecord::Base.connection.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
+      load(File.expand_path(file))
+      written = dump
+      raise ActiveRecord::Rollback
+    end
+    written
+  end
 
-for database in $databases; do
-  sql "DROP DATABASE IF EXISTS $database"
-  sql "CREATE DATABASE $database"
-done
+  # The same after the migrations of this branch.
+  def migrated(file)
+    load(File.expand_path(file))
+    ActiveRecord::Base.connection_pool.migration_context.migrate
+    dump
+  end
 
-git show "$base:db/schema.rb" > "$work/base.rb"
+  private
 
-load_into patrol_schema_check_recorded "$recorded"
-dump patrol_schema_check_recorded "$work/recorded.rb"
+  def dump = ActiveRecord::SchemaDumper.dump(ActiveRecord::Base.connection_pool, StringIO.new).string
+end
 
-load_into patrol_schema_check_made "$work/base.rb"
-RAILS_ENV=test DATABASE_URL="$server/patrol_schema_check_made" SCHEMA="$work/migrated.rb" \
-  bin/rails db:migrate > "$work/migrate.log"
-dump patrol_schema_check_made "$work/migrated.rb"
-load_into patrol_schema_check_passed "$work/migrated.rb"
-dump patrol_schema_check_passed "$work/made.rb"
+def run(*command)
+  printed, said, result = Open3.capture3(*command)
+  abort said unless result.success?
 
-if diff -u --label "made by the migrations from $base" --label "$recorded" "$work/made.rb" "$work/recorded.rb" > "$work/difference"; then
-  printf '%s is what the migrations make of %s\n' "$recorded" "$base"
-else
-  cat "$work/difference"
-  cat <<SAY
+  printed
+end
 
-$recorded is not what the migrations of this branch make of db/schema.rb of $base
-(lines "+" are in the committed file only). The file is written by the
-generator, never by hand: change the database by a migration, bring the
-development database to the migrations of the branch, and let
-bin/rails db:migrate write the file (#156).
+# What differs between two files, or nil.
+def difference(one, one_label, other, other_label)
+  printed, = Open3.capture2("diff", "-u", "--label", one_label, "--label", other_label, one, other)
+  printed.presence
+end
 
-SAY
-  failed=1
-fi
+def migrations_faithful?(work, base, recorded)
+  write = ->(name, text) { File.join(work, name).tap { |file| File.write(file, text) } }
+  from_base = write.("base.rb", run("git", "show", "#{base}:db/schema.rb"))
+  committed, made = SchemaCheckDatabase.open(ENV["DATABASE_URL"].presence || "postgres:///postgres") do |database|
+    [ write.("recorded.rb", database.passed(recorded)),
+      write.("made.rb", database.passed(write.("migrated.rb", database.migrated(from_base)))) ]
+  end
+  found = difference(made, "made by the migrations from #{base}", committed, recorded)
+  if found.nil?
+    puts "#{recorded} is what the migrations make of #{base}"
+    return true
+  end
 
-solid_failed=0
-for name in queue cache cable; do
-  gem=$(bundle info --path "solid_$name")
-  template="$gem/lib/generators/solid_$name/install/templates/db/${name}_schema.rb"
-  if ! diff -u --label "installed by solid_$name ${gem##*-}" "$template" "$solid/${name}_schema.rb"; then
-    cat <<SAY
+  puts found, <<~SAY
 
-$solid/${name}_schema.rb is not what solid_$name ${gem##*-} installs
-(lines "+" are in the file only). Take the file of the gem as it is:
-cp $template $solid/${name}_schema.rb
+    #{recorded} is not what the migrations of this branch make of db/schema.rb of #{base}
+    (lines "+" are in the committed file only). The file is written by the
+    generator, never by hand: change the database by a migration, bring the
+    development database to the migrations of the branch, and let
+    bin/rails db:migrate write the file (#156).
 
-SAY
-    solid_failed=1
-  fi
-done
-if [ "$solid_failed" -eq 0 ]; then
-  printf '%s, %s and %s are as their gems install them\n' \
-    "$solid/queue_schema.rb" "$solid/cache_schema.rb" "$solid/cable_schema.rb"
-fi
+  SAY
+  false
+end
 
-exit $((failed | solid_failed))
+def solid_faithful?(folder)
+  faithful = %w[ queue cache cable ].map do |name|
+    gem = Gem.loaded_specs.fetch("solid_#{name}")
+    template = File.join(gem.gem_dir, "lib/generators/solid_#{name}/install/templates/db/#{name}_schema.rb")
+    file = "#{folder}/#{name}_schema.rb"
+    found = difference(template, "installed by solid_#{name} #{gem.version}", file, file)
+    next true if found.nil?
+
+    puts found, <<~SAY
+
+      #{file} is not what solid_#{name} #{gem.version} installs
+      (lines "+" are in the file only). Take the file of the gem as it is:
+      cp #{template} #{file}
+
+    SAY
+    false
+  end
+  puts "#{folder}/queue_schema.rb, #{folder}/cache_schema.rb and #{folder}/cable_schema.rb are as their gems install them" if faithful.all?
+  faithful.all?
+end
+
+Dir.chdir(File.expand_path("..", __dir__))
+faithful = Dir.mktmpdir do |work|
+  [ migrations_faithful?(work, ENV.fetch("SCHEMA_CHECK_BASE", "origin/main"), ENV.fetch("SCHEMA_CHECK_FILE", "db/schema.rb")),
+    solid_faithful?(ENV.fetch("SCHEMA_CHECK_SOLID", "db")) ]
+end
+exit(faithful.all? ? 0 : 1)
