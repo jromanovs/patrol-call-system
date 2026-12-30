@@ -22,31 +22,34 @@ RSpec.describe "DeployScript" do
     printed.strip
   end
 
-  def stand_in(file, script)
-    FileUtils.mkdir_p(File.dirname(file))
-    File.write(file, "#!/bin/sh\n#{script}")
-    FileUtils.chmod("+x", file)
-  end
-
   # Found without a shell: its built-in for this is a program on some systems only.
   def program(name)
     ENV.fetch("PATH").split(File::PATH_SEPARATOR).map { |folder| File.join(folder, name) }.find { |file| File.executable?(file) }
   end
 
+  # The folder is staged once for the file.
+  def self.staged
+    @staged ||= Dir.mktmpdir(nil, ScriptRuns.folder).then { |root| [ root, yield(root) ] }
+  end
+
+  def staged = self.class.staged { |root| stage(root) }
+
+  # Gives back the record the folder is at.
   # Git is reached by its full path, so an example may leave the GitHub
   # client out of the search path without losing git.
   def stage(root)
     project = File.join(root, "project")
-    git(root, "init", "--quiet", "--initial-branch=main", "project")
+    git(root, "init", "--quiet", "--template=", "--initial-branch=main", "project")
     FileUtils.mkdir_p([ File.join(project, "bin"), File.join(project, "config") ])
     FileUtils.cp(Rails.root.join("bin/deploy"), File.join(project, "bin/deploy"))
     File.write(File.join(project, "README.md"), "first\n")
     File.write(File.join(project, "config/deploy.yml"), "service: example\nimage: example/project\n")
     stand_in(File.join(project, "bin/kamal"), %(printf '%s\\n' "${PWD##*/} $*" >> "$ROOT/kamal"\nexit "${KAMAL:-0}"\n))
-    stand_in(File.join(root, "path/git"), %(exec "#{program('git')}" "$@"\n))
+    github(root)
+    File.symlink(program("git"), File.join(root, "path/git"))
     git(project, "add", ".")
     git(project, "commit", "--quiet", "--message", "first")
-    project
+    git(project, "rev-parse", "HEAD")
   end
 
   # Answers the two questions of the script: where main points, and how the
@@ -72,21 +75,34 @@ RSpec.describe "DeployScript" do
   end
 
   # How a deploy ended, what it said, and what Kamal and GitHub were asked.
-  # The block changes the staged folder before the deploy is run.
-  def deploy(runs: built, words: [], client: true, **env)
+  # The script writes nothing in its folder: only what was asked is removed
+  # before the next deploy.
+  def deploy(root: staged.first, runs: built, words: [], started: false, **env)
+    version = staged.last
+    FileUtils.rm_f([ File.join(root, "kamal"), File.join(root, "gh") ])
+    answered(File.join(root, "project/bin/deploy"), words, answers(root, version, runs, env), root, started)
+      .merge(version:, kamal: asked(root, "kamal"), github: asked(root, "gh"))
+  end
+
+  # A deploy from a copy of the folder that the block has changed.
+  def deploy_changed
     Dir.mktmpdir do |root|
-      project = stage(root)
-      github(root) if client
-      yield project if block_given?
-      version = git(project, "rev-parse", "HEAD")
-      printed, message, result = Open3.capture3(answers(root, version, runs, env), RbConfig.ruby,
-                                                File.join(project, "bin/deploy"), *words, chdir: root)
-      { status: result.exitstatus, printed:, message:, version:, kamal: asked(root, "kamal"), github: asked(root, "gh") }
+      FileUtils.cp_r("#{staged.first}/.", root)
+      yield root
+      deploy(root:)
     end
   end
 
+  # Started as a person starts it, or forked from the tests (ScriptRuns).
+  def answered(file, words, env, root, started)
+    return run_script(file, *words, env:, chdir: root).to_h unless started
+
+    printed, message, result = Open3.capture3(env, RbConfig.ruby, file, *words, chdir: root)
+    { status: result.exitstatus, printed:, message: }
+  end
+
   it "deploys the record main points at on GitHub with the image built for it, and builds nothing", :aggregate_failures do
-    outcome = deploy
+    outcome = deploy(started: true)
 
     expect(outcome[:status]).to eq(0)
     expect(outcome[:message]).to be_empty
@@ -127,7 +143,7 @@ RSpec.describe "DeployScript" do
 
   { "a new file" => "new", "a changed file" => "README.md" }.each do |change, file|
     it "changes nothing on the site when the folder holds #{change} that is in no record", :aggregate_failures do
-      outcome = deploy { |project| File.write(File.join(project, file), "later\n") }
+      outcome = deploy_changed { |root| File.write(File.join(root, "project", file), "later\n") }
 
       expect(outcome).to include(untouched)
       expect(outcome[:message]).to include("Not deployed", "changes that are in no record")
@@ -206,7 +222,7 @@ RSpec.describe "DeployScript" do
   end
 
   it "changes nothing on the site when the GitHub client is not installed", :aggregate_failures do
-    outcome = deploy(client: false)
+    outcome = deploy_changed { |root| FileUtils.rm(File.join(root, "path/gh")) }
 
     expect(outcome).to include(untouched)
     expect(outcome[:message]).to include("Not deployed", "gh is not installed")

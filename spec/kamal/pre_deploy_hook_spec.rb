@@ -25,22 +25,29 @@ RSpec.describe "PreDeployHook" do
   # The hook runs in a copy of the project's layout whose bin/kamal answers in
   # place of the servers and notes what it was asked: no example touches a real
   # one. A reply is one answer for every server or an answer for each by name.
-  def check(reply, status: 0, hosts: "example-host", **env)
+  def check(reply, status: 0, hosts: "example-host", started: false, **env)
     Dir.mktmpdir do |root|
       stage(root, reply.is_a?(Hash) ? reply : { "any" => reply })
       env = env.transform_keys(&:to_s).merge("KAMAL_HOSTS" => hosts, "ROOT" => root, "STATUS" => status.to_s)
-      printed, message, result = Open3.capture3(env, RbConfig.ruby, File.join(root, ".kamal/hooks/pre-deploy"))
       asked = File.join(root, "asked")
-      { status: result.exitstatus, printed:, message:, asked: File.exist?(asked) ? File.readlines(asked, chomp: true) : [] }
+      answered(File.join(root, ".kamal/hooks/pre-deploy"), env, started)
+        .merge(asked: File.exist?(asked) ? File.readlines(asked, chomp: true) : [])
     end
+  end
+
+  # Started as Kamal starts it, or forked from the tests (ScriptRuns).
+  def answered(file, env, started)
+    return run_script(file, env:).to_h unless started
+
+    printed, message, result = Open3.capture3(env, file)
+    { status: result.exitstatus, printed:, message: }
   end
 
   def stage(root, replies)
     FileUtils.mkdir_p([ File.join(root, ".kamal/hooks"), File.join(root, "bin"), File.join(root, "answers") ])
     FileUtils.cp(hook, File.join(root, ".kamal/hooks/pre-deploy"))
     replies.each { |host, reply| File.write(File.join(root, "answers", host), "#{reply}\n") }
-    File.write(File.join(root, "bin/kamal"), <<~SH)
-      #!/bin/sh
+    stand_in(File.join(root, "bin/kamal"), <<~SH)
       printf '%s\\n' "$*" >> "$ROOT/asked"
       echo "$NOISE" >&2
       host=${4#--hosts=}
@@ -48,11 +55,10 @@ RSpec.describe "PreDeployHook" do
       cat "$ROOT/answers/$host"
       exit "$STATUS"
     SH
-    FileUtils.chmod("+x", File.join(root, "bin/kamal"))
   end
 
   it "lets the deploy go on to a server prepared for IPv6 and prints nothing", :aggregate_failures do
-    outcome = check(answer(**prepared))
+    outcome = check(answer(**prepared), started: true)
     expect(outcome[:status]).to eq(0)
     expect(outcome[:message]).to be_empty
     expect(outcome[:printed]).to be_empty
