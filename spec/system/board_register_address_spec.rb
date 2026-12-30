@@ -21,48 +21,12 @@ RSpec.describe "The call form opened by its address" do
     sign_in_as(dispatcher)
   end
 
-  # The layout shifts of the load as a browser counts them for the page:
-  # those within half a second of an input are left out. Each names the
-  # elements it moved, with their top and height before and after, so that a
-  # failure on a slower machine tells what moved.
-  def shifts
-    page.evaluate_async_script(<<~JS)
-      const done = arguments[0]
-      const found = []
-      const name = (node) => node ? [ node.tagName, node.id, node.className ].filter(String).join(" ") : "gone"
-      const box = (rect) => [ Math.round(rect.y), Math.round(rect.height) ]
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          if (entry.hadRecentInput) continue
-          const moved = entry.sources.map((source) => [ name(source.node), box(source.previousRect), box(source.currentRect) ])
-          found.push({ value: entry.value, at: Math.round(entry.startTime), moved })
-        }
-      }).observe({ type: "layout-shift", buffered: true })
-      setTimeout(() => done(found), 1000)
-    JS
-  end
-
-  [ [ 320, 700 ], [ 393, 852 ], [ 768, 1024 ], [ 1280, 800 ], [ 1440, 900 ] ].each do |width, height|
-    it "draws the form in the column from the first paint at #{width} px, without moving the board", :aggregate_failures do
-      emulate_screen(width, height)
-      visit root_path(register: 1)
-
-      expect(page).to have_css("#calls-column #register-form [role=combobox]")
-      moves = shifts
-      expect(moves.sum { |move| move["value"] }).to be <= 0.1, "the board moved: #{moves.inspect}"
-    end
-  end
-
   # #320: a slow browser paints the page before it has read all of it, and
   # the map comes after the column in the page: its row above the column is
   # kept from the start, so that the column does not move when the map comes.
   # On GitHub the column moved down by the height of the map, 0.2688.
-  it "keeps the place of the map above the column at 320 px before the map is read" do
-    emulate_screen(320, 700)
-    visit root_path(register: 1)
-    expect(page).to have_css("#calls-column #register-form [role=combobox]")
-
-    tops = page.evaluate_script(<<~JS)
+  def tops_with_and_without_the_map
+    page.evaluate_script(<<~JS)
       (() => {
         const top = () => Math.round(document.getElementById("calls-column").getBoundingClientRect().top)
         const before = top()
@@ -70,7 +34,19 @@ RSpec.describe "The call form opened by its address" do
         return [ before, top() ]
       })()
     JS
-    expect(tops.uniq.size).to eq(1), "without the map the column moved from #{tops.first} to #{tops.last} px"
+  end
+
+  it "draws the form in the column from the first paint at every width, without moving the board, " \
+     "and keeps the place of the map above it before the map is read", :aggregate_failures do
+    [ [ 320, 700 ], [ 393, 852 ], [ 768, 1024 ], [ 1280, 800 ], [ 1440, 900 ] ].each do |width, height|
+      emulate_screen(width, height)
+      visit root_path(register: 1)
+
+      expect(page).to have_css("#calls-column #register-form [role=combobox]")
+      moves = layout_shifts
+      expect(moves.sum { |move| move["value"] }).to be <= 0.1, "at #{width} px the board moved: #{moves.inspect}"
+      expect(tops_with_and_without_the_map.uniq.size).to eq(1), "without the map the column moved" if width == 320
+    end
   end
 
   it "brings the calls back to the column when the form is cancelled", :aggregate_failures do

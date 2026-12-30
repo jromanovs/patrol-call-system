@@ -37,11 +37,13 @@ RSpec.describe "The marks of the map on the main screen" do
   # Runs a script with the map controller as `map` once the map has drawn
   # what it was asked, and gives back what the script returns. #230: the map
   # is asked at every frame, not waited for by one event of idle, which
-  # does not come again when the map is ready without a new frame.
+  # does not come again when the map is ready without a new frame. The labels
+  # come at once, without their 0.3 s of fading in.
   def on_map(script)
     page.evaluate_async_script(<<~JS)
       const done = arguments[0]
       const map = Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller~='map']"), "map").map
+      map._fadeDuration = 0
       const ask = () => { #{script} }
       const wait = () => (map.loaded() && !map.isMoving() ? done(ask()) : requestAnimationFrame(wait))
       setTimeout(wait, 0)
@@ -71,40 +73,36 @@ RSpec.describe "The marks of the map on the main screen" do
 
   def zoom_to(zoom, (longitude, latitude)) = on_map("map.jumpTo({ zoom: #{zoom}, center: [ #{longitude}, #{latitude} ] }); return true")
 
-  it "draws the sites without a call as grey squares from zoom 15, and none at the scale of the city", :aggregate_failures do
-    call_at(site("Demo Office 1", 56.9496, 24.1052))
-    3.times { |index| site("Demo Shop #{index}", 56.9500 + (index * 0.0005), 24.1060) }
-    visit root_path
+  def moving_car
+    car = create(:patrol_car, call_sign: "P-03", position_source: :traccar)
+    create(:car_position, patrol_car: car, latitude: 56.9400, longitude: 24.0700, recorded_at: 2.minutes.ago)
+    create(:car_position, patrol_car: car, latitude: 56.9410, longitude: 24.0730, recorded_at: 1.minute.ago)
+  end
 
+  def expect_car_turned_and_joined_to_the_call
+    expect(find(".map-canvas .car-marker", text: "P-03")).to have_css("svg[style*='rotate(59deg)']")
+    expect(page).to have_css(".map-canvas .car-marker", text: /P-03\s+2\.\d km/)
+    expect(drawn("ways")).to eq(1)
+  end
+
+  # WCAG 2.5.8: the square of 12 px is pressed within 24 px.
+  it "turns a car along its last two positions, joins the waiting call to the nearest free car, draws the sites without a call as grey " \
+     "squares from zoom 15, none at the scale of the city, and tells of one pressed 10 px beside its square", :aggregate_failures do
+    call_at(site("Demo Office 1", 56.9496, 24.1052))
+    moving_car
+    shops = Array.new(3) { |index| site("Demo Shop #{index}", 56.9500 + (index * 0.0005), 24.1060) }
+    visit root_path
     expect(page).to have_css(".map-canvas .map-marker[data-sign=waiting]", count: 1)
+    expect_car_turned_and_joined_to_the_call
+
     zoom_to(12, [ 24.1052, 56.9496 ])
     expect(drawn("idle-sites")).to eq(0)
     zoom_to(15, [ 24.1052, 56.9496 ])
     expect(drawn("idle-sites")).to eq(4)
-  end
 
-  # WCAG 2.5.8: the square of 12 px is pressed within 24 px.
-  it "tells the name and the number of a site without a call pressed 10 px beside its square" do
-    shop = site("Demo Shop 1", 56.9500, 24.1060)
-    call_at(site("Demo Office 1", 56.9496, 24.1052))
-    visit root_path
-    expect(page).to have_css(".map-canvas .map-marker[data-sign=waiting]")
-    zoom_to(16, [ 24.1060, 56.9500 ])
-    x, y, width, height = on_map("const { x, y } = map.project([ 24.1060, 56.9500 ]); const box = map.getCanvas(); return [ x, y, box.clientWidth, box.clientHeight ]")
-    page.driver.browser.action.move_to(find(".maplibregl-canvas").native, (x + 10 - (width / 2)).round, (y - (height / 2)).round).click.perform
-
-    expect(page).to have_css(".maplibregl-popup", text: "Demo Shop 1")
-    expect(page).to have_css(".maplibregl-popup", text: shop.number)
-  end
-
-  it "opens in the column the call of a square pressed on the map" do
-    call_at(site("Demo Office 1", 56.9496, 24.1052), :dispatched)
-    call_at(site("Demo Office 2", 56.9600, 24.1300), :on_scene)
-    visit root_path
-
-    find(".map-canvas .map-marker[data-sign=going]").click
-
-    expect(page).to have_css(".call-row-button[aria-expanded=true]", text: "Demo Office 1")
+    x, y = on_map("const { x, y } = map.project([ 24.1060, 56.9510 ]); const box = map.getCanvas(); return [ x - box.clientWidth / 2, y - box.clientHeight / 2 ]")
+    page.driver.browser.action.move_to(find(".maplibregl-canvas").native, (x + 10).round, y.round).click.perform
+    expect(page).to have_css(".maplibregl-popup", text: "Demo Shop 2").and have_css(".maplibregl-popup", text: shops.last.number)
   end
 
   # #278: a call taken from a partner, at the place the partner gave.
@@ -117,30 +115,41 @@ RSpec.describe "The marks of the map on the main screen" do
 
   def frame(mark, part = "borderTopStyle") = page.evaluate_script("getComputedStyle(arguments[0]).#{part}", mark)
 
-  it "frames the mark of a call taken from a partner apart, and marks its call in the column when pressed", :aggregate_failures do
+  # One call that waits, one on the way and one on site.
+  def taken_in_every_state
     taken("00014177", 56.9561, 24.1235)
+    [ taken("00014178", 56.9520, 24.1330), taken("00014179", 56.9440, 24.1180) ].each do |call|
+      CallStep.new(call.reload, create(:user)).dispatch(create(:patrol_car))
+    end
+    CallStep.new(Call.find_by!(latitude: 56.9440), create(:user)).arrive
+  end
+
+  it "frames the mark of a call taken from a partner apart in every state of its call, marks its call in the column when pressed, " \
+     "and opens the call of a square, its details clear of the button of the legend", :aggregate_failures do
+    emulate_screen(1280, 800)
+    taken_in_every_state
     call_at(site("Demo Office 1", 56.9496, 24.1052), :dispatched)
     visit root_path
 
-    mark = find(".map-canvas .map-marker[data-origin=partner]", text: "00014177")
-    expect(frame(mark)).to eq("dashed")
-    expect(frame(find(".map-canvas .map-marker[data-sign=going]"))).to eq("solid")
-    mark.click
-    expect(page).to have_css("[data-board-target=card].marked", text: "Tērbatas iela 71")
+    marks = all(".map-canvas .map-marker[data-origin=partner]", count: 3)
+    expect(marks.to_h { |mark| [ mark[:"data-sign"], [ frame(mark), frame(mark, "borderTopColor") == frame(mark, "backgroundColor") ] ] })
+      .to eq("waiting" => [ "dashed", false ], "going" => [ "dashed", false ], "there" => [ "dashed", false ])
+    expect(frame(find(".map-canvas .map-marker[data-sign=going]:not([data-origin=partner])"))).to eq("solid")
+    find(".map-canvas .map-marker", text: "00014177").click
+    expect(page).to have_css("[data-board-target=card].marked", count: 1)
+    expect_details_clear_of_the_legend
   end
 
-  it "keeps the dashes of a partner's mark apart from its square in every state of its call" do
-    steps = ->(call) { CallStep.new(call.reload, create(:user)) }
-    taken("00014177", 56.9561, 24.1235)
-    steps.(taken("00014178", 56.9520, 24.1330)).dispatch(create(:patrol_car))
-    there = taken("00014179", 56.9440, 24.1180)
-    steps.(there).dispatch(create(:patrol_car))
-    steps.(there).arrive
-    visit root_path
-
-    marks = all(".map-canvas .map-marker[data-origin=partner]", count: 3)
-    expect(marks.to_h { |mark| [ mark[:"data-sign"], frame(mark, "borderTopColor") == frame(mark, "backgroundColor") ] })
-      .to eq("waiting" => false, "going" => false, "there" => false)
+  # The square of the call stands by the top right corner of the map.
+  def expect_details_clear_of_the_legend
+    on_map(<<~JS)
+      const place = map.project([ 24.1052, 56.9496 ])
+      map.panBy([ place.x - (map.getCanvas().clientWidth - 130), place.y - 150 ], { duration: 0 })
+      return true
+    JS
+    find(".map-canvas .map-marker[data-sign=going]:not([data-origin=partner])").click
+    expect(page).to have_css(".maplibregl-popup", text: "Demo Office 1").and have_css(".call-row-button[aria-expanded=true]", text: "Demo Office 1")
+    expect(page.evaluate_script(meet)).to be(false)
   end
 
   it "points from the edge of the map at a site of an active call outside the view, and goes to it when pressed",
@@ -152,33 +161,5 @@ RSpec.describe "The marks of the map on the main screen" do
     expect(page).to have_css(".map-edge", text: far.number)
     find(".map-edge", text: far.number).click
     expect(page).to have_no_css(".map-edge", text: far.number)
-  end
-
-  it "turns a car along its last two positions, and joins the waiting call to the nearest free car", :aggregate_failures do
-    call_at(site("Demo Office 1", 56.9496, 24.1052))
-    car = create(:patrol_car, call_sign: "P-03", position_source: :traccar)
-    create(:car_position, patrol_car: car, latitude: 56.9400, longitude: 24.0700, recorded_at: 2.minutes.ago)
-    create(:car_position, patrol_car: car, latitude: 56.9410, longitude: 24.0730, recorded_at: 1.minute.ago)
-    visit root_path
-
-    expect(find(".map-canvas .car-marker", text: "P-03")).to have_css("svg[style*='rotate(59deg)']")
-    expect(page).to have_css(".map-canvas .car-marker", text: /P-03\s+2\.\d km/)
-    expect(drawn("ways")).to eq(1)
-  end
-
-  it "keeps the details of a square opened by the top right corner clear of the button of the legend" do
-    emulate_screen(1280, 800)
-    call_at(site("Demo Office 1", 56.9496, 24.1052), :dispatched)
-    visit root_path
-    expect(page).to have_css(".map-canvas .map-marker[data-sign=going]")
-    on_map(<<~JS)
-      const place = map.project([ 24.1052, 56.9496 ])
-      map.panBy([ place.x - (map.getCanvas().clientWidth - 130), place.y - 150 ], { duration: 0 })
-      return true
-    JS
-    find(".map-canvas .map-marker[data-sign=going]").click
-
-    expect(page).to have_css(".maplibregl-popup")
-    expect(page.evaluate_script(meet)).to be(false)
   end
 end

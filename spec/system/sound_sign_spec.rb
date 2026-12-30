@@ -25,7 +25,8 @@ RSpec.describe "The sign of a held sound" do
     page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: held)
   end
 
-  it "stands under the header until the first key press, and stays away after a move by a link", :aggregate_failures do
+  it "stands under the header until the first key press, and stays away after a move by a link; " \
+     "on a narrow window too, until the first tap", :aggregate_failures do
     sign_in_as(create(:user, locale: "en"))
     visit calls_path
 
@@ -36,100 +37,63 @@ RSpec.describe "The sign of a held sound" do
     click_link "Sites"
     expect(page).to have_current_path(guarded_sites_path)
     expect(page).to have_no_css(".sound-line")
+
+    emulate_screen(393, 852)
+    visit calls_path
+    expect(page).to have_css(".sound-line", text: "Sound is off: press here or anywhere on the page")
+    page.find("h1").click
+    expect(page).to have_no_css(".sound-line")
   end
 
-  # The line goes after the press, so that the press lands where it was aimed.
-  it "lets the first press reach what it was aimed at, and goes after it" do
-    sign_in_as(create(:user, locale: "en"))
-    visit root_path
-    expect(page).to have_css(".sound-line")
-    click_link "Register call"
-
-    expect(page).to have_css("#register-form").and have_no_css(".sound-line")
-  end
-
+  # The line goes after the press, so that the press lands where it was aimed;
   # DYN-19: the hint under the strips of an SOS goes after the press as well.
-  it "lets the first press reach its aim while an SOS waits, with the hint of the strip" do
-    create(:sos_call, raised_by: create(:patrol_car))
-    sign_in_as(create(:user, locale: "en"))
-    visit root_path
-    expect(page).to have_css(".sos-hint").and have_css(".sound-line")
-    click_link "Register call"
-
-    expect(page).to have_css("#register-form").and have_no_css(".sos-hint")
-  end
-
   # #230: which controller handles a press first depends on which of them
   # loaded first. When the line of the header comes first, the sound may run
   # at once, and the strip meets in the same press a sound that runs. The
-  # strip is connected again here, so that its handlers come last.
-  it "lets the hint of the strip go after a press that finds the sound running" do
+  # strip is connected again for the second press, so that its handlers come last.
+  it "lets the first press reach what it was aimed at, and goes after it with the hint of the strip, " \
+     "whichever of the two handles the press first", :aggregate_failures do
     create(:sos_call, raised_by: create(:patrol_car))
     sign_in_as(create(:user, locale: "en"))
-    visit root_path
-    expect(page).to have_css(".sos-hint").and have_css(".sound-line")
-    page.execute_script(<<~JS)
+
+    [ "", <<~JS ].each do |before|
       const strip = Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller~='sos']"), "sos")
       strip.disconnect()
       strip.connect()
     JS
-    click_link "Register call"
-
-    expect(page).to have_css("#register-form").and have_no_css(".sos-hint").and have_no_css(".sound-line")
+      visit root_path
+      expect(page).to have_css(".sos-hint").and have_css(".sound-line")
+      page.execute_script(before)
+      click_link "Register call"
+      expect(page).to have_css("#register-form").and have_no_css(".sos-hint").and have_no_css(".sound-line")
+    end
   end
 
   # #249: the press that takes the line away opens the menu of its button,
   # whichever button of the header it is.
-  %w[ language theme account ].each do |menu|
-    it "opens the #{menu} menu with the first press, the line shown" do
-      create(:sos_call, raised_by: create(:patrol_car))
-      sign_in_as(create(:user, :supervisor, locale: "en"))
+  it "opens the menu of a button of the header with the first press, the line shown", :aggregate_failures do
+    create(:sos_call, raised_by: create(:patrol_car))
+    sign_in_as(create(:user, :supervisor, locale: "en"))
+
+    %w[ language theme account ].each do |menu|
       visit calls_path(view: "summary", period: "7")
       expect(page).to have_css(".sound-line")
       find(".#{menu}-button").click
-
       expect(page).to have_css("##{menu}-menu:popover-open").and have_no_css(".sound-line")
     end
   end
 
   # #316: the line comes with the page, so that nothing under it moves when
-  # it shows; the layout shifts are counted as a browser counts them.
-  def shift
-    page.evaluate_async_script(<<~JS)
-      const done = arguments[0]
-      let sum = 0
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) if (!entry.hadRecentInput) sum += entry.value
-      }).observe({ type: "layout-shift", buffered: true })
-      setTimeout(() => done(sum), 1000)
-    JS
-  end
-
-  it "comes with the page, so that the page does not move under it" do
+  # it shows; DYN-19: the hint under the strips of an SOS as well.
+  it "comes with the page, with the hint of a strip too, so that the page does not move under it", :aggregate_failures do
     sign_in_as(create(:user, locale: "en"))
     visit calls_path
     expect(page).to have_css(".sound-line")
+    expect(layout_shifts.sum { |move| move["value"] }).to be <= 0.01
 
-    expect(shift).to be <= 0.01
-  end
-
-  # DYN-19: the hint under the strips of an SOS as well.
-  it "comes with the page while an SOS waits, with the hint of the strip, so that the page does not move" do
     create(:sos_call, raised_by: create(:patrol_car))
-    sign_in_as(create(:user, locale: "en"))
     visit calls_path
     expect(page).to have_css(".sound-line").and have_css(".sos-hint")
-
-    expect(shift).to be <= 0.01
-  end
-
-  it "stands under the header on a narrow window too, until the first tap" do
-    sign_in_as(create(:user, locale: "en"))
-    emulate_screen(393, 852)
-    visit calls_path
-
-    expect(page).to have_css(".sound-line", text: "Sound is off: press here or anywhere on the page")
-    page.find("h1").click
-    expect(page).to have_no_css(".sound-line")
+    expect(layout_shifts.sum { |move| move["value"] }).to be <= 0.01
   end
 end
