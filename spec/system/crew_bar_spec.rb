@@ -29,50 +29,55 @@ RSpec.describe "The bar of the crew screen" do
     page.driver.browser.execute_cdp("Network.emulateNetworkConditions", offline:, latency: 0, downloadThroughput: -1, uploadThroughput: -1)
   end
 
-  it "keeps the next step and SOS in the window without scrolling, in each state of a call and on two phones", :aggregate_failures do
-    { 360 => 640, 390 => 844 }.each do |width, height|
+  # Where the bar and its parts stand on each phone, the page not scrolled.
+  def bars
+    visit crew_path
+    [ [ 320, 640 ], [ 360, 640 ], [ 390, 844 ], [ 393, 852 ] ].map do |width, height|
       emulate_screen(width, height)
-      visit crew_path
-      expect(page).to have_css(".crew-bar [data-step='accept']")
-      expect([ bottom(".crew-bar [data-step]"), bottom(".crew-bar .button-sos") ].max).to be <= height
       expect(bottom(".crew-bar")).to be_within(1).of(height)
+      expect(bottom(".crew-bar .button-sos")).to be <= height
       expect(page.evaluate_script("scrollY")).to eq(0)
+      yield height if block_given?
+      left(".crew-bar .button-sos")
     end
   end
 
   # #249: SOS stands at the left in every state, as the bar is meant, also
   # after the report, when no step stands beside it.
-  it "keeps SOS at the left whether a step stands beside it or not, on two phones" do
-    phones = { 393 => 852, 320 => 640 }
-    sos = lambda do
-      phones.map do |width, height|
-        emulate_screen(width, height)
-        visit crew_path
-        left(".crew-bar .button-sos")
-      end
-    end
-    beside = sos.call
+  it "keeps the next step and SOS in the window without scrolling on every phone, and SOS at the left whether a step stands beside it or not",
+     :aggregate_failures do
+    beside = bars { |height| expect(bottom(".crew-bar [data-step='accept']")).to be <= height }
     CallStep.new(call.reload, create(:user)).arrive
     CallStep.new(call.reload, create(:user, :crew, patrol_car: car)).report("false_alarm", "")
 
-    expect(sos.call).to eq(beside)
+    expect(bars).to eq(beside)
+    expect(page).to have_no_css(".crew-bar [data-step]")
+  end
+
+  def outside?(step, width)
+    emulate_screen(width, 640)
+    page.evaluate_script("arguments[0].getBoundingClientRect().right > window.innerWidth || arguments[0].scrollWidth > arguments[0].clientWidth", step)
   end
 
   # #288: the longest steps, in every language, whole inside their buttons
   # on the narrowest phones (CRW-01, WCAG 1.4.10).
-  it "shows the whole name of each step on narrow phones in every language" do
+  it "shows the whole name of each step on narrow phones in every language, and lets SOS be pressed while the dialog of the closing is open",
+     :aggregate_failures do
     CallStep.new(call.reload, create(:user)).arrive
-    cut = %w[ en lv ru ].product(%w[ dispatcher crew ], [ 320, 360 ]).filter_map do |locale, closer, width|
+    cut = %w[ lv ru en ].product(%w[ dispatcher crew ]).flat_map do |locale, closer|
       User.find_by!(patrol_car: car).update!(locale:)
       Setting.current.update!(closer:)
-      emulate_screen(width, 640)
       visit crew_path
       step = page.find(".crew-bar [data-step]")
-      outside = "arguments[0].getBoundingClientRect().right > window.innerWidth || arguments[0].scrollWidth > arguments[0].clientWidth"
-      [ locale, step["data-step"], width ] if page.evaluate_script(outside, step)
+      [ 320, 360 ].filter_map { |width| [ locale, step["data-step"], width ] if outside?(step, width) }
     end
 
     expect(cut).to eq([])
+
+    # #178: the crew closes, as before the setting of who closes.
+    page.find(".crew-bar [data-step='close']").click
+    page.find("dialog[open]").click_link("SOS")
+    expect(page).to have_css("dialog[open]", text: "Send SOS?")
   end
 
   it "takes one step for two presses in a row on the main button" do
@@ -95,17 +100,5 @@ RSpec.describe "The bar of the crew screen" do
     network(false)
     expect(page).to have_css(".crew-bar [data-step='arrive']")
     expect(call.reload.status).to eq("accepted")
-  end
-
-  it "lets SOS be pressed while the dialog of the closing is open" do
-    # #178: the crew closes, as before the setting of who closes.
-    Setting.current.update!(closer: "crew")
-    CallStep.new(call.reload, create(:user)).accept
-    CallStep.new(call.reload, create(:user)).arrive
-    visit crew_path
-    page.find(".crew-bar [data-step='close']").click
-    page.find("dialog[open]").click_link("SOS")
-
-    expect(page).to have_css("dialog[open]", text: "Send SOS?")
   end
 end

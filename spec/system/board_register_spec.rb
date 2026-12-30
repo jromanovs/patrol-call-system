@@ -18,15 +18,13 @@ RSpec.describe "Registering a call in the column of the board" do
       .tap { |call| CallStep.new(call, dispatcher).dispatch(create(:patrol_car, call_sign: "P-15")) }
     create(:car_position, patrol_car: create(:patrol_car, call_sign: "P-103", position_source: :traccar), longitude: 24.1482)
     sign_in_as(dispatcher)
-    visit root_path
-    click_link "Register call"
   end
 
   def column = page.find("#calls-column")
 
-  def type(*keys) = column.find("[role=combobox]").send_keys(*keys)
-
   it "registers an alarm and sends the nearest free car, by the keyboard alone", :aggregate_failures do
+    visit root_path
+    click_link "Register call"
     expect(column).to have_css("#register-form [role=combobox]")
     expect(page).to have_css(".board-map").and have_css(".call-row", text: "Demo Shop 6")
     expect(page.evaluate_script("document.activeElement.getAttribute('role')")).to eq("combobox")
@@ -45,87 +43,69 @@ RSpec.describe "Registering a call in the column of the board" do
     expect(page.find(".call-row", text: "Kekava Logistics Centre 12")).to have_text("P-103 sent")
   end
 
-  it "tells the priority of the kind of call chosen: by the type of alarm, normal for a client call", :aggregate_failures do
-    type("C-90021")
+  # The form opened at once by its address, a site chosen in it. What was
+  # typed is kept over a refresh of the board.
+  def choose_site(refreshed: false)
+    visit root_path(register: 1)
+    column.find("[role=combobox]").send_keys("C-90021")
     expect(column).to have_css("[role=option]", text: "00090021")
-    type(:enter)
-    column.find("label", text: "Intrusion").click
-    expect(column).to have_text("Priority: High")
-
-    column.find("label", text: "Client call").click
-    expect(column).to have_text("Priority: Normal").and have_button("Register", disabled: false)
-    column.find("label", text: "Alarm").click
-    expect(column).to have_text("Priority: High")
-  end
-
-  # #254: the browser checks the caller's phone when its field is left, in the
-  # words of the server (DYN-09).
-  it "tells a wrong phone of the caller at its field when the field is left", :aggregate_failures do
-    type("C-90021")
-    expect(column).to have_css("[role=option]", text: "00090021")
-    type(:enter)
-    column.find("label", text: "Client call").click
-    column.fill_in("Caller phone", with: "2934").send_keys(:tab)
-
-    expect(column.find("#call_caller_phone_error")).to have_text("Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001")
-    expect(column.find_field("Caller phone")["aria-invalid"]).to eq("true")
-  end
-
-  # #254: Edit puts the field of a fact in its place, labelled, with the focus.
-  it "opens the time by Edit as a field with its label and hint, the focus in it", :aggregate_failures do
-    type("C-90021")
-    expect(column).to have_css("[role=option]", text: "00090021")
-    type(:enter)
-    column.find("summary", text: "Time received").click
-
-    expect(page.evaluate_script("document.activeElement.id")).to eq("call_received_at")
-    expect(column).to have_field("Time received").and have_no_css("summary", text: "Time received")
-    expect(column).to have_text("Riga time, now or earlier, e.g. 01.10.2026 15:32")
-  end
-
-  # #254: the hint of a group of buttons looks as the hint of a field.
-  it "draws the hints of the call types and of the alarm types as the hint of a field" do
-    type("C-90021")
-    expect(column).to have_css("[role=option]", text: "00090021")
-    type(:enter)
-    looks = %w[ call_kind_hint call_alarm_type_hint zone-hint ].map do |id|
-      page.evaluate_script("(() => { const style = getComputedStyle(document.getElementById(#{id.to_json})); return [ style.color, style.fontSize ] })()")
-    end
-
-    expect(looks).to eq([ looks.last ] * 3)
-  end
-
-  it "keeps the form, and what was typed, over a refresh of the board" do
-    type("Kek")
-    expect(column).to have_css("[role=option]", text: "00090021")
-    page.execute_script("Turbo.session.refresh(location.href)")
-    sleep 0.5
-
-    expect(column.find("input[role=combobox]").value).to eq("Kek")
-  end
-
-  it "closes the form by Cancel with a site chosen, and saves nothing", :aggregate_failures do
-    type("C-90021")
-    expect(column).to have_css("[role=option]", text: "00090021")
-    type(:enter)
+    refresh_page if refreshed
+    expect(column.find("[role=combobox]").value).to eq("C-90021")
+    column.find("[role=combobox]").send_keys(:enter)
     expect(column).to have_css(".site-chosen")
-    column.click_link("Cancel")
+  end
 
+  it "keeps what was typed over a refresh, tells the priority of the kind of call chosen and a wrong phone of the caller, keeps the " \
+     "buttons in a phone's window, opens the time by Edit, and closes by Cancel, saving nothing", :aggregate_failures do
+    choose_site(refreshed: true)
+    expect(hint_looks.uniq.size).to eq(1)
+    { "Intrusion" => "High", "Client call" => "Normal" }.each { |kind, priority| expect_priority(kind, priority) }
+    expect(column).to have_button("Register", disabled: false)
+    expect_phone_refused
+    expect_priority("Alarm", "High")
+
+    expect_buttons_in_the_window_of_a_phone
+    expect_time_opened_by_edit
+    column.click_link("Cancel")
     expect(page).to have_link("Register call").and have_no_css("#register-form")
     expect(Call.where(guarded_site: site)).to be_empty
   end
 
-  it "keeps the buttons at the bottom of a phone's window while the form scrolls", :aggregate_failures do
-    emulate_screen(360, 740)
-    visit root_path
-    click_link "Register call"
-    type("C-90021")
-    expect(column).to have_css("[role=option]", text: "00090021")
-    type(:enter)
-    column.find("label", text: "Intrusion").tap { |label| label.scroll_to(label, align: :center) }.click
-    bar = page.evaluate_script("document.querySelector('.register-actions').getBoundingClientRect().bottom")
+  def expect_priority(kind, priority)
+    column.find("label", text: kind).click
+    expect(column).to have_text("Priority: #{priority}")
+  end
 
-    expect(bar).to be_within(1).of(page.evaluate_script("innerHeight"))
+  # #254: the browser checks the caller's phone when its field is left, in the
+  # words of the server (DYN-09).
+  def expect_phone_refused
+    column.fill_in("Caller phone", with: "2934").send_keys(:tab)
+    expect(column.find("#call_caller_phone_error")).to have_text("Caller phone must be written as + and 8 to 15 digits, e.g. +37100000001")
+    expect(column.find_field("Caller phone")["aria-invalid"]).to eq("true")
+  end
+
+  # The form scrolls under its buttons.
+  def expect_buttons_in_the_window_of_a_phone
+    emulate_screen(360, 740)
+    column.find("label", text: "Intrusion").tap { |label| label.scroll_to(label, align: :center) }.click
+    expect(page.evaluate_script("innerHeight - document.querySelector('.register-actions').getBoundingClientRect().bottom")).to be_within(1).of(0)
     expect(page.evaluate_script("document.documentElement.scrollWidth > innerWidth")).to be(false)
+    emulate_screen(1440, 900)
+  end
+
+  # #254: Edit puts the field of a fact in its place, labelled, with the focus.
+  def expect_time_opened_by_edit
+    column.find("summary", text: "Time received").send_keys(:enter)
+    expect(column).to have_field("Time received").and have_no_css("summary", text: "Time received")
+    expect(page.evaluate_script("document.activeElement.id")).to eq("call_received_at")
+    expect(column).to have_text("Riga time, now or earlier, e.g. 01.10.2026 15:32")
+  end
+
+  # #254: the hint of a group of buttons looks as the hint of a field.
+  def hint_looks
+    page.evaluate_script(<<~JS)
+      [ "call_kind_hint", "call_alarm_type_hint", "zone-hint" ].map((id) => getComputedStyle(document.getElementById(id)))
+        .map((style) => `${style.color} ${style.fontSize}`)
+    JS
   end
 end

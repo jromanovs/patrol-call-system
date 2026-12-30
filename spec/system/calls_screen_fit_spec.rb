@@ -30,8 +30,8 @@ RSpec.describe "The screen of calls at every width" do
   # The pixels cut at each width from 320 to 1440 px, in steps of 16: of the
   # page past the window, of the views past their box, and of the last column
   # under the panel beside the list once scrolled to.
-  def cuts
-    (320..1440).step(16).filter_map do |width|
+  def cuts(widths)
+    widths.filter_map do |width|
       emulate_screen(width, 900)
       cut = page.evaluate_script(<<~JS)
         (() => {
@@ -50,49 +50,48 @@ RSpec.describe "The screen of calls at every width" do
     end
   end
 
-  %w[ en lv ru ].each do |locale|
-    context "with the language #{locale}" do
-      let(:dispatcher) { create(:user, locale:) }
-      let!(:done) { calls_of(dispatcher) }
-
-      before { sign_in_as(dispatcher) }
-
-      it "cuts nothing of the list at any width" do
-        visit calls_path
-        expect(page).to have_css("table.calls-table tr.call-line", count: 3)
-        expect(cuts).to be_empty
-      end
-
-      it "cuts nothing of the list beside the panel of a call at any width" do
-        visit calls_path(call: done.id)
-        expect(page).to have_css("#call-panel h2")
-        expect(cuts).to be_empty
-      end
-    end
-  end
-
   # A hint inside a field disappears once typed into and was cut at 320 px in
   # every language; the label above the field stays and wraps (#304).
-  {
-    "en" => "Search: number, site, caller or car",
-    "lv" => "Meklēšana: numurs, objekts, zvanītājs vai automašīna",
-    "ru" => "Поиск: номер, объект, звонивший или машина"
-  }.each do |locale, words|
-    it "says above the field of the search what it finds, whole at 320 and 1280 px, in #{locale}",
-       :aggregate_failures do
-      sign_in_as(create(:user, locale:))
+  let(:labels) do
+    {
+      "en" => "Search: number, site, caller or car",
+      "lv" => "Meklēšana: numurs, objekts, zvanītājs vai automašīna",
+      "ru" => "Поиск: номер, объект, звонивший или машина"
+    }
+  end
+
+  def label_whole?(width)
+    emulate_screen(width, 900)
+    page.evaluate_script(<<~JS)
+      (() => { const label = document.querySelector(".search-field label")
+               return label.clientWidth > 1 && label.scrollWidth <= label.clientWidth
+                 && label.scrollHeight <= label.clientHeight && label.getBoundingClientRect().right <= innerWidth })()
+    JS
+  end
+
+  # Below 1024 px the panel lies over the list, which stays as it is alone.
+  def expect_nothing_cut_in(locale, widths)
+    expect(page).to have_css("html[lang=#{locale}] table.calls-table tr.call-line", count: 3)
+    expect([ locale, *cuts(widths) ]).to eq([ locale ])
+  end
+
+  it "cuts nothing of the list, alone and beside the panel of a call, and says whole above the field of the search what it finds, " \
+     "in every language", :aggregate_failures do
+    dispatcher = create(:user)
+    done = calls_of(dispatcher)
+    sign_in_as(dispatcher)
+
+    labels.each do |locale, words|
+      dispatcher.update!(locale:)
       visit calls_path
+      expect_nothing_cut_in(locale, (320..1440).step(16))
       expect(find(".search-field label", visible: :all).text(:all)).to eq(words)
       expect(find(".search-field input[type=search]")[:placeholder]).to be_blank
-      [ 320, 1280 ].each do |width|
-        emulate_screen(width, 900)
-        whole = page.evaluate_script(<<~JS)
-          (() => { const label = document.querySelector(".search-field label")
-                   return label.clientWidth > 1 && label.scrollWidth <= label.clientWidth
-                     && label.scrollHeight <= label.clientHeight && label.getBoundingClientRect().right <= innerWidth })()
-        JS
-        expect(whole).to be(true), "the label is cut at #{width} px"
-      end
+      expect([ 320, 1280 ].reject { |width| label_whole?(width) }).to be_empty, "the label in #{locale}"
+
+      visit calls_path(call: done.id)
+      expect(page).to have_css("#call-panel h2")
+      expect_nothing_cut_in(locale, [ 320, *(1024..1440).step(16) ])
     end
   end
 end

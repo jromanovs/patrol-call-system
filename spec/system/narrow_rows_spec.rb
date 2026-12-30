@@ -97,12 +97,13 @@ RSpec.describe "Narrow rows" do
 
   it "keeps a gap between the alarm types and the zone in the form of the column, at 320 and 1280 px" do
     site
+    visit root_path
+    click_link "Register call"
+    page.find("#calls-column [role=combobox]").send_keys(site.number)
+    page.find(".site-options [role=option]", match: :first).click
+    expect(page).to have_css("#calls-column .site-chosen")
     gaps = [ 320, 1280 ].map do |width|
       emulate_screen(width, 900)
-      visit root_path
-      click_link "Register call"
-      page.find("#calls-column [role=combobox]").send_keys(site.number)
-      page.find(".site-options [role=option]", match: :first).click
       page.evaluate_script(<<~JS)
         (() => { const types = document.querySelector(".register-types"); const zone = types.parentElement.querySelector(".field")
                  return Math.round(zone.getBoundingClientRect().top - types.getBoundingClientRect().bottom) })()

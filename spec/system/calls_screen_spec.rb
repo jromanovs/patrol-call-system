@@ -45,7 +45,8 @@ RSpec.describe "The screen of calls" do
     expect(page).to have_css("#figure-calls .figure-value", text: "1")
   end
 
-  it "opens a call in the panel beside the list by keyboard, and goes back to its row", :aggregate_failures do
+  it "opens a call in the panel beside the list by keyboard, and goes back to its row; " \
+     "a press anywhere on a row opens its call too, and marks the row", :aggregate_failures do
     link = first("tr.call-line a.call-link")
     link.send_keys(:enter)
 
@@ -58,9 +59,7 @@ RSpec.describe "The screen of calls" do
     find("#call-panel a.close-panel").send_keys(:enter)
     expect(page).to have_no_css("#call-panel section")
     expect(page.evaluate_script("document.activeElement.dataset.call")).to eq(Call.find_by(guarded_site: warehouse).id.to_s)
-  end
 
-  it "opens a call by a press anywhere on its row, and marks the row", :aggregate_failures do
     find("tr.call-line", text: "Demo Shop").find("td.priority").click
 
     expect(page).to have_css("#call-panel h2", text: "Demo Shop Brivibas 146")
@@ -68,9 +67,10 @@ RSpec.describe "The screen of calls" do
     expect(URI(current_url).query).to eq("call=#{Call.find_by(guarded_site: shop).id}")
   end
 
-  it "shows a row as a card of three lines on a phone, and nothing scrolls sideways", :aggregate_failures do
+  # #269: the panel takes the window of a phone, and its rows are not stretched to fill it.
+  it "shows a row as a card of three lines on a phone, nothing scrolls sideways, and the parts of the panel of a call stay together",
+     :aggregate_failures do
     emulate_screen(360, 780)
-    visit calls_path
 
     lines = page.evaluate_script(<<~JS)
       [ ...document.querySelector("tr.call-line").querySelectorAll("td") ].filter((cell) => cell.offsetHeight > 0)
@@ -78,13 +78,8 @@ RSpec.describe "The screen of calls" do
     JS
     expect(lines).to eq(3)
     expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= 360
-  end
 
-  # #269: the panel takes the window of a phone, and its rows are not stretched to fill it.
-  it "keeps the parts of the panel of a call together on a phone, and its buttons at their height",
-     :aggregate_failures do
     emulate_screen(393, 852)
-    visit calls_path
     first("tr.call-line a.call-link").click
     expect(page).to have_css("#call-panel h2")
 
